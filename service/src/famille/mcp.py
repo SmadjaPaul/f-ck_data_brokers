@@ -184,12 +184,12 @@ class Mcp:
             return JSONResponse({'error': 'origine refusée'}, 403)
         genre, _, jeton = request.headers.get('authorization', '').partition(' ')
         jeton = jeton.strip() if genre.lower() == 'bearer' else ''
-        if jeton and (frein := self._freiner('mcp:j:' + hacher(jeton), self.par_jeton)):
-            return frein
         porteur = await run_in_threadpool(self._porteur, jeton) if jeton else None
         if not porteur:
             return JSONResponse({'error': 'jeton absent, expiré ou inconnu'}, 401, self._defi(**({'error': 'invalid_token'} if jeton else {})))
         actions, portee = porteur
+        if frein := self._freiner('mcp:j:' + hacher(jeton), self.par_jeton):  # après la vérification : un jeton inventé ne prend pas de mémoire
+            return frein
         if frein := self._freiner('mcp:p:' + actions.compte.id, self.par_personne):
             return frein
         try:

@@ -396,7 +396,7 @@ def f_oublier(c: Contexte) -> str:
 
 
 def f_jeton(c: Contexte) -> Response:
-    secret = c.web.comptes.creer_jeton(c.session.compte, c.texte('nom'), c.texte('niveau') or 'lire preparer')
+    secret = c.web.comptes.creer_jeton(c.session.compte, c.texte('nom'), c.texte('niveau') or 'lire')
     c.actions.noter('accès créé pour un agent', c.texte('nom')[:40])
     return agents(c, secret)
 
