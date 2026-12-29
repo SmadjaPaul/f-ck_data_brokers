@@ -72,6 +72,11 @@ class Actions:
                        taches=d.lignes('SELECT * FROM taches ORDER BY nom'))
         return vue
 
+    @reserve_a_la_personne
+    def actions_des_agents(self) -> list[dict[str, Any]]:
+        with self._dossier() as d:
+            return d.lignes("SELECT quand, acteur, action, detail FROM journal WHERE acteur LIKE 'agent %' ORDER BY id DESC LIMIT 5")
+
     def demande(self, ref: str) -> dict[str, Any]:
         return self._moteur('demande', ref=ref)
 

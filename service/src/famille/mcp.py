@@ -16,7 +16,8 @@ from starlette.routing import Route
 
 from . import fiches
 from .actions import Actions
-from .comptes import PREFIXE_JETON, Comptes
+from .autorisation import PREFIXE_ACCES, Autorisation, trop_vite
+from .comptes import PORTEES, PREFIXE_JETON, Comptes, hacher
 from .config import Config
 from .erreurs import Souci
 from .fond import Fond
@@ -115,11 +116,16 @@ OUTILS: dict[str, tuple[str, dict[str, Any], list[str], bool, Callable[..., Any]
     'analyser_radar': ('Relance l’analyse de ce que la personne a prouvé et accepté de surveiller.', {}, [], False, _lancer('radar')),
 }
 TYPES = {'string': str, 'boolean': bool, 'array': list, 'integer': int}
+PAR_JETON, PAR_PERSONNE = 120, 240  # appels par minute
 
 
-def decrire() -> list[dict[str, Any]]:
+def permis(nom: str, portee: str) -> bool:
+    return OUTILS[nom][3] or 'preparer' in portee.split()
+
+
+def decrire(portee: str) -> list[dict[str, Any]]:
     return [{'name': nom, 'description': d, 'inputSchema': {'type': 'object', 'properties': p, 'required': o, 'additionalProperties': False},
-             'annotations': {'readOnlyHint': lecture, 'destructiveHint': False, 'openWorldHint': nom in ('envoyer_confirmes', 'lire_reponses', 'analyser_radar')}} for nom, (d, p, o, lecture, _) in OUTILS.items()]
+             'annotations': {'readOnlyHint': lecture, 'destructiveHint': False, 'openWorldHint': nom in ('envoyer_confirmes', 'lire_reponses', 'analyser_radar')}} for nom, (d, p, o, lecture, _) in OUTILS.items() if permis(nom, portee)]
 
 
 def verifier(nom: str, args: Any) -> dict[str, Any]:
@@ -135,23 +141,33 @@ def verifier(nom: str, args: Any) -> dict[str, Any]:
 
 
 class Mcp:
-    def __init__(self, config: Config, comptes: Comptes, identite: Identite, metriques: Metriques, fond: Fond) -> None:
+    def __init__(self, config: Config, comptes: Comptes, identite: Identite, metriques: Metriques, fond: Fond, autorisation: Autorisation) -> None:
         self.config, self.comptes, self.identite, self.metriques, self.fond = config, comptes, identite, metriques, fond
+        self.registre, self.limite = autorisation.registre, autorisation.limite
+        self.par_jeton, self.par_personne = PAR_JETON, PAR_PERSONNE
 
-    def _actions(self, request: Request) -> Actions | None:
+    def _porteur(self, jeton: str) -> tuple[Actions, str] | None:
         """Le compte vient du jeton, jamais d'un paramètre : un agent ne peut pas en nommer un autre."""
-        genre, _, jeton = request.headers.get('authorization', '').partition(' ')
-        jeton = jeton.strip()
-        if genre.lower() != 'bearer' or not jeton:
+        if jeton.startswith((PREFIXE_JETON, PREFIXE_ACCES)):
+            trouve = (self.comptes.agent if jeton.startswith(PREFIXE_JETON) else self.registre.porteur)(jeton)
+            return (Actions(self.comptes, trouve[0], 'agent', trouve[1]), trouve[2]) if trouve else None
+        if not self.config.mcp_audience:
             return None
-        if jeton.startswith(PREFIXE_JETON):
-            trouve = self.comptes.agent(jeton)
-            return Actions(self.comptes, trouve[0], 'agent', trouve[1]) if trouve else None
         try:
             compte = self.comptes.trouver(self.config.oidc_emetteur, self.identite.porteur(jeton), recent=True)
         except Souci:
             return None
-        return Actions(self.comptes, compte, 'agent', 'OIDC') if compte else None
+        return (Actions(self.comptes, compte, 'agent', 'OIDC'), ' '.join(PORTEES)) if compte else None
+
+    def _defi(self, **champs: str) -> dict[str, str]:
+        champs = {**champs, 'resource_metadata': self.config.url + '/.well-known/oauth-protected-resource', 'scope': champs.get('scope', ' '.join(PORTEES))}
+        return {'www-authenticate': 'Bearer ' + ', '.join(f'{c}="{v}"' for c, v in champs.items())}
+
+    def _freiner(self, cle: str, maximum: int) -> Response | None:
+        attente = self.limite.attente(cle, maximum)
+        if attente:
+            self.metriques.compter('famille_limites_total', point='mcp')
+        return trop_vite(attente) if attente else None
 
     def _appel(self, actions: Actions, params: dict[str, Any]) -> dict[str, Any]:
         nom = params['name']
@@ -166,10 +182,16 @@ class Mcp:
     async def servir(self, request: Request) -> Response:
         if request.headers.get('origin', self.config.origine) != self.config.origine:
             return JSONResponse({'error': 'origine refusée'}, 403)
-        actions = await run_in_threadpool(self._actions, request)
-        if not actions:
-            infos = self.config.url + '/.well-known/oauth-protected-resource'
-            return JSONResponse({'error': 'jeton absent, expiré ou inconnu'}, 401, {'www-authenticate': f'Bearer resource_metadata="{infos}"'})
+        genre, _, jeton = request.headers.get('authorization', '').partition(' ')
+        jeton = jeton.strip() if genre.lower() == 'bearer' else ''
+        if jeton and (frein := self._freiner('mcp:j:' + hacher(jeton), self.par_jeton)):
+            return frein
+        porteur = await run_in_threadpool(self._porteur, jeton) if jeton else None
+        if not porteur:
+            return JSONResponse({'error': 'jeton absent, expiré ou inconnu'}, 401, self._defi(**({'error': 'invalid_token'} if jeton else {})))
+        actions, portee = porteur
+        if frein := self._freiner('mcp:p:' + actions.compte.id, self.par_personne):
+            return frein
         try:
             demande = await request.json()
         except ValueError:
@@ -188,17 +210,23 @@ class Mcp:
         elif methode == 'ping':
             resultat = {}
         elif methode == 'tools/list':
-            resultat = {'tools': decrire()}
+            resultat = {'tools': decrire(portee)}
         elif methode == 'tools/call':
             if not isinstance(params.get('name'), str) or params['name'] not in OUTILS:
                 return JSONResponse({**enveloppe, 'error': {'code': -32602, 'message': 'Outil inconnu'}})
+            if not permis(params['name'], portee):
+                self.metriques.compter('famille_mcp_appels_total', outil=params['name'], issue='refus')
+                return JSONResponse({**enveloppe, 'error': {'code': -32600, 'message': 'Cet agent peut seulement regarder. La personne peut le relier à nouveau avec « Regarder et préparer ».'}},
+                                    403, self._defi(error='insufficient_scope', scope=' '.join(PORTEES)))
             resultat = await run_in_threadpool(self._appel, actions, params)
         else:
             return JSONResponse({**enveloppe, 'error': {'code': -32601, 'message': 'Méthode inconnue'}})
         return JSONResponse({**enveloppe, 'result': resultat})
 
     async def ressource(self, request: Request) -> Response:
-        return JSONResponse({'resource': self.config.mcp_audience, 'authorization_servers': [self.config.oidc_emetteur], 'bearer_methods_supported': ['header']})
+        # Ce service d'abord : claude.ai ne lit que le premier. L'émetteur OIDC n'est annoncé que si ses jetons sont acceptés.
+        return JSONResponse({'resource': self.config.ressource, 'authorization_servers': [self.config.url, *([self.config.oidc_emetteur] if self.config.mcp_audience else [])],
+                             'scopes_supported': list(PORTEES), 'bearer_methods_supported': ['header'], 'resource_name': 'Chasse aux fantômes'})
 
     def routes(self) -> list[Route]:
         return [Route('/mcp', self.servir, methods=['POST']), Route('/.well-known/oauth-protected-resource', self.ressource), Route('/.well-known/oauth-protected-resource/mcp', self.ressource)]

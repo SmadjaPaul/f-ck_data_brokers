@@ -14,6 +14,8 @@ from famille.config import ConfigInvalide, charger
 
 
 class Identites(Essai):
+    env = {'MCP_AUDIENCE': URL + '/mcp'}  # les jetons de l'émetteur au MCP se demandent expressément
+
     def essayer(self, **fausses: object) -> int:
         n = Navigateur(self.service, self.emetteur, 'camille', 'Camille Exemple')
         self.emetteur.fausser = fausses
@@ -43,7 +45,7 @@ class Identites(Essai):
         self.assertEqual(nu.post('/envois/confirmer', data={'relu': '1'}).status_code, 401)
         self.assertEqual(nu.post('/mcp', json={}).status_code, 401)
         self.assertIn('resource_metadata=', nu.post('/mcp', json={}).headers['www-authenticate'])
-        self.assertEqual(nu.get('/.well-known/oauth-protected-resource').json()['authorization_servers'], [EMETTEUR])
+        self.assertEqual(nu.get('/.well-known/oauth-protected-resource').json()['authorization_servers'], [URL, EMETTEUR])
 
     def test_cookies_et_en_tetes(self) -> None:
         n = Navigateur(self.service, self.emetteur, 'camille', 'Camille')

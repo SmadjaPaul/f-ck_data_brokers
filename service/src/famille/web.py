@@ -22,7 +22,8 @@ from starlette.staticfiles import StaticFiles
 
 from . import fiches
 from .actions import Actions
-from .comptes import SESSION, Comptes, Session
+from .autorisation import Registre
+from .comptes import NIVEAUX, SESSION, Comptes, Session
 from .config import Config
 from .erreurs import Interdit, Souci
 from .fond import Fond
@@ -241,8 +242,9 @@ def messagerie(c: Contexte) -> Response:
     return c.rendre('messagerie.html', etat=etat, saisie={}, erreur='')
 
 
-def agents(c: Contexte) -> Response:
-    return c.rendre('agents.html', jetons=c.web.comptes.jetons(c.session.compte), secret='', adresse=c.web.config.url + '/mcp')
+def agents(c: Contexte, secret: str = '') -> Response:
+    return c.rendre('agents.html', secret=secret, adresse=c.web.config.ressource, niveaux=NIVEAUX, jetons=c.web.comptes.jetons(c.session.compte),
+                    accords=c.web.registre.accords(c.session.compte), actions=c.actions.actions_des_agents())
 
 
 def reglages(c: Contexte) -> Response:
@@ -394,9 +396,15 @@ def f_oublier(c: Contexte) -> str:
 
 
 def f_jeton(c: Contexte) -> Response:
-    secret = c.web.comptes.creer_jeton(c.session.compte, c.texte('nom'))
+    secret = c.web.comptes.creer_jeton(c.session.compte, c.texte('nom'), c.texte('niveau') or 'lire preparer')
     c.actions.noter('accès créé pour un agent', c.texte('nom')[:40])
-    return c.rendre('agents.html', jetons=c.web.comptes.jetons(c.session.compte), secret=secret, adresse=c.web.config.url + '/mcp')
+    return agents(c, secret)
+
+
+def f_couper(c: Contexte) -> str:
+    c.web.registre.couper(c.session.compte, c.texte('accord'))
+    c.actions.noter('accès d’agent coupé')
+    return 'Accès coupé. Cet agent ne peut plus entrer.'
 
 
 def f_revoquer(c: Contexte) -> str:
@@ -484,7 +492,7 @@ ACTIONS: dict[str, tuple[Callable[[Contexte], str | Response], str]] = {
     '/formulaires/fait': (f_envoye, '/formulaires'), '/demandes/{ref}/classer': (f_classer, '/demandes/{ref}'), '/demandes/{ref}/plainte': (f_plainte, '/demandes/{ref}'),
     '/demandes/{ref}/preuves': (f_preuves, '/demandes/{ref}'), '/demandes/{ref}/recommande': (f_recommande, '/demandes/{ref}'),
     '/reponses/lu': (f_lu, '/reponses'), '/lancer': (f_lancer, '/'), '/messagerie': (f_messagerie, '/'), '/messagerie/oublier': (f_oublier, '/messagerie'),
-    '/agents': (f_jeton, '/agents'), '/agents/revoquer': (f_revoquer, '/agents'), '/reglages': (f_reglages, '/reglages'), '/reglages/supprimer': (f_supprimer, '/reglages'),
+    '/agents': (f_jeton, '/agents'), '/agents/revoquer': (f_revoquer, '/agents'), '/agents/couper': (f_couper, '/agents'), '/reglages': (f_reglages, '/reglages'), '/reglages/supprimer': (f_supprimer, '/reglages'),
     '/radar/ajouter': (f_surveiller, '/radar'), '/radar/prouver': (f_prouver, '/radar'), '/radar/accorder': (f_accorder, '/radar'), '/radar/retirer': (f_retirer_surveille, '/radar'),
     '/radar/traiter': (f_traiter, '/radar'), '/radar/signaler': (f_signaler, '/radar'), '/radar/trier': (f_trier, '/radar'), '/radar/decider': (f_decider, '/radar'),
     '/radar/supprimer': (f_supprimer_page, '/radar')}
@@ -509,6 +517,7 @@ class Web:
         self.config, self.comptes, self.identite, self.metriques, self.fond = config, comptes, identite, metriques, fond
         prefixe = '__Host-' if config.securise else ''
         self.cookie, self.cookie_connexion = prefixe + 'session', prefixe + 'connexion'
+        self.registre, self.entetes = Registre(comptes), ENTETES
         self.modeles = Environment(loader=FileSystemLoader(ICI / 'modeles'), autoescape=True, undefined=StrictUndefined, trim_blocks=True, lstrip_blocks=True)
         self.modeles.globals.update(MOTS=MOTS, GRAVITES=GRAVITES, etat_fantome=etat_fantome, a_faire=a_faire, pluriel=pluriel)
         self.modeles.filters.update(jour=date, liens=liens, heure=lambda t: date(t) + time.strftime(' à %H h %M UTC', time.gmtime(t)), dit=lambda g: REPONSES.get(g, A_LIRE), genre=lambda g: GENRES.get(g, g))
@@ -539,13 +548,13 @@ class Web:
         return reponse
 
     # Entrée et sortie
-    def _connexion(self, request: Request) -> Response:
+    def _connexion(self, request: Request, suite: str = '') -> Response:
         try:
             adresse, garde = self.identite.demarrer(self.config.url + '/retour')
         except Souci as souci:
             return self.rendre('porte.html', 503, message=('mal', str(souci)))
         reponse = RedirectResponse(adresse, 303)
-        self.poser(reponse, self.cookie_connexion, self.comptes.preparer_connexion(garde), 600)
+        self.poser(reponse, self.cookie_connexion, self.comptes.preparer_connexion({**garde, 'suite': suite}), 600)
         return reponse
 
     def _retour(self, request: Request) -> Response:
@@ -565,7 +574,7 @@ class Web:
         ancienne = request.cookies.get(self.cookie)
         if ancienne:
             self.comptes.fermer_session(ancienne)
-        reponse = RedirectResponse('/', 303)
+        reponse = RedirectResponse(garde.get('suite') or '/', 303)
         self.poser(reponse, self.cookie, self.comptes.ouvrir_session(compte), SESSION)
         self.poser(reponse, self.cookie_connexion, '', 0)
         return reponse

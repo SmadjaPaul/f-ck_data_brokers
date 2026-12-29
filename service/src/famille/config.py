@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -11,8 +12,17 @@ from urllib.parse import urlsplit
 from cryptography.fernet import Fernet, MultiFernet
 
 
+# Les adresses de retour de claude.ai, du bureau et du mobile
+CLAUDE = ('https://claude.ai/api/mcp/auth_callback', 'https://claude.com/api/mcp/auth_callback')
+
+
 class ConfigInvalide(Exception):
     pass
+
+
+def retour_local(adresse: str) -> bool:
+    """Une adresse de cet appareil (RFC 8252). Une forme stricte : elle finit dans un en-tête."""
+    return len(adresse) <= 300 and re.fullmatch(r'http://(127\.0\.0\.1|localhost)(:[0-9]{1,5})?(/[A-Za-z0-9._~/-]*)?', adresse) is not None
 
 
 def _liste(texte: str) -> frozenset[str]:
@@ -41,7 +51,8 @@ class Config:
     oidc_groupes: frozenset[str] = frozenset()
     oidc_courriels: frozenset[str] = frozenset()
     oidc_ouvert: bool = False
-    mcp_audience: str = ''
+    mcp_audience: str = ''  # vide : aucun jeton de l'émetteur OIDC n'ouvre le MCP
+    mcp_retours: frozenset[str] = frozenset()
     plafond_max: int = 50
     messagerie_privee: bool = False
     ca_messagerie: str = ''
@@ -53,6 +64,10 @@ class Config:
     @property
     def securise(self) -> bool:
         return self.url.startswith('https://')
+
+    @property
+    def ressource(self) -> str:
+        return self.url + '/mcp'
 
     @property
     def origine(self) -> str:
@@ -80,7 +95,10 @@ def charger(env: Mapping[str, str] | None = None) -> Config:
     groupes, courriels, ouvert = _liste(env.get('OIDC_GROUPES', '')), _liste(env.get('OIDC_COURRIELS', '')), env.get('OIDC_OUVERT') == '1'
     if not (groupes or courriels or ouvert):
         raise ConfigInvalide('Dites qui peut entrer : OIDC_GROUPES ou OIDC_COURRIELS. OIDC_OUVERT=1 laisse entrer tous les comptes de l’émetteur.')
-    audience = env.get('MCP_AUDIENCE') or url + '/mcp'
+    audience = env.get('MCP_AUDIENCE', '')
+    retours = frozenset(r.strip() for r in env.get('MCP_RETOURS', '').split(',') if r.strip())
+    if not all(re.fullmatch(r'https://[A-Za-z0-9.-]+(:[0-9]{1,5})?(/[A-Za-z0-9._~/-]*)?', r) or retour_local(r) for r in retours):
+        raise ConfigInvalide('MCP_RETOURS attend des adresses https complètes, séparées par des virgules.')
     if audience == env['OIDC_CLIENT_ID']:
         raise ConfigInvalide('MCP_AUDIENCE doit différer de OIDC_CLIENT_ID, sinon un jeton de connexion web ouvrirait le MCP.')
     smtp = {cle: env['SERVICE_SMTP_' + cle.upper()] for cle in ('hote', 'port', 'securite', 'utilisateur', 'mot_de_passe', 'expediteur') if env.get('SERVICE_SMTP_' + cle.upper())}
@@ -88,7 +106,7 @@ def charger(env: Mapping[str, str] | None = None) -> Config:
         raise ConfigInvalide('SERVICE_SMTP_HOTE et SERVICE_SMTP_EXPEDITEUR vont ensemble.')
     return Config(url=url, donnees=Path(env.get('FAMILLE_DONNEES') or '/data'), coffre=coffre, oidc_emetteur=emetteur,
                   oidc_client=env['OIDC_CLIENT_ID'], oidc_secret=env['OIDC_CLIENT_SECRET'], oidc_portees=env.get('OIDC_PORTEES') or 'openid email profile',
-                  oidc_groupes=groupes, oidc_courriels=courriels, oidc_ouvert=ouvert, mcp_audience=audience,
+                  oidc_groupes=groupes, oidc_courriels=courriels, oidc_ouvert=ouvert, mcp_audience=audience, mcp_retours=retours,
                   plafond_max=_entier(env, 'PLAFOND_MAX', 50, 1, 500), messagerie_privee=env.get('MESSAGERIE_PRIVEE') == '1',
                   ca_messagerie=env.get('MESSAGERIE_CA', ''), smtp_service=smtp, cle_hibp=env.get('HIBP_CLE', ''),
                   planificateur=env.get('PLANIFICATEUR', '1') != '0', radar_demo=env.get('RADAR_DEMO') == '1')

@@ -14,6 +14,7 @@ from starlette.requests import Request
 from starlette.responses import PlainTextResponse, Response
 from starlette.routing import Route
 
+from .autorisation import Autorisation
 from .comptes import Comptes
 from .config import Config
 from .fond import Fond
@@ -24,6 +25,7 @@ from .taches import Planificateur
 from .web import ENTETES, Web
 
 CORPS_MAX = 1 << 20
+PARCOURS_ACCORD = ('/oauth/autoriser', '/connexion', '/retour')
 SILENCE_MAX = 1800  # la plus longue tâche s'arrête à 900 secondes
 
 
@@ -40,6 +42,8 @@ class Garde:
         recu = 0
         annonce = next((v for n, v in scope['headers'] if n == b'content-length'), b'0')
         surface = 'mcp' if scope['path'] == '/mcp' else 'web'
+        # L'agent ouvre souvent l'accord dans une petite fenêtre qui doit encore le connaître au retour.
+        entetes = {**self.entetes, 'cross-origin-opener-policy': 'unsafe-none'} if scope['path'] in PARCOURS_ACCORD else self.entetes
 
         async def lire() -> Any:
             nonlocal recu
@@ -52,7 +56,7 @@ class Garde:
         async def ecrire(message: Any) -> None:
             if message['type'] == 'http.response.start':
                 presents = {nom.lower() for nom, _ in message['headers']}
-                message = {**message, 'headers': [*message['headers'], *[(n.encode(), v.encode()) for n, v in self.entetes.items() if n.encode() not in presents]]}
+                message = {**message, 'headers': [*message['headers'], *[(n.encode(), v.encode()) for n, v in entetes.items() if n.encode() not in presents]]}
                 self.metriques.compter('famille_requetes_total', surface=surface, classe=f"{message['status'] // 100}xx")
             await send(message)
 
@@ -84,7 +88,10 @@ class Service:
         self.identite = identite or Identite(config)
         self.planificateur = Planificateur(self.comptes, self.metriques)
         parties = (config, self.comptes, self.identite, self.metriques, self.fond)
-        self.public = Garde(Starlette(routes=[*Mcp(*parties).routes(), *Web(*parties).routes()], lifespan=self._vie, exception_handlers={Exception: _panne}), self.metriques, config.securise)
+        web = Web(*parties)
+        autorisation = self.autorisation = Autorisation(web)
+        mcp = self.mcp = Mcp(*parties, autorisation)
+        self.public = Garde(Starlette(routes=[*mcp.routes(), *autorisation.routes(), *web.routes()], lifespan=self._vie, exception_handlers={Exception: _panne}), self.metriques, config.securise)
         self.interne = Starlette(routes=[Route('/healthz', self._vivant), Route('/readyz', self._pret), Route('/metrics', self._metriques)])
 
     @contextlib.asynccontextmanager

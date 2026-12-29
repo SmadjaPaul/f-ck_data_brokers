@@ -9,6 +9,8 @@ AIDE = {
     'famille_taches_total': ('counter', 'Tâches planifiées exécutées.'),
     'famille_mcp_appels_total': ('counter', 'Appels d’outils MCP.'),
     'famille_connexions_total': ('counter', 'Connexions web.'),
+    'famille_oauth_total': ('counter', 'Étapes de liaison des agents par leur issue.'),
+    'famille_limites_total': ('counter', 'Demandes refusées pour cause de débit.'),
     'famille_dernier_passage_timestamp_seconds': ('gauge', 'Fin du dernier tour du planificateur.'),
 }
 
