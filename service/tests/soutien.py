@@ -7,9 +7,11 @@ import datetime
 import email
 import email.policy
 import hashlib
+import html
 import ipaddress
 import json
 import re
+import secrets
 import socket
 import socketserver
 import ssl
@@ -17,6 +19,7 @@ import tempfile
 import threading
 import time
 import unittest
+from dataclasses import dataclass
 from email.message import EmailMessage
 from pathlib import Path
 from typing import Any
@@ -31,15 +34,87 @@ from cryptography.hazmat.primitives.asymmetric import ec, rsa
 from cryptography.x509.oid import NameOID
 from starlette.testclient import TestClient
 
+from famille.actions import Actions
 from famille.application import Service
-from famille.config import charger
+from famille.config import CLAUDE, charger
 from famille.identite import Identite
+from famille.mcp import OUTILS
 
 URL = 'https://famille.example.org'
 EMETTEUR = 'https://connexion.example.org'
 CLIENT = 'service-familial'
 PASSE = 'mot-de-passe-d-application'
 CLE_OIDC = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+NIVEAU_PLEIN = 'lire preparer'
+RETOUR = CLAUDE[0]
+RESSOURCE = URL + '/mcp'
+
+
+# Ce que chaque habitant écrit et que personne d'autre ne doit lire ; « commune » est la note qu'il partage.
+MARQUES = {'camille': ('zebre', 'girafe'), 'dominique': ('okapi', 'ocelot')}
+
+
+# Une valeur plausible pour chaque champ de formulaire et chaque paramètre d'outil. Un nom nouveau se déclare ici.
+CHAMPS = {'relu': '1', 'professionnels': '1', 'retablir': '', 'obstacle': 'autre', 'texte': 'constat sans rien de personnel', 'source': '', 'parti': '1', 'issue': 'done', 'jour': '2026-12-01',
+          'numero': '1A', 'operation': 'envoi', 'smtp_hote': 'localhost', 'smtp_port': '1', 'imap_hote': 'localhost', 'imap_port': '1', 'utilisateur': 'x', 'mot_de_passe': 'x', 'nom': 'essai',
+          'niveau': 'lire', 'neuve': '1', 'definitif': '1', 'plafond': '3', 'relances_auto': '1', 'pause': '', 'mot': 'supprimer', 'choix': 'garder', 'genre': 'courriel', 'valeur': 'x@example.com',
+          'naissance': '1985-07', 'code': '0', 'traite': '1', 'url': 'https://forum.example.org/x', 'titre': 'x', 'contenu': 'photo', 'tri': 'homonyme', 'courriel': 'x@example.com', 'autres': '',
+          'ville': 'Lyon', 'pays': '', 'lieu': 'france', 'reponse_seule': '', 'cle': '', 'ref': '', 'libelle': 'request', 'lettre': '', 'note': '1', 'envoi': '1', 'reponse': '1', 'surveille': '1',
+          'jeton': '', 'accord': '0', 'constat': '1'}
+ARGUMENTS: dict[str, Any] = {'ref': 'req-00000000', 'cle': 'inconnu', 'texte': 'constat', 'obstacle': 'autre', 'source': '', 'nom': 'Dominique Modele', 'courriel': 'dominique@example.com',
+                             'autres': '', 'ville': 'Lyon', 'pays': '', 'lieu': 'france', 'cles': [], 'professionnels': False, 'retablir': False, 'url': 'https://forum.example.org/x',
+                             'titre': 'x', 'contenus': ['photo'], 'constat': 1, 'choix': 'garder', 'motif': 'Un motif.'}
+
+
+def concret(chemin: str, valeurs: dict[str, str]) -> str:
+    """Le chemin d'une route, ses paramètres remplis."""
+    def valeur(m: re.Match[str]) -> str:
+        if m[1] not in valeurs:
+            raise AssertionError(f'paramètre d’adresse « {m[1]} » nouveau : donnez-lui une valeur dans Essai.habitant (soutien.py)')
+        return str(valeurs[m[1]])
+    return re.sub(r'\{(\w+)(?::\w+)?\}', valeur, chemin)
+
+
+def arguments(outil: str, valeurs: dict[str, Any]) -> dict[str, Any]:
+    """Des arguments bien formés pour un outil MCP, d'après son schéma."""
+    proprietes = OUTILS[outil][1]
+    manquants = set(proprietes) - set(valeurs)
+    if manquants:
+        raise AssertionError(f'outil « {outil} » : déclarez {sorted(manquants)} dans ARGUMENTS (soutien.py)')
+    formes = {'integer': int, 'string': str}
+    return {c: formes[f['type']](valeurs[c]) if f['type'] in formes else valeurs[c] for c, f in proprietes.items()}
+
+
+@dataclass
+class Habitant:
+    """Une personne qui a de tout chez elle, avec les identifiants qu'un voisin essaierait de rejouer."""
+
+    sujet: str
+    n: 'Navigateur'
+    agent: 'Agent'
+    valeurs: dict[str, str]  # par nom de champ de formulaire ou de paramètre d'outil
+
+    @property
+    def secrets(self) -> tuple[str, ...]:
+        """Ce qui ne doit apparaître chez personne d'autre."""
+        return self.n.personne['name'].split()[0].lower(), self.n.personne['email'], MARQUES[self.sujet][0], PASSE
+
+
+def champs(page: str, nom: str) -> list[str]:
+    """Toutes les valeurs d'un champ caché ou coché dans les formulaires d'une page."""
+    return [html.unescape(v) for v in re.findall(rf'name="{re.escape(nom)}" value="([^"]*)"', page)]
+
+
+def champ(page: str, nom: str) -> str:
+    trouves = champs(page, nom)
+    if not trouves:
+        raise AssertionError(f'aucun champ « {nom} » dans la page')
+    return trouves[0]
+
+
+def parametres(reponse: httpx.Response) -> dict[str, str]:
+    """Les paramètres d'une redirection."""
+    return {c: v[0] for c, v in parse_qs(urlsplit(reponse.headers['location']).query).items()}
 
 
 class FauxEmetteur:
@@ -263,6 +338,32 @@ class Agent:
         return resultat['structuredContent']
 
 
+class Client:
+    """Un agent par OAuth : il s'inscrit, envoie la personne à la page d'accord, puis échange le code."""
+
+    def __init__(self, essai: 'Essai', retour: str = RETOUR, nom: str = 'Claude') -> None:
+        self.web, self.retour = TestClient(essai.service.public, base_url=URL, follow_redirects=False), retour
+        self.inscription = self.web.post('/oauth/inscrire', json={'client_name': nom, 'redirect_uris': [retour]})
+        self.id = self.inscription.json().get('client_id', '')
+        self.verifieur = secrets.token_urlsafe(48)
+
+    def demande(self, **autres: str) -> dict[str, str]:
+        defi = base64.urlsafe_b64encode(hashlib.sha256(self.verifieur.encode()).digest()).rstrip(b'=').decode()
+        champs_ = {'response_type': 'code', 'client_id': self.id, 'redirect_uri': self.retour, 'code_challenge': defi, 'code_challenge_method': 'S256',
+                   'resource': RESSOURCE, 'state': 'etat-1', 'scope': NIVEAU_PLEIN, **autres}
+        return {c: v for c, v in champs_.items() if v}
+
+    def code(self, n: Navigateur, niveau: str = NIVEAU_PLEIN) -> str:
+        return parametres(n.poster('/oauth/autoriser', {**self.demande(), 'niveau': niveau, 'choix': 'oui'}))['code']
+
+    def echanger(self, code: str, **autres: str) -> httpx.Response:
+        return self.web.post('/oauth/jeton', data={'grant_type': 'authorization_code', 'client_id': self.id, 'code': code, 'redirect_uri': self.retour,
+                                                   'code_verifier': self.verifieur, 'resource': RESSOURCE, **autres})
+
+    def renouveler(self, jeton: str) -> httpx.Response:
+        return self.web.post('/oauth/jeton', data={'grant_type': 'refresh_token', 'client_id': self.id, 'refresh_token': jeton, 'resource': RESSOURCE})
+
+
 class Essai(unittest.TestCase):
     """Un service neuf par test, dans un dossier temporaire."""
 
@@ -291,6 +392,82 @@ class Essai(unittest.TestCase):
     def relier(self, n: Navigateur, passe: str = PASSE) -> str:
         return n.faire('/messagerie', {'smtp_hote': 'localhost', 'smtp_port': str(self.messagerie.port_smtp), 'imap_hote': 'localhost', 'imap_port': str(self.messagerie.port_imap), 'mot_de_passe': passe})
 
+    def personne(self, sujet: str = 'camille', nom: str = 'Camille Exemple', boite: bool = False, lettres: bool = False) -> Navigateur:
+        """Une personne arrivée : profil rempli, et au besoin sa boîte reliée et ses lettres préparées (rien n'est parti)."""
+        n = self.navigateur(sujet, nom)
+        n.remplir_profil()
+        if boite:
+            self.relier(n)
+        if lettres:
+            n.faire('/preparer')
+        return n
+
+    def jeton(self, n: Navigateur, niveau: str = NIVEAU_PLEIN, nom: str = 'essai') -> str:
+        trouve = re.search(r'fam_[\w-]+', n.faire('/agents', {'nom': nom, **({'niveau': niveau} if niveau else {})}))
+        assert trouve, 'aucun jeton affiché'
+        return trouve.group(0)
+
+    def agent(self, n: Navigateur, niveau: str = NIVEAU_PLEIN, nom: str = 'essai') -> Agent:
+        return Agent(self.service, self.jeton(n, niveau, nom))
+
+    def actions(self, sujet: str = 'camille', genre: str = 'personne') -> Actions:
+        return Actions(self.service.comptes, self.compte(sujet), genre, 'essai')  # type: ignore[arg-type]
+
+    def confirmer(self, n: Navigateur, lettres: list[str]) -> str:
+        return n.faire('/envois/confirmer', {'lettre': lettres, 'relu': '1'})
+
+    def lancer(self, n: Navigateur, operation: str = 'envoi') -> None:
+        n.faire('/lancer', {'operation': operation})
+        self.attendre()
+
+    def habitant(self, sujet: str = 'camille', nom: str = 'Camille Exemple') -> Habitant:
+        """Profil, boîte, lettres préparées, une partie, une confirmée, une réponse lue, des notes, une surveillance, une page au radar, deux agents."""
+        n = self.personne(sujet, nom, boite=True, lettres=True)
+        privee, commune = MARQUES[sujet]
+        self.confirmer(n, self.lettres(n)[:1])
+        self.lancer(n)
+        envoyee = self.messagerie.recus[-1]
+        self.messagerie.repondre(n.personne['email'], envoyee, 'Merci de nous transmettre une copie de votre pièce d’identité.')
+        self.lancer(n, 'lecture')
+        ref = self.actions(sujet).etat()['reponses'][0]['ref']
+        cle = self.actions(sujet).demande(ref)['cle']
+        for texte in (commune, privee):
+            self.actions(sujet).noter_obstacle(cle, 'autre', 'Note ' + texte)
+        note = str(self.actions(sujet).fiche_courtier(cle)['notes'][0]['id'])
+        n.faire(f'/courtiers/{cle}/partager', {'note': note})
+        lettre = self.lettres(n)[0]
+        self.confirmer(n, [lettre])
+        surveille = champ(n.faire('/radar/ajouter', {'genre': 'courriel', 'valeur': n.personne['email']}), 'surveille')
+        n.faire('/radar/signaler', {'url': 'https://forum.example.org/' + privee, 'titre': 'Page ' + privee, 'contenu': 'photo'})
+        agent = self.agent(n, nom='agent ' + privee)
+        client = Client(self)
+        client.echanger(client.code(n))
+        page = n.lire('/agents')
+        valeurs = {'ref': ref, 'cle': cle, 'note': note, 'lettre': lettre, 'libelle': 'request', 'surveille': surveille,
+                   'constat': str(self.actions(sujet).radar()['constats'][0]['id']), 'jeton': champ(page, 'jeton'), 'accord': champ(page, 'accord'),
+                   'reponse': '1', 'envoi': '1', 'courriel': n.personne['email']}
+        return Habitant(sujet, n, agent, valeurs)
+
+    def courtiers(self, sujet: str = 'camille') -> list[dict[str, Any]]:
+        """La sélection conseillée à cette personne : les tests prennent leurs sociétés ici, sans en nommer aucune."""
+        return self.actions(sujet).chercher()['courtiers']
+
+    def photo(self, sujet: str) -> str:
+        """Tout ce qui est à une personne : son dossier, l'état du moteur et ses lignes dans la base commune."""
+        compte = self.compte(sujet).id
+        with self.service.comptes.dossier(compte) as d:
+            tables = [r['name'] for r in d.lignes("SELECT name FROM sqlite_master WHERE type = 'table'")]
+            contenu = {t: d.lignes('SELECT * FROM ' + t) for t in tables}
+        base = self.service.comptes.base
+        for (table,) in base.execute("SELECT name FROM sqlite_master WHERE type = 'table'").fetchall():
+            colonnes = [c['name'] for c in base.execute(f'PRAGMA table_info({table})')]
+            if 'compte' in colonnes:
+                # « utilise » et « vu » bougent à chaque passage : ils ne disent rien de ce qui est à la personne.
+                contenu['service.' + table] = [{c: v for c, v in dict(ligne).items() if c not in ('utilise', 'vu')}
+                                               for ligne in base.execute(f'SELECT * FROM {table} WHERE compte = ? ORDER BY rowid', (compte,))]
+        etat = self.dossier(sujet) / 'moteur' / 'state.json'
+        return json.dumps(contenu, sort_keys=True) + (etat.read_text() if etat.exists() else '')
+
     def compte(self, sujet: str) -> Any:
         return self.service.comptes.trouver(EMETTEUR, sujet)
 
@@ -305,8 +482,7 @@ class Essai(unittest.TestCase):
             time.sleep(0.05)
 
     def lettres(self, n: Navigateur) -> list[str]:
-        import html
-        return [html.unescape(v) for v in re.findall(r'name="lettre" value="([^"]+)"', n.lire('/envois'))]
+        return champs(n.lire('/envois'), 'lettre')
 
     def vieillir(self, sujet: str, jours: int) -> None:
         """Fait comme si tout s'était passé `jours` plus tôt."""
