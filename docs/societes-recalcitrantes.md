@@ -1,6 +1,6 @@
 # Face à une société récalcitrante
 
-Écrit le 29 décembre 2026 à partir des sources citées, lues par la recherche web : la plupart des sites n’étaient pas joignables d’ici. Ce guide n'est pas un conseil juridique.
+Écrit le 29 décembre 2026 à partir des sources citées, lues par la recherche web : la plupart des sites n’étaient pas joignables d’ici. Les pages de la CNIL sur la plainte et les sanctions ont ensuite été relues sur place. Ce guide n'est pas un conseil juridique.
 
 La règle : rester simple, garder des traces, et passer vite à la CNIL. Le recommandé est une option, pas une étape obligatoire. Rien de ce qui suit ne part sans la personne.
 
@@ -23,9 +23,13 @@ La plainte ne demande qu'une chose : avoir écrit à la société et attendu un 
 | Société | Sanction | Source |
 | --- | --- | --- |
 | Kaspr | CNIL, décembre 2024, 240 000 € | [CNIL](https://www.cnil.fr/en/data-scraping-kaspr-fined-eu240000) |
-| Criteo | CNIL, juin 2023, 40 millions € ; confirmé en mars 2026 | [noyb](https://noyb.eu/en/conseil-detat-upholds-criteos-eu40m-gdpr-fine) |
-| Tagadamedia | CNIL, décembre 2023, 75 000 €, ramenés à 50 000 € | [Leto](https://www.leto.legal/guides/courtiers-de-donnees-data-brokers-rgpd) |
-| Clearview AI | CNIL, octobre 2022, 20 millions € | [noyb](https://noyb.eu/en/criminal-complaint-against-facial-recognition-company-clearview-ai) |
+| Criteo | CNIL, juin 2023, 40 millions € ; confirmé en mars 2026 | [CNIL](https://www.cnil.fr/fr/les-sanctions-prononcees-par-la-cnil) ; [noyb](https://noyb.eu/en/conseil-detat-upholds-criteos-eu40m-gdpr-fine) pour la confirmation |
+| Tagadamedia | CNIL, décembre 2023, 75 000 €, ramenés à 50 000 € | [CNIL](https://www.cnil.fr/fr/les-sanctions-prononcees-par-la-cnil) ; [Leto](https://www.leto.legal/guides/courtiers-de-donnees-data-brokers-rgpd) pour la réduction |
+| Clearview AI | CNIL, octobre 2022, 20 millions € | [CNIL](https://www.cnil.fr/fr/les-sanctions-prononcees-par-la-cnil) |
+| Solocal Marketing Services | CNIL, mai 2025, 900 000 € ; injonction close en septembre 2026 | [CNIL](https://www.cnil.fr/fr/sanction-de-900-000-euros-societe-solocal-marketing-services) |
+| Caloga | CNIL, mai 2025, 80 000 € ; activité arrêtée en 2024 | [CNIL](https://www.cnil.fr/fr/sanction-de-80-000-euros-societe-caloga) |
+
+La liste officielle de la CNIL ne nomme pas les sociétés : pour Criteo, Tagadamedia et Clearview, le nom vient de la date et du montant, recoupés avec les autres sources. Les deux dernières lignes n’ont pas de site connu avec certitude : elles sont notées, sans effet sur le conseil.
 
 Une sanction passée ne dit pas que la société refusera votre demande.
 
