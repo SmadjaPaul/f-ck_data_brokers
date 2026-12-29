@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import unquote, urlsplit
 
-from .courtiers import du_domaine
+from .courtiers import du_domaine, sanction
 from .erreurs import Souci
 
 FICHIER = Path(__file__).with_name('donnees') / 'fiches.json'
@@ -43,6 +43,7 @@ ARTICLES = {
 # Les genres de réponse du moteur qui disent déjà où ça coince.
 DU_GENRE = {'wants_id': 'piece_identite', 'use_form': 'formulaire_oblige', 'click_link': 'lien_a_confirmer', 'refused': 'refus'}
 GENRES_SOURCE = ('officiel', 'presse', 'guide', 'forum', 'autorite')
+SITE = 'site-'
 ETAPE_MAX, NOTE_MAX, NOTES_MAX, URL_MAX = 240, 300, 50, 300
 
 
@@ -73,6 +74,8 @@ def defauts(fiche: Any) -> list[str]:
         faux.append('démarche : des étapes de 240 caractères au plus')
     if not (isinstance(obstacles, list) and all(isinstance(o, str) and o in OBSTACLES for o in obstacles)):
         faux.append('obstacle inconnu')
+    if not (isinstance(fiche.get('nom'), str) and fiche['nom'].strip()):
+        faux.append('nom')
     if not isinstance(fiche.get('remarque', ''), str):
         faux.append('remarque')
     if not (isinstance(sources, list) and sources):
@@ -101,6 +104,18 @@ def catalogue() -> dict[str, dict[str, Any]]:
         return {domaine: {**f, 'remarque': f.get('remarque', '')} for f in livrees if not defauts(f) for domaine in f['domaines']}
     except (OSError, ValueError, KeyError, TypeError):
         return {}
+
+
+def sites(connus: Iterable[str] = ()) -> list[dict[str, str]]:
+    """Les fiches de sites auxquels le moteur n'écrit pas : la personne suit la démarche elle-même."""
+    deja = set(connus)
+    return [{'cle': SITE + f['domaines'][0], 'nom': f['nom'], 'site': 'https://' + f['domaines'][0]}
+            for f in {f['domaines'][0]: f for f in catalogue().values()}.values() if not deja & set(f['domaines'])]
+
+
+def du_site(cle: str) -> dict[str, Any] | None:
+    f = catalogue().get(cle.removeprefix(SITE)) if cle.startswith(SITE) else None
+    return f and {'cle': cle, 'nom': f['nom'], 'site': 'https://' + f['domaines'][0], 'domaine': f['domaines'][0], 'sanction': sanction(f['domaines'][0]), 'vecu': []}
 
 
 def fiche(hote: str) -> dict[str, Any] | None:

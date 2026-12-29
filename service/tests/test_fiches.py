@@ -11,7 +11,7 @@ from famille.actions import Actions
 from famille.erreurs import Interdit, Souci
 from soutien import Agent, Essai
 
-FICHE = {'domaines': ['example.com'], 'demarche': ['Écrivez-leur.'], 'obstacles': ['silence'], 'remarque': '',
+FICHE = {'nom': 'Exemple', 'domaines': ['example.com'], 'demarche': ['Écrivez-leur.'], 'obstacles': ['silence'], 'remarque': '',
          'sources': [{'url': 'https://example.com/aide', 'genre': 'officiel', 'lu_le': '2026-12-01'}]}
 
 
@@ -94,6 +94,13 @@ class Notes(Essai):
         note = self.agent(self.a).appeler('fiche_courtier', cle=self.cle)['notes'][0]
         self.assertEqual(note['texte_non_fiable'], piege)
         self.assertNotIn('texte', note)
+
+    def test_un_site_sans_lettre_a_sa_demarche(self) -> None:
+        self.assertIn('/courtiers/site-pappers.fr', self.a.lire('/courtiers?q=pappers'))
+        self.assertIn('INSEE', self.a.lire('/courtiers/site-pappers.fr'))
+        self.assertIn('Note enregistrée', self.a.faire('/courtiers/site-pappers.fr/noter', {'obstacle': 'refus', 'texte': 'Refus au premier message.'}))
+        self.assertNotIn('site-kaspr.io', self.a.lire('/courtiers?q=kaspr'))  # le moteur lui écrit déjà
+        self.assertIn('pas dans la liste', self.a.lire('/courtiers/site-inconnu.example'))
 
     def test_parade_selon_la_reponse_recue(self) -> None:
         with self.service.comptes.dossier(self.compte('camille').id) as d:

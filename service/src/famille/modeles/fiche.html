@@ -29,5 +29,5 @@
 {% if f.notes_famille %}<h2>Notes de la famille</h2>
 <ul class="cartes">{% for n in f.notes_famille %}<li><h3>{{ obstacles[n.obstacle][0] }}</h3><p>{{ n.texte }}</p>{% if n.source %}<p class="petit">Source : {{ n.source }}</p>{% endif %}<p class="petit">Par {{ n.auteur }}.</p></li>{% endfor %}</ul>{% endif %}
 {% if f.sources %}<h2>Sources</h2>
-<ul class="journal">{% for s in f.sources %}<li><a href="{{ s.url }}" rel="noreferrer noopener">{{ s.url }}</a><br><span class="petit">{{ {'officiel': 'page officielle', 'presse': 'presse', 'guide': 'guide', 'forum': 'forum', 'autorite': 'autorité'}[s.genre] }}, lue le {{ s.lu_le }}</span></li>{% endfor %}</ul>{% endif %}
+<ul class="journal">{% for s in f.sources %}<li><a href="{{ s.url }}" rel="noreferrer noopener">{{ s.url }}</a><br><span class="petit">{{ {'officiel': 'page officielle', 'presse': 'presse', 'guide': 'guide', 'forum': 'forum', 'autorite': 'autorité'}[s.genre] }}, consultée le {{ s.lu_le }}</span></li>{% endfor %}</ul>{% endif %}
 {% endblock %}
