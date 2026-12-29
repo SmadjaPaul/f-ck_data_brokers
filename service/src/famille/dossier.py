@@ -29,6 +29,7 @@ CREATE TABLE IF NOT EXISTS reponses (
     id INTEGER PRIMARY KEY, ref TEXT NOT NULL, courtier TEXT NOT NULL, genre TEXT NOT NULL, objet TEXT NOT NULL,
     recu INTEGER NOT NULL, lu INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS plaintes (ref TEXT PRIMARY KEY, deposee_le INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS recommandes (ref TEXT PRIMARY KEY, poste_le INTEGER NOT NULL, numero TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS journal (id INTEGER PRIMARY KEY, quand INTEGER NOT NULL, acteur TEXT NOT NULL, action TEXT NOT NULL, detail TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS taches (nom TEXT PRIMARY KEY, prochaine INTEGER NOT NULL, derniere INTEGER, resultat TEXT NOT NULL DEFAULT '');
 CREATE TABLE IF NOT EXISTS surveilles (
@@ -119,6 +120,12 @@ class Dossier:
     def premier_parti(self, ref: str, destinataire: str) -> bool:
         """La première lettre est-elle partie d'ici, vers cette même adresse ? C'est ce qui autorise une relance automatique."""
         return self.une("SELECT 1 FROM envois WHERE ref = ? AND libelle = 'request' AND destinataire = ? AND etat = 'parti'", ref, destinataire) is not None
+
+    def preuves_ignorees(self, ref: str) -> bool:
+        """Une demande de preuves partie depuis plus d'un mois, sans aucune réponse reçue depuis."""
+        parti = self.une("SELECT max(debut) AS quand FROM envois WHERE ref = ? AND libelle = 'preuves' AND etat = 'parti'", ref)
+        quand = parti['quand'] if parti else None
+        return bool(quand and quand < time.time() - 31 * JOUR and not self.une('SELECT 1 FROM reponses WHERE ref = ? AND recu > ?', ref, quand))
 
     # Envois : l'intention est écrite avant, le résultat après
     def envoyes_24h(self) -> int:

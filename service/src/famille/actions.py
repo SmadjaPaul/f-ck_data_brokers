@@ -4,6 +4,7 @@ Une instance ne vaut que pour un compte. Les actions décorées par reserve_a_la
 
 from __future__ import annotations
 
+import calendar
 import contextlib
 import functools
 import ipaddress
@@ -77,6 +78,9 @@ class Actions:
     def plainte(self, ref: str) -> dict[str, Any]:
         return self._moteur('plainte', ref=ref)
 
+    def recommande(self, ref: str) -> dict[str, Any]:
+        return self._moteur('recommande', ref=ref)
+
     def chercher(self, texte: str = '') -> dict[str, Any]:
         return self._moteur('chercher', texte=texte)
 
@@ -102,6 +106,11 @@ class Actions:
 
     def relancer(self) -> dict[str, Any]:
         return self._moteur('relancer')
+
+    def demander_preuves(self, ref: str) -> dict[str, Any]:
+        fait = self._moteur('demander_preuves', ref=ref)
+        self.noter('demande de preuves préparée', fait['nom'])
+        return fait
 
     def lire_boite(self) -> dict[str, Any]:
         fait = self._moteur('lire_boite', messagerie=True, delai=600)
@@ -166,6 +175,20 @@ class Actions:
     def marquer_lu(self, reponse: int) -> None:
         with self._dossier() as d:
             d.base.execute('UPDATE reponses SET lu = 1 WHERE id = ?', (reponse,))
+
+    @reserve_a_la_personne
+    def recommande_poste(self, ref: str, jour: str, numero: str = '') -> None:
+        self._moteur('recommande', ref=ref)  # refuse une demande inconnue ou trop récente
+        try:
+            poste = calendar.timegm(time.strptime(jour, '%Y-%m-%d'))
+        except ValueError:
+            raise Souci('Indiquez la date du dépôt à La Poste.') from None
+        numero = ''.join(numero.split()).upper()
+        if not time.time() - 366 * 86400 < poste <= time.time() or not re.fullmatch(r'[A-Z0-9]{0,20}', numero):
+            raise Souci('Vérifiez la date et le numéro de suivi.')
+        with self._dossier() as d:
+            d.base.execute('INSERT OR REPLACE INTO recommandes VALUES (?, ?, ?)', (ref, poste, numero))
+            d.noter(self.acteur, 'recommandé posté', ref)
 
     @reserve_a_la_personne
     def plainte_deposee(self, ref: str) -> None:

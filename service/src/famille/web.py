@@ -107,6 +107,10 @@ def plainte(c: Contexte) -> Response:
     return c.rendre('plainte.html', p=c.actions.plainte(c.chemin['ref']))
 
 
+def recommande(c: Contexte) -> Response:
+    return c.rendre('recommande.html', r=c.actions.recommande(c.chemin['ref']), aujourdhui=time.strftime('%Y-%m-%d', time.gmtime()))
+
+
 def formulaires(c: Contexte) -> Response:
     return c.rendre('formulaires.html', etat=c.actions.etat())
 
@@ -205,6 +209,15 @@ def f_classer(c: Contexte) -> str:
 def f_plainte(c: Contexte) -> str:
     c.actions.plainte_deposee(c.chemin['ref'])
     return 'Plainte notée comme déposée.'
+
+
+def f_preuves(c: Contexte) -> str:
+    return 'Demande de preuves préparée pour ' + c.actions.demander_preuves(c.chemin['ref'])['nom'] + '. Relisez-la et confirmez-la dans « Envois ».'
+
+
+def f_recommande(c: Contexte) -> str:
+    c.actions.recommande_poste(c.chemin['ref'], c.texte('jour'), c.texte('numero'))
+    return 'Recommandé noté. Laissez quinze jours à la société à compter de la réception, puis déposez plainte.'
 
 
 def f_lu(c: Contexte) -> str:
@@ -314,7 +327,7 @@ def f_traiter(c: Contexte) -> str:
 
 
 PAGES: dict[str, Callable[[Contexte], Response]] = {
-    '/': accueil, '/profil': profil, '/courtiers': courtiers, '/envois': envois, '/demandes': demandes, '/demandes/{ref}': demande, '/demandes/{ref}/plainte': plainte,
+    '/': accueil, '/profil': profil, '/courtiers': courtiers, '/envois': envois, '/demandes': demandes, '/demandes/{ref}': demande, '/demandes/{ref}/plainte': plainte, '/demandes/{ref}/recommande': recommande,
     '/formulaires': formulaires, '/reponses': reponses, '/messagerie': messagerie, '/agents': agents, '/reglages': reglages, '/radar': radar, '/radar/{constat:int}/lettre': lettre_page,
     '/plus': lambda c: c.rendre('plus.html')}
 # chemin : (action, page où l'on revient)
@@ -322,6 +335,7 @@ ACTIONS: dict[str, tuple[Callable[[Contexte], str | Response], str]] = {
     '/profil': (f_profil, '/'), '/preparer': (f_preparer, '/envois'), '/courtiers/ecarter': (f_ecarter, '/courtiers'), '/envois/confirmer': (f_confirmer, '/envois'),
     '/envois/retirer': (f_retirer, '/envois'), '/envois/trancher': (f_trancher, '/envois'), '/envois/abandonner': (f_abandonner, '/envois'),
     '/formulaires/fait': (f_envoye, '/formulaires'), '/demandes/{ref}/classer': (f_classer, '/demandes/{ref}'), '/demandes/{ref}/plainte': (f_plainte, '/demandes/{ref}'),
+    '/demandes/{ref}/preuves': (f_preuves, '/demandes/{ref}'), '/demandes/{ref}/recommande': (f_recommande, '/demandes/{ref}'),
     '/reponses/lu': (f_lu, '/reponses'), '/lancer': (f_lancer, '/'), '/messagerie': (f_messagerie, '/'), '/messagerie/oublier': (f_oublier, '/messagerie'),
     '/agents': (f_jeton, '/agents'), '/agents/revoquer': (f_revoquer, '/agents'), '/reglages': (f_reglages, '/reglages'), '/reglages/supprimer': (f_supprimer, '/reglages'),
     '/radar/ajouter': (f_surveiller, '/radar'), '/radar/prouver': (f_prouver, '/radar'), '/radar/accorder': (f_accorder, '/radar'), '/radar/retirer': (f_retirer_surveille, '/radar'),

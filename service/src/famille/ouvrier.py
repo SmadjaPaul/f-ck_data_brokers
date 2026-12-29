@@ -29,8 +29,9 @@ EN_FRANCAIS = {
     'has to be different from the first one': 'Les autres adresses doivent être différentes de la première.', 'used only for privacy requests needs': 'Si vous écrivez depuis une adresse réservée aux demandes, ajoutez au moins une adresse connue des courtiers.',
     'Choose the correct location': 'Le pays ne correspond pas au lieu choisi.', 'Tell me who you are first': 'Remplissez d’abord votre profil.', 'Another run of this tool': 'Une autre opération est en cours pour vous. Réessayez dans une minute.',
     'No verified route': 'Aucune démarche vérifiée pour ce lieu.', 'No request with reference': 'Demande inconnue.'}
+REPONDUES = ('done', 'no_record', 'suppressed')
 CLOS = ('done', 'no_record', 'suppressed', 'bounced')
-LIBELLES = {'request': 'première demande', 'reminder': 'relance', 'final-notice': 'dernier avis'}
+LIBELLES = {'request': 'première demande', 'reminder': 'relance', 'final-notice': 'dernier avis', 'preuves': 'demande de preuves'}
 
 
 class Refus(errors.Oops):
@@ -97,20 +98,28 @@ def selection(state: Any) -> set[str]:
     return {c for c in cles if c in state['brokers'] and not c.startswith(('app-', 'tel-'))}
 
 
+def sanction_de(courtier: Any) -> dict[str, str] | None:
+    return courtiers.sanction(urllib.parse.urlsplit(addresses.web_address(courtier.get('website')) or '').hostname or '')
+
+
 def fiche(state: Any, cle: str) -> dict[str, Any]:
     courtier, ajout = state['brokers'].get(cle, {}), courtiers.catalogue().get(cle, {})
-    return {'cle': cle, 'nom': courtier.get('name', cle), 'site': addresses.web_address(courtier.get('website')), 'source': ajout.get('evidence', ''), 'verifie_le': ajout.get('checked', ''),
+    return {'cle': cle, 'nom': courtier.get('name', cle), 'site': addresses.web_address(courtier.get('website')), 'source': ajout.get('evidence', ''), 'verifie_le': ajout.get('checked', ''), 'sanction': sanction_de(courtier),
             'genre': ajout.get('genre') or kinds.kind(cle, courtier), 'professionnel': bool(courtier.get('business')), 'ecarte': cle in state.get('skip', ())}
 
 
-def plainte_possible(state: Any, demande: Any) -> str:
-    """'' tant qu'il est trop tôt ; 'possible' après un mois ou un refus ; 'conseillee' quand la relance est restée sans effet."""
+def plainte_possible(state: Any, dossier: Dossier, demande: Any) -> str:
+    """'' tant qu'il est trop tôt ; 'possible' après un mois ; 'conseillee' après un refus, une relance sans effet, ou si la société a déjà été sanctionnée."""
+    if demande['state'] in REPONDUES and laws.REGULATOR[demande['law']][0] and dossier.preuves_ignorees(demande['ref']):
+        return 'possible'
     if demande['state'] in CLOS or not demande.get('sent_at') and demande['state'] != 'id_wall' or not laws.REGULATOR[demande['law']][0]:
         return ''
     if demande['state'] in ('refused', 'id_wall'):
         return 'conseillee'
     if not tracker.waiting_for_reply(demande) or demande['sent_at'] + 31 * clock.DAY > clock.now():
         return ''
+    if sanction_de(state['brokers'][demande['broker']]):  # déjà sanctionnée : inutile d'attendre l'effet d'une relance
+        return 'conseillee'
     en_file = any(m['ref'] == demande['ref'] for m in state.get('mail', []))
     return 'conseillee' if demande.get('reminded') and not en_file and demande['reminded'] + tracker.SILENCE_DAYS * clock.DAY < clock.now() else 'possible'
 
@@ -126,7 +135,7 @@ def resume_demande(state: Any, dossier: Dossier, demande: Any, attente: dict[str
             'envoyee_le': demande.get('sent_at') or 0, 'echeance': demande.get('due_at') or 0,
             'en_retard': bool(tracker.waiting_for_reply(demande) and demande.get('due_at') and demande['due_at'] < clock.now()),
             'attend_confirmation': any(not i['autorise'] and not i['bloque'] for i in items), 'attend_envoi': any(i['autorise'] and not i['bloque'] for i in items),
-            'plainte': '' if deposee else plainte_possible(state, demande), 'plainte_deposee_le': deposee['deposee_le'] if deposee else 0}
+            'plainte': '' if deposee else plainte_possible(state, dossier, demande), 'plainte_deposee_le': deposee['deposee_le'] if deposee else 0}
 
 
 # Actions. Chacune reçoit l'état, le dossier et ses arguments ; l'état est enregistré ensuite, sauf pour les lectures.
@@ -144,7 +153,7 @@ def vue(state: Any, dossier: Dossier) -> dict[str, Any]:
             'formulaires': [{'ref': d['ref'], **fiche(state, d['broker']), 'page': addresses.form_url(state['brokers'][d['broker']]), 'texte': d['body']}
                             for d in records.forms_waiting(state)] if state['profile'] else [],
             'incertains': dossier.lignes("SELECT * FROM envois WHERE etat = 'incertain' ORDER BY debut"),
-            'envoyes_24h': dossier.envoyes_24h()}
+            'envois_faits': any(d.get('sent_at') for d in state['requests'].values()), 'envoyes_24h': dossier.envoyes_24h()}
 
 
 def profil(state: Any, dossier: Dossier, nom: str, courriel: str, autres: str = '', ville: str = '', region: str = '', pays: str = '', lieu: str = 'france', reponse_seule: bool = False) -> dict[str, Any]:
@@ -199,26 +208,61 @@ def demande(state: Any, dossier: Dossier, ref: str) -> dict[str, Any]:
     d = state['requests'][ref]
     file = [i for i in file_attente(state, dossier) if i['ref'] == ref]
     return {**resume_demande(state, dossier, d, {ref: file}), 'objet': d['subject'], 'corps': d['body'], 'file': file, 'reference_courtier': addresses.printable(d.get('their_ref', '')),
+            'recommande': dossier.une('SELECT * FROM recommandes WHERE ref = ?', ref), 'preuves_possibles': preuves_possibles(state, dossier, d),
             'page': addresses.form_url(state['brokers'][d['broker']]), 'destinataire': state['brokers'][d['broker']].get('email', ''),
             'envois': dossier.lignes('SELECT libelle, destinataire, debut, etat FROM envois WHERE ref = ? ORDER BY debut', ref),
             'reponses': dossier.lignes('SELECT genre, objet, recu FROM reponses WHERE ref = ? ORDER BY recu', ref)}
+
+
+def preuves_possibles(state: Any, dossier: Dossier, d: Any) -> bool:
+    """Une fois par demande, quand la société dit avoir répondu et qu'elle a une adresse e-mail."""
+    return bool(d['state'] in REPONDUES and d['law'] in laws.EU_LETTER and d.get('sent_at') and state['brokers'][d['broker']].get('email') and regions.allowed(state, d)
+                and not any(m['ref'] == d['ref'] and m['label'] == 'preuves' for m in state.get('mail', []))
+                and not dossier.une("SELECT 1 FROM envois WHERE ref = ? AND libelle = 'preuves' AND etat != 'pas_parti'", d['ref']))
+
+
+def demander_preuves(state: Any, dossier: Dossier, ref: str) -> dict[str, Any]:
+    """Prépare la lettre. Comme toute lettre hors relance, elle attend la confirmation de la personne."""
+    d = state['requests'].get(ref)
+    if not d or not preuves_possibles(state, dossier, d):
+        raise Refus('La demande de preuves se fait une fois, quand la société dit avoir répondu à votre demande par e-mail.')
+    profil_, courtier = person.need_profile(state), state['brokers'][d['broker']]
+    objet, corps = (lettres_fr.preuves if adaptateur.francophone(courtier) else lettres_fr.preuves_en)(profil_, courtier, d)
+    records.queue(state, profil_, courtier, ref, 'preuves', objet, corps)
+    return {'ref': ref, 'nom': courtier['name']}
+
+
+def historique(dossier: Dossier, d: Any) -> list[tuple[float, str]]:
+    faits: list[tuple[float, str]] = [(d['sent_at'], 'envoi de ma demande' + (' par le formulaire de la société' if d.get('via') == 'form' else ' par e-mail'))] if d.get('sent_at') else []
+    faits += [(e['debut'], {'reminder': 'envoi d’une relance', 'final-notice': 'envoi d’un dernier avis', 'preuves': 'demande écrite de précisions sur les mesures prises'}.get(e['libelle'], 'envoi d’une réponse à la société'))
+              for e in dossier.lignes("SELECT * FROM envois WHERE ref = ? AND etat = 'parti' AND libelle != 'request'", d['ref'])]
+    faits += [(r['recu'], 'réponse reçue de la société') for r in dossier.lignes('SELECT recu FROM reponses WHERE ref = ?', d['ref'])]
+    faits += [(r['poste_le'], 'mise en demeure par lettre recommandée' + (' n° ' + r['numero'] if r['numero'] else '')) for r in dossier.lignes('SELECT * FROM recommandes WHERE ref = ?', d['ref'])]
+    return faits
+
+
+def recommande(state: Any, dossier: Dossier, ref: str) -> dict[str, Any]:
+    """La mise en demeure à poster soi-même. Possible quand une plainte le serait aussi."""
+    d = state['requests'].get(ref)
+    if not d or not plainte_possible(state, dossier, d) or d['law'] not in laws.EU_LETTER:
+        raise Refus('Il est trop tôt : la société a un mois pour répondre, à compter de la réception.')
+    courtier = state['brokers'][d['broker']]
+    etat = 'preuves' if d['state'] in REPONDUES else 'refus' if d['state'] in ('refused', 'id_wall') else 'silence'
+    return {'ref': ref, 'nom': courtier['name'], 'site': addresses.web_address(courtier.get('website')), 'francophone': adaptateur.francophone(courtier),
+            'texte': lettres_fr.mise_en_demeure(state['profile'], courtier, d, historique(dossier, d), etat)}
 
 
 def plainte(state: Any, dossier: Dossier, ref: str) -> dict[str, Any]:
     if ref not in state['requests']:
         raise Refus('Demande inconnue.')
     d = state['requests'][ref]
-    if not plainte_possible(state, d):
+    if not plainte_possible(state, dossier, d):
         raise Refus('Il est trop tôt : la société a un mois pour répondre, à compter de la réception.')
     courtier = state['brokers'][d['broker']]
-    evenements: list[tuple[float, str]] = [(d['sent_at'], 'envoi de ma demande' + (' par le formulaire de la société' if d.get('via') == 'form' else ' par e-mail'))] if d.get('sent_at') else []
-    evenements += [(e['debut'], {'reminder': 'envoi d’une relance', 'final-notice': 'envoi d’un dernier avis'}.get(e['libelle'], 'envoi d’une réponse à la société'))
-                   for e in dossier.lignes("SELECT * FROM envois WHERE ref = ? AND etat = 'parti' AND libelle != 'request'", ref)]
-    evenements += [(r['recu'], 'réponse reçue de la société') for r in dossier.lignes('SELECT recu FROM reponses WHERE ref = ?', ref)]
     autorite, comment = laws.REGULATOR[d['law']]
     cnil = d['law'] == 'fr_gdpr'
     return {'ref': ref, 'nom': courtier['name'], 'autorite': 'CNIL' if cnil else autorite, 'comment': '' if cnil else comment, 'cnil': cnil,
-            'texte': lettres_fr.plainte(state['profile'], courtier, d, evenements)}
+            'texte': lettres_fr.plainte(state['profile'], courtier, d, historique(dossier, d), d['state'] in REPONDUES)}
 
 
 def envoyer(state: Any, dossier: Dossier, plafond: int) -> dict[str, Any]:
@@ -359,9 +403,9 @@ def courtier_du_site(state: Any, dossier: Dossier, domaine: str) -> dict[str, An
     return {}
 
 
-LECTURES = {'courtier_du_site': courtier_du_site, 'vue': vue, 'demande': demande, 'plainte': plainte, 'tester_messagerie': tester_messagerie}
+LECTURES = {'courtier_du_site': courtier_du_site, 'vue': vue, 'demande': demande, 'plainte': plainte, 'recommande': recommande, 'tester_messagerie': tester_messagerie}
 ECRITURES = {'profil': profil, 'preparer': preparer, 'chercher': chercher, 'ecarter': ecarter, 'envoyer': envoyer, 'trancher': trancher, 'marquer_envoye': marquer_envoye,
-             'lire_boite': lire_boite, 'classer': classer, 'ecarter_courrier': ecarter_courrier, 'relancer': relancer}
+             'lire_boite': lire_boite, 'classer': classer, 'ecarter_courrier': ecarter_courrier, 'relancer': relancer, 'demander_preuves': demander_preuves}
 
 
 def executer(action: str, args: dict[str, Any]) -> Any:

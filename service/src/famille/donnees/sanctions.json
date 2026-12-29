@@ -1,0 +1,8 @@
+{
+ "sanctions": [
+  {"domaines": ["kaspr.io"], "autorite": "CNIL", "date": "2024-12-05", "motif": "240 000 euros, pour des coordonnées collectées sur LinkedIn contre le choix des personnes", "source": "https://www.cnil.fr/en/data-scraping-kaspr-fined-eu240000"},
+  {"domaines": ["criteo.com"], "autorite": "CNIL", "date": "2023-06-15", "motif": "40 millions d’euros, notamment pour non-respect des droits d’accès et d’effacement ; confirmé par le Conseil d’État le 4 mars 2026", "source": "https://noyb.eu/en/conseil-detat-upholds-criteos-eu40m-gdpr-fine"},
+  {"domaines": ["tagadamedia.com"], "autorite": "CNIL", "date": "2023-12-29", "motif": "75 000 euros, ramenés à 50 000 par le Conseil d’État le 20 mai 2026", "source": "https://www.leto.legal/guides/courtiers-de-donnees-data-brokers-rgpd"},
+  {"domaines": ["clearview.ai"], "autorite": "CNIL", "date": "2022-10-17", "motif": "20 millions d’euros, notamment pour non-respect des droits d’accès et d’effacement ; la société n’a pas obéi à l’ordre de supprimer", "source": "https://noyb.eu/en/criminal-complaint-against-facial-recognition-company-clearview-ai"}
+ ]
+}

@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% set onglet = 'demandes' %}
+{% import 'outils.html' as o %}
+{% block titre %}Mise en demeure{% endblock %}
+{% block contenu %}
+<h1>Mise en demeure : {{ r.nom }}</h1>
+<p>Un recommandé n’est pas obligatoire pour saisir la CNIL. Il prouve la date de réception et pèse davantage qu’un e-mail. Il est payant.</p>
+<ol><li>Trouvez l’adresse du siège dans les mentions légales{% if r.site %} de {{ r.site }}{% endif %} ou dans l’<a href="https://annuaire-entreprises.data.gouv.fr/rechercher?terme={{ r.nom|urlencode }}" rel="noreferrer noopener">Annuaire des entreprises</a>. Le service ne la devine pas.</li>
+<li>Complétez les parties entre crochets, imprimez et signez.</li><li>Postez-la avec avis de réception, au guichet ou sur le site de La Poste. Gardez une copie, la preuve de dépôt et l’avis.</li></ol>
+{% if not r.francophone %}<p class="aide">Cette société ne travaille sans doute pas en français. Faites traduire la lettre, ou passez directement à la plainte.</p>{% endif %}
+<pre class="copier">{{ r.texte }}</pre>
+<h2>C’est posté</h2>
+<form method="post" action="/demandes/{{ r.ref }}/recommande">{{ o.jeton(session) }}{{ o.champ('jour', 'Date du dépôt', aujourdhui, 'date', requis=True) }}{{ o.champ('numero', 'Numéro de suivi', extra='maxlength="30" autocapitalize="characters"') }}<button>Enregistrer</button></form>
+{% endblock %}

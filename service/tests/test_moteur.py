@@ -6,6 +6,8 @@ import ast
 import inspect
 import json
 import re
+import subprocess
+import sys
 import unittest
 from datetime import date
 from pathlib import Path
@@ -43,7 +45,7 @@ class Contrat(unittest.TestCase):
 
     def test_actions_reservees(self) -> None:
         """Toute action nouvelle doit être classée : préparation, permise à un agent, ou décision, réservée à la personne."""
-        permises = {'etat', 'demande', 'plainte', 'chercher', 'definir_profil', 'preparer', 'ecarter', 'relancer', 'lire_boite', 'envoyer', 'plafond', 'noter', 'radar', 'analyser', 'signaler', 'conseiller', 'lettre_page'}
+        permises = {'etat', 'demande', 'plainte', 'chercher', 'definir_profil', 'preparer', 'ecarter', 'relancer', 'lire_boite', 'envoyer', 'plafond', 'noter', 'radar', 'analyser', 'signaler', 'conseiller', 'lettre_page', 'recommande', 'demander_preuves'}
         libres = {n for n, f in vars(actions.Actions).items() if inspect.isfunction(f) and not n.startswith('_') and not hasattr(f, '__wrapped__')}
         self.assertLessEqual(libres, permises)
 
@@ -92,6 +94,21 @@ class Reponses(unittest.TestCase):
                 self.assertNotIn(reponses_fr.lire(texte), ('done', 'no_record', 'suppressed'))
 
 
+class Adaptateur(unittest.TestCase):
+    def test_une_reponse_ne_change_jamais_le_destinataire(self) -> None:
+        """Le moteur suivrait « écrivez plutôt à telle adresse ». Le service laisse la personne lire."""
+        essai = '''
+from fuck_data_brokers import formcheck, replies
+from famille import adaptateur
+texte = 'This mailbox is no longer monitored. Please send your request to privacy@broker.example.com instead.'
+avant = replies.classify(texte)
+adaptateur.installer()
+print(avant, replies.classify(texte), repr(formcheck.form_link('https://broker.example.com/form', {}, {})))
+'''
+        fini = subprocess.run([sys.executable, '-I', '-c', essai], capture_output=True, text=True, check=True)
+        self.assertEqual(fini.stdout.split(), ['moved', 'unclear', "''"])
+
+
 class Catalogue(unittest.TestCase):
     """Chaque fiche ajoutée porte sa source officielle et sa date ; rien n'est deviné."""
 
@@ -108,5 +125,8 @@ class Catalogue(unittest.TestCase):
                 self.assertTrue(f.get('courriel') or f.get('page_droits'), 'ni adresse ni page : à mettre dans « non_trouves »')
                 self.assertLessEqual(set(f['lieux']), set(laws.PLACES))
                 self.assertNotIn(re.sub(r'^www\.', '', f['site'].split('//')[-1].split('/')[0]), connus, 'déjà dans la liste d’origine')
+        for s in json.loads(courtiers.SANCTIONS.read_text())['sanctions']:
+            self.assertRegex(s['source'], r'^https://')
+            self.assertLessEqual(date.fromisoformat(s['date']), date.today())
         for f in brut.get('non_trouves', []):
             self.assertTrue(f['nom'] and f['raison'] and f['verifie_le'])

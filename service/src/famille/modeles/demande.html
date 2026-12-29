@@ -5,9 +5,16 @@
 <h1>{{ d.nom }}</h1>
 <p><strong>{{ d.etat }}</strong>{% if d.en_retard %} · délai dépassé{% endif %}</p>
 {% if d.envoyee_le %}<p>Envoyée le {{ d.envoyee_le|jour }}. {% if not d.clos and d.echeance %}Réponse attendue avant le {{ d.echeance|jour }}.{% endif %}</p>{% endif %}
+{% if d.sanction %}<p class="message">Déjà sanctionnée ({{ d.sanction.autorite }}, {{ d.sanction.date[:4] }}) : {{ d.sanction.motif }}. <a href="{{ d.sanction.source }}" rel="noreferrer noopener">Source</a>. Après un mois sans réponse, passez directement à la plainte.</p>{% endif %}
 {% if d.reference_courtier %}<p>Leur référence : {{ d.reference_courtier }}</p>{% endif %}
 {% if d.plainte_deposee_le %}<p>Plainte déposée le {{ d.plainte_deposee_le|jour }}.</p>
-{% elif d.plainte %}<p><a class="bouton" href="/demandes/{{ d.ref }}/plainte">Préparer une plainte</a></p>{% if d.plainte == 'possible' %}<p class="aide">Mieux vaut envoyer d’abord une relance.</p>{% endif %}{% endif %}
+{% elif d.plainte %}<p><a class="bouton" href="/demandes/{{ d.ref }}/plainte">Préparer une plainte</a></p>{% if d.plainte == 'possible' %}<p class="aide">Mieux vaut d’abord relancer la société par écrit.</p>{% endif %}{% endif %}
+{% if d.plainte or d.recommande or d.preuves_possibles %}
+<h2>Aller plus loin</h2>
+{% if d.preuves_possibles %}<p>La société dit avoir répondu. Demandez-lui ce qu’elle a effacé, quand, et qui elle a prévenu.</p>{{ o.bouton(session, '/demandes/' ~ d.ref ~ '/preuves', 'Demander des preuves') }}{% endif %}
+{% if d.recommande %}<p>Recommandé posté le {{ d.recommande.poste_le|jour }}{% if d.recommande.numero %}, n° {{ d.recommande.numero }}{% endif %}. Joignez l’avis de réception à une plainte.</p>
+{% elif d.plainte %}<p><a href="/demandes/{{ d.ref }}/recommande">Envoyer une mise en demeure en recommandé</a></p>{% endif %}
+{% endif %}
 {% if d.file %}<h2>Courriers en attente</h2><ul class="cartes">{% for i in d.file %}<li>{{ i.libelle_fr }} : {{ 'prête à partir' if i.autorise else 'à confirmer' }} {{ o.lettre(i) }}</li>{% endfor %}</ul><p><a href="/envois">Voir les envois</a></p>{% endif %}
 {% if d.reponses %}<h2>Réponses</h2><ul class="journal">{% for r in d.reponses %}<li><time>{{ r.recu|jour }}</time> {{ r.genre|dit }}<br><span class="petit">Objet reçu : {{ r.objet }}</span></li>{% endfor %}</ul>{% endif %}
 {% if d.envois %}<h2>Envois</h2><ul class="journal">{% for e in d.envois %}<li><time>{{ e.debut|heure }}</time> à {{ e.destinataire }} : {{ {'parti': 'parti', 'refuse': 'refusé par le serveur', 'incertain': 'incertain', 'pas_parti': 'pas parti', 'en_cours': 'en cours'}[e.etat] }}</li>{% endfor %}</ul>{% endif %}

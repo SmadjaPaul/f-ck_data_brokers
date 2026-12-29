@@ -11,7 +11,7 @@ from typing import Any
 
 from .erreurs import Souci
 
-LECTURES = frozenset({'courtier_du_site', 'vue', 'demande', 'plainte', 'tester_messagerie'})
+LECTURES = frozenset({'courtier_du_site', 'vue', 'demande', 'plainte', 'recommande', 'tester_messagerie'})
 
 
 class SouciMoteur(Souci):

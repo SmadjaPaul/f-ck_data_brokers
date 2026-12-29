@@ -81,6 +81,12 @@ class Envoi(Essai):
         self.assertEqual(self.agent.envoyer()['parties'], 2)
         self.assertIn('va de 1 à 50', self.n.faire('/reglages', {'plafond': '999'}))
 
+    def test_plafond_au_moment_de_l_envoi(self) -> None:
+        """Le plafond est relu juste avant chaque lettre, et pas seulement quand on dresse la liste."""
+        with self.service.comptes.dossier(self.compte('camille').id) as d:
+            self.assertIsNotNone(d.commencer('a', 'request', 'x', 't', 1))
+            self.assertIsNone(d.commencer('b', 'request', 'x', 't', 1))
+
     def test_pause(self) -> None:
         self.confirmer(self.lettres(self.n)[:1])
         self.n.faire('/reglages', {'plafond': '20', 'pause': '1'})
@@ -184,3 +190,5 @@ class ServeursPublics(Essai):
         n = self.navigateur()
         n.remplir_profil()
         self.assertIn('n’est pas une messagerie publique', self.relier(n))
+        # Les ports habituels ne suffisent pas : c'est l'adresse qui compte.
+        self.assertIn('n’est pas une messagerie publique', n.faire('/messagerie', {'smtp_hote': 'localhost', 'smtp_port': '587', 'imap_hote': 'localhost', 'imap_port': '993', 'mot_de_passe': PASSE}))

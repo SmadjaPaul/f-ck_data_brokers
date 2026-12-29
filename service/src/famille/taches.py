@@ -42,6 +42,13 @@ def _relancer(a: Actions) -> str:
     return 'fait'
 
 
+def _renouveler(a: Actions) -> str:
+    """Les courtiers rachètent des fichiers. Six mois après un « c'est fait », une nouvelle demande est préparée ; elle attend la confirmation."""
+    if not a._moteur('vue')['envois_faits']:
+        return 'rien à faire'
+    return f"{len(a.preparer()['preparees'])} demande(s) préparée(s)"
+
+
 def _radar(a: Actions) -> str:
     with a._verrou(), a._dossier() as d:
         bilan = radar.analyser(d, a.comptes.config, planifie=True)
@@ -50,7 +57,7 @@ def _radar(a: Actions) -> str:
 
 # Lire avant de relancer, relancer avant d'envoyer : une réponse arrivée cette nuit évite une relance inutile.
 TACHES: list[tuple[str, int, Callable[[Actions], str]]] = [
-    ('lecture', 6 * HEURE, _lire), ('relances', 24 * HEURE, _relancer), ('envoi', HEURE, _envoyer), ('radar', 24 * HEURE, _radar)]
+    ('lecture', 6 * HEURE, _lire), ('relances', 24 * HEURE, _relancer), ('envoi', HEURE, _envoyer), ('renouvellement', 30 * 24 * HEURE, _renouveler), ('radar', 24 * HEURE, _radar)]
 
 
 class Planificateur:

@@ -28,7 +28,7 @@ jobs:
           python-version: '3.13'
       - run: |
           python -m pip install --quiet --require-hashes -r service/requirements.txt
-          python -m pip install --quiet --no-deps --no-build-isolation . -e ./service
+          python -m pip install --quiet --no-deps --no-build-isolation . ./service
           python service/tests/tout.py
 
   image:

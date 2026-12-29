@@ -7,7 +7,7 @@ import re
 
 from famille import web
 from famille.actions import Actions
-from famille.erreurs import Interdit
+from famille.erreurs import Interdit, Souci
 from famille.mcp import OUTILS
 from soutien import PASSE, URL, Agent, Essai
 
@@ -47,13 +47,22 @@ class Isolation(Essai):
         lettre_a = self.lettres(self.a)[0]
         avant = self.photo('camille')
         champs = {'ref': self.ref_a, 'lettre': lettre_a, 'relu': '1', 'libelle': 'request', 'jeton': jeton_a, 'envoi': '1', 'parti': '1', 'reponse': '1', 'surveille': '1', 'accord': '0', 'constat': '1',
-                  'traite': '1', 'issue': 'done', 'operation': 'envoi', 'nom': 'Dominique Modele', 'courriel': 'dominique@example.com', 'lieu': 'france', 'plafond': '3', 'genre': 'courriel', 'valeur': 'x@example.com', 'choix': 'garder', 'tri': 'homonyme', 'url': 'https://forum.example.org/x', 'titre': 'x'}
+                  'traite': '1', 'issue': 'done', 'operation': 'envoi', 'nom': 'Dominique Modele', 'courriel': 'dominique@example.com', 'lieu': 'france', 'plafond': '3', 'genre': 'courriel', 'valeur': 'x@example.com', 'choix': 'garder', 'tri': 'homonyme', 'url': 'https://forum.example.org/x', 'titre': 'x', 'jour': '2026-12-01', 'numero': '1A'}
         for chemin in web.ACTIONS:
             self.b.poster(chemin.replace('{ref}', self.ref_a), champs)
         self.attendre()
         self.assertEqual(self.photo('camille'), avant)
         self.assertEqual(self.messagerie.recus, [])
         self.assertTrue(self.agents[0].appeler('etat')['profil_rempli'])  # le jeton de Camille marche toujours
+
+    def test_un_mot_de_passe_copie_ne_s_ouvre_pas(self) -> None:
+        self.relier(self.a)
+        with self.service.comptes.dossier(self.compte('camille').id) as d:
+            boite = d.reglage('messagerie')
+        with self.service.comptes.dossier(self.compte('dominique').id) as d:
+            d.regler('messagerie', boite)
+        with self.assertRaisesRegex(Souci, 'ne sont pas les vôtres'):
+            Actions(self.service.comptes, self.compte('dominique'), 'personne')._messagerie()
 
     def photo(self, sujet: str) -> str:
         with self.service.comptes.dossier(self.compte(sujet).id) as d:
@@ -85,7 +94,7 @@ class Isolation(Essai):
         actions = Actions(self.service.comptes, self.compte('camille'), 'agent', 'essai')
         for nom, args in {'confirmer': [[]], 'retirer_confirmation': ['x', 'y'], 'ecarter_courrier': ['x', 'y'], 'marquer_envoye': ['x'], 'trancher': [1, True], 'classer': ['x', 'done'], 'marquer_lu': [1],
                           'plainte_deposee': ['x'], 'regler': [1, True, False], 'relier_messagerie': ['h', 1, 'h', 1, 'u', 'p'], 'oublier_messagerie': [], 'tout_supprimer': [], 'surveiller': ['courriel', 'x@example.com'],
-                          'prouver': [1], 'accorder': [1, True], 'ne_plus_surveiller': [1], 'traiter': [1, True], 'trier': [1, True], 'decider': [1, 'garder'], 'supprimer_page': [1]}.items():
+                          'prouver': [1], 'accorder': [1, True], 'ne_plus_surveiller': [1], 'traiter': [1, True], 'trier': [1, True], 'decider': [1, 'garder'], 'supprimer_page': [1], 'recommande_poste': ['x', '2026-12-01']}.items():
             with self.subTest(nom), self.assertRaises(Interdit):
                 getattr(actions, nom)(*args)
 

@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 FICHIER = Path(__file__).with_name('donnees') / 'courtiers_europe.json'
+SANCTIONS = Path(__file__).with_name('donnees') / 'sanctions.json'
 PREFIXE = 'eur-'
 
 
@@ -27,3 +28,14 @@ def catalogue() -> dict[str, dict[str, Any]]:
                        'only': sorted(fiche['lieux']), 'evidence': fiche['source'], 'checked': fiche['verifie_le'],
                        'langue': fiche.get('langue', ''), 'genre': fiche['genre'], **({'business': True} if fiche.get('professionnel') else {})}
     return trouve
+
+
+@lru_cache(maxsize=1)
+def _sanctions() -> dict[str, dict[str, str]]:
+    return {domaine: s for s in json.loads(SANCTIONS.read_text(encoding='utf-8'))['sanctions'] for domaine in s['domaines']}
+
+
+def sanction(hote: str) -> dict[str, str] | None:
+    """La sanction publique d'une autorité contre la société qui tient ce site : une raison de ne pas attendre longtemps."""
+    hote = hote.lower()
+    return next((s for domaine, s in _sanctions().items() if hote == domaine or hote.endswith('.' + domaine)), None)

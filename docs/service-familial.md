@@ -4,6 +4,7 @@ Un service à héberger chez soi, autour du moteur de ce dépôt. Chaque personn
 
 - [Audit du moteur](audit.md)
 - [Radar : sources et règles](radar.md)
+- [Face à une société récalcitrante](societes-recalcitrantes.md)
 - [Renouvellement depuis Bitwarden : proposition](renouvellement.md)
 
 ## Comment ça marche
@@ -20,6 +21,8 @@ agent (MCP) ┘            │             └─ dossier de B
 3. Elle relit et confirme dans l'interface web. L'accord porte sur le texte et le destinataire exacts : si l'un change, il tombe.
 4. Le service envoie, au plus 20 lettres par 24 heures, puis lit les réponses.
 5. Sans réponse après un mois, il relance. Ensuite, il prépare le texte d'une plainte à la CNIL, que la personne dépose elle-même.
+
+Une société refuse, se tait ou dit « c'est fait » sans rien préciser ? Voir [la marche à suivre](societes-recalcitrantes.md).
 
 Un agent a les mêmes outils par MCP, sauf les décisions : confirmer, relier une messagerie, trier, décider, régler, supprimer.
 

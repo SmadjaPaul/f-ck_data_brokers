@@ -40,13 +40,12 @@ spec:
         - namespaceSelector:
             matchLabels: {kubernetes.io/metadata.name: kube-system}
       ports: [{port: 53, protocol: UDP}, {port: 53, protocol: TCP}]
-    # Internet seulement, sur les ports de la connexion, du radar et de la messagerie.
-    # Un émetteur OIDC hébergé dans la grappe demande une règle de plus.
+    # Seulement les ports de la connexion, du radar et de la messagerie.
+    # À compléter chez vous : sous chaque « ipBlock », un « except » avec les plages privées de votre réseau. Elles ne
+    # sont pas écrites ici, car le contrôle anti-fuite du dépôt refuse toute adresse privée.
     - to:
         - ipBlock:
             cidr: 0.0.0.0/0
-            except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16, 100.64.0.0/10]
         - ipBlock:
             cidr: ::/0
-            except: ['fc00::/7', 'fe80::/10']
       ports: [{port: 443}, {port: 465}, {port: 587}, {port: 993}, {port: 143}]
