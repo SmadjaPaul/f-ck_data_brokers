@@ -8,6 +8,7 @@ Un service à héberger chez soi, autour du moteur de ce dépôt. Chaque personn
 - [Espace témoin : tester les sociétés](temoin.md)
 - [Les fiches par courtier](fiches-courtiers.md)
 - [Renouvellement depuis Bitwarden : proposition](renouvellement.md)
+- [Connecteur MCP : menaces et limites](connecteur-mcp.md)
 
 ## Comment ça marche
 
@@ -45,7 +46,8 @@ Dans votre annuaire OIDC : client confidentiel, code d'autorisation avec PKCE, a
 | `OIDC_EMETTEUR`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | connexion ; le dernier est secret |
 | `OIDC_GROUPES` ou `OIDC_COURRIELS` | qui peut entrer, séparés par des virgules. `OIDC_OUVERT=1` accepte tous les comptes |
 | `OIDC_PORTEES` | `openid email profile` par défaut |
-| `MCP_AUDIENCE` | audience des jetons OIDC acceptés par le MCP ; `FAMILLE_URL/mcp` par défaut |
+| `MCP_AUDIENCE` | facultatif : accepte aussi au MCP les jetons de votre annuaire portant cette audience. Vide par défaut |
+| `MCP_RETOURS` | facultatif : adresses de retour d'autres agents, en https, séparées par des virgules |
 | `PLAFOND_MAX` | plafond quotidien le plus haut qu'une personne puisse choisir (50) |
 | `SERVICE_SMTP_HOTE`, `_PORT`, `_SECURITE`, `_UTILISATEUR`, `_MOT_DE_PASSE`, `_EXPEDITEUR` | facultatif : boîte du service, pour les codes de preuve du radar |
 | `MESSAGERIE_PRIVEE=1`, `MESSAGERIE_CA` | facultatif : autorise un serveur de messagerie sur le réseau local, avec son autorité |
@@ -62,9 +64,34 @@ Le port 9090 sert `/healthz`, `/readyz` et `/metrics`. Il ne contient aucune don
 
 ## Relier un agent
 
-Dans « Agents », la personne crée un jeton, montré une fois, valable 90 jours et révocable. Adresse : `https://VOTRE-ADRESSE/mcp` (HTTP), en-tête `Authorization: Bearer …`. Un jeton d'accès OIDC à la bonne audience fonctionne aussi.
+Adresse à donner à l'agent : `https://VOTRE-ADRESSE/mcp`. Aucun jeton à copier : l'agent ouvre une page du service, la personne se connecte et dit oui.
 
-Un agent voit les données de sa personne. Celle-ci choisit donc à quel fournisseur elle les confie.
+**claude.ai, application de bureau et mobile.** Dans « Connecteurs », « Ajouter un connecteur personnalisé », collez l'adresse, puis validez la page d'accord. Claude se connecte depuis les serveurs d'Anthropic : le service doit être joignable sur internet, en https, à une adresse IPv4 publique, sans redirection vers un autre nom. Un service réservé au réseau de la maison ou à un VPN ne marchera pas avec claude.ai. Dans une organisation (Team, Enterprise), un propriétaire ajoute d'abord le connecteur.
+
+**Claude Code.**
+
+```sh
+claude mcp add --transport http fantomes https://VOTRE-ADRESSE/mcp
+```
+
+Puis `/mcp` dans Claude Code pour se connecter. Le retour se fait sur `localhost` : un réseau local suffit.
+
+**Autre client MCP.** S'il sait s'inscrire seul (RFC 7591) et revient sur cet appareil, rien à régler. S'il revient sur un site, ajoutez son adresse exacte à `MCP_RETOURS`. S'il ne sait pas ouvrir la page d'accord : « Mes agents », « Un autre agent » crée un jeton à coller dans l'en-tête `Authorization: Bearer …`.
+
+**Niveaux**, choisis par la personne :
+
+| Niveau | Portée | L'agent peut |
+| --- | --- | --- |
+| Regarder seulement | `lire` | voir l'état, les lettres, les fiches et le radar |
+| Regarder et préparer | `lire preparer` | en plus : profil, préparation, écarts, notes privées, lecture de la boîte, analyse du radar, envoi de ce qui est **déjà confirmé** |
+
+Aucun niveau ne confirme un envoi, ne relie une boîte, ne partage ni ne supprime.
+
+**Durées.** Jeton d'accès : 1 heure. Jeton de renouvellement : remplacé à chaque usage. Fin de l'accord : 90 jours, puis on recommence. « Couper l'accès » dans « Mes agents » agit tout de suite. Comme avant, un compte sans connexion au web depuis 90 jours se ferme aux agents.
+
+**Derrière votre entrée HTTP**, laissez passer `/mcp`, `/oauth/…` et `/.well-known/…` sans authentification ajoutée devant.
+
+Un agent voit les données de sa personne. Celle-ci choisit donc à quel fournisseur elle les confie. Menaces et limites : [connecteur MCP](connecteur-mcp.md).
 
 ## Suivre l'original
 

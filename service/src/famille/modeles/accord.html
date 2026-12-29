@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% import 'outils.html' as o %}
+{% block titre %}Un agent veut entrer{% endblock %}
+{% block contenu %}
+<h1>Un agent veut entrer</h1>
+<p>Il se présente sous le nom «&nbsp;<strong>{{ nom }}</strong>&nbsp;».</p>
+{% if local %}<p class="vrai">Vous retournerez vers <strong>un programme de cet appareil</strong> ({{ hote }}). N’acceptez que si vous venez de le lancer.</p>
+{% else %}<p>Vous retournerez sur <strong>{{ hote }}</strong>.</p>{% endif %}
+<p class="petit">Votre espace : {{ personne.compte.nom }}. Vous n’avez rien demandé ? Touchez «&nbsp;Refuser&nbsp;».</p>
+<form method="post" action="/oauth/autoriser">
+{{ o.jeton(personne) }}{% for cle, valeur in champs.items() %}<input type="hidden" name="{{ cle }}" value="{{ valeur }}">{% endfor %}
+<fieldset><legend>Que peut-il faire ?</legend>
+<label class="case"><input type="radio" name="niveau" value="lire" checked><span><strong>{{ niveaux['lire'] }}</strong><br><small>Il suit la chasse avec vous.</small></span></label>
+{% if preparer %}<label class="case"><input type="radio" name="niveau" value="lire preparer"><span><strong>{{ niveaux['lire preparer'] }}</strong><br><small>Il écrit les lettres, lit les réponses et fait partir ce que vous avez confirmé.</small></span></label>{% endif %}
+</fieldset>
+<section class="etape">
+<h2>Il verra</h2>
+<p>Votre nom, vos adresses, vos lettres, les réponses et les traces trouvées. Ces informations partent chez l’entreprise qui fournit l’agent.</p>
+<h2>Il ne pourra jamais</h2>
+<p>Confirmer un envoi, relier une boîte mail, partager une note, supprimer votre espace ni voir votre mot de passe.</p>
+</section>
+<button name="choix" value="oui">Relier cet agent</button>
+<button name="choix" value="non" class="second">Refuser</button>
+</form>
+<details><summary>En savoir plus</summary>
+<p>En «&nbsp;{{ niveaux['lire preparer'] }}&nbsp;», il peut aussi changer votre profil et écarter un fantôme. Changer le profil annule les lettres déjà confirmées.</p>
+<p>L’accord dure 90 jours au plus. Vous le coupez quand vous voulez dans «&nbsp;Mes agents&nbsp;».</p>
+{% if claude %}<p>L’adresse ci-dessus est celle de Claude.</p>{% endif %}
+</details>
+{% endblock %}

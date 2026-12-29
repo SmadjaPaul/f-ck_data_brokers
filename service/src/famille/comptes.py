@@ -31,6 +31,9 @@ CREATE TABLE IF NOT EXISTS notes_partagees (compte TEXT NOT NULL REFERENCES comp
 SESSION = 12 * 3600
 JETON = 90 * JOUR
 PREFIXE_JETON = 'fam_'
+# Ce qu'un agent peut faire, choisi par la personne. Aucun niveau ne confirme un envoi.
+PORTEES = ('lire', 'preparer')
+NIVEAUX = {'lire': 'Regarder seulement', 'lire preparer': 'Regarder et préparer'}
 
 
 def hacher(secret: str) -> str:
@@ -57,7 +60,8 @@ class Comptes:
         self._local = threading.local()
         self._verrous: dict[str, threading.RLock] = {}
         self._garde = threading.Lock()
-        self.base  # crée le schéma au démarrage
+        if 'portee' not in [c['name'] for c in self.base.execute('PRAGMA table_info(jetons)')]:  # les jetons d'avant les niveaux préparaient déjà
+            self.base.execute("ALTER TABLE jetons ADD COLUMN portee TEXT NOT NULL DEFAULT 'lire preparer'")
 
     @property
     def base(self) -> Any:
@@ -151,26 +155,28 @@ class Comptes:
         return [dict(ligne) for ligne in self.base.execute('SELECT DISTINCT obstacle, texte, source FROM notes_partagees WHERE courtier = ? AND compte != ? ORDER BY obstacle, texte', (courtier, compte.id))]
 
     # Jetons d'agent
-    def creer_jeton(self, compte: Compte, nom: str) -> str:
+    def creer_jeton(self, compte: Compte, nom: str, portee: str = 'lire preparer') -> str:
         nom = ' '.join(nom.split())[:40]
         if not nom or not nom.isprintable():
             raise Souci('Donnez un nom à cet agent.')
+        if portee not in NIVEAUX:
+            raise Souci('Choisissez ce que l’agent peut faire.')
         secret, maintenant = PREFIXE_JETON + secrets.token_urlsafe(32), int(time.time())
-        self.base.execute('INSERT INTO jetons (id, empreinte, compte, nom, cree, expire) VALUES (?, ?, ?, ?, ?, ?)',
-                          (secrets.token_hex(8), hacher(secret), compte.id, nom, maintenant, maintenant + JETON))
+        self.base.execute('INSERT INTO jetons (id, empreinte, compte, nom, cree, expire, portee) VALUES (?, ?, ?, ?, ?, ?, ?)',
+                          (secrets.token_hex(8), hacher(secret), compte.id, nom, maintenant, maintenant + JETON, portee))
         return secret
 
     def jetons(self, compte: Compte) -> list[dict[str, Any]]:
-        return [dict(ligne) for ligne in self.base.execute('SELECT id, nom, cree, expire, utilise FROM jetons WHERE compte = ? ORDER BY cree', (compte.id,))]
+        return [dict(ligne) for ligne in self.base.execute('SELECT id, nom, cree, expire, utilise, portee FROM jetons WHERE compte = ? ORDER BY cree', (compte.id,))]
 
     def revoquer_jeton(self, compte: Compte, jeton: str) -> None:
         self.base.execute('DELETE FROM jetons WHERE id = ? AND compte = ?', (jeton, compte.id))
 
-    def agent(self, secret: str) -> tuple[Compte, str] | None:
+    def agent(self, secret: str) -> tuple[Compte, str, str] | None:
         maintenant = int(time.time())
-        ligne = self.base.execute('SELECT c.id, c.nom, j.id AS jeton, j.nom AS agent FROM jetons j JOIN comptes c ON c.id = j.compte WHERE j.empreinte = ? AND j.expire > ? AND c.vu > ?',
+        ligne = self.base.execute('SELECT c.id, c.nom, j.id AS jeton, j.nom AS agent, j.portee FROM jetons j JOIN comptes c ON c.id = j.compte WHERE j.empreinte = ? AND j.expire > ? AND c.vu > ?',
                                   (hacher(secret), maintenant, maintenant - JETON)).fetchone()
         if not ligne:
             return None
         self.base.execute('UPDATE jetons SET utilise = ? WHERE id = ?', (maintenant, ligne['jeton']))
-        return Compte(ligne['id'], ligne['nom']), ligne['agent']
+        return Compte(ligne['id'], ligne['nom']), ligne['agent'], ligne['portee']

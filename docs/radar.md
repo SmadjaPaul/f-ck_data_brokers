@@ -15,7 +15,7 @@ Trois sources automatiques, toutes gratuites et sans clé, plus des recherches q
 | Comptes publics : GitHub et Bluesky | un compte au même pseudo | le pseudo | API publiques documentées | deux sites seulement |
 | Recherches guidées : Google, Bing, Qwant | le reste | rien ne part du service | la personne ouvre le lien dans son navigateur | elle ajoute à la main les pages utiles |
 
-Have I Been Pwned reste branchable avec `HIBP_CLE`. Sa recherche par adresse est payante : elle est donc éteinte par défaut.
+Have I Been Pwned reste branchable avec `HIBP_CLE`. Sa recherche par adresse est payante : elle est donc éteinte par défaut. Sa [documentation](https://haveibeenpwned.com/API/v3), relue sur place le 29 décembre 2026, demande aussi de citer la source avec un lien (licence CC BY 4.0) et d’envoyer un en-tête `user-agent` : le service fait les deux.
 
 Chaque source respecte une petite interface (`service/src/famille/radar/sources.py`) : en ajouter ou en retirer une ne touche pas au reste.
 

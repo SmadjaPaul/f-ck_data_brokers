@@ -3,9 +3,38 @@
 {% block titre %}Agents{% endblock %}
 {% block contenu %}
 <h1>Mes agents</h1>
-<p>Un agent peut lire votre espace, préparer des lettres et lancer ce que vous avez confirmé. Il ne peut ni confirmer, ni changer vos réglages, ni voir votre mot de passe.</p>
-{% if secret %}<section class="etape"><h2>Votre jeton, affiché une seule fois</h2><pre class="copier">{{ secret }}</pre><p>Adresse du serveur MCP :</p><pre class="copier">{{ adresse }}</pre></section>{% endif %}
-{% if jetons %}<ul class="cartes">{% for j in jetons %}<li><h2>{{ j.nom }}</h2><p>Valable jusqu’au {{ j.expire|jour }}. {% if j.utilise %}Dernière utilisation le {{ j.utilise|jour }}.{% else %}Jamais utilisé.{% endif %}</p>{{ o.bouton(session, '/agents/revoquer', 'Révoquer', {'jeton': j.id}) }}</li>{% endfor %}</ul>{% endif %}
-<h2>Ajouter un agent</h2>
-<form method="post" action="/agents">{{ o.jeton(session) }}{{ o.champ('nom', 'Nom de l’agent', requis=True, extra='maxlength="40"') }}<button>Créer un jeton</button></form>
+<p>Un agent vous aide à chasser. C’est vous qui confirmez chaque envoi.</p>
+{% if secret %}<section class="etape"><h2>Votre jeton, affiché une seule fois</h2><pre class="copier">{{ secret }}</pre><p>Adresse :</p><pre class="copier">{{ adresse }}</pre></section>{% endif %}
+
+<h2>Relier Claude</h2>
+<ol class="etapes">
+<li><h2>Ouvrez Claude</h2><p>Allez dans «&nbsp;Connecteurs&nbsp;», puis «&nbsp;Ajouter un connecteur personnalisé&nbsp;».</p>
+<p><a class="bouton" href="https://claude.ai/customize/connectors" rel="noreferrer noopener">Ouvrir les connecteurs</a></p></li>
+<li><h2>Collez l’adresse</h2><pre class="copier">{{ adresse }}</pre></li>
+<li><h2>Dites oui</h2><p>Une page d’ici s’ouvre. Choisissez ce que Claude peut faire.</p></li>
+</ol>
+
+<h2>Déjà reliés</h2>
+{% if not accords and not jetons %}<p class="calme">Aucun agent pour l’instant.</p>{% endif %}
+<ul class="cartes">
+{% for a in accords %}<li><h3>{{ a.nom }}</h3><p>{{ niveaux[a.portee] }} · {{ a.hote }}</p><p class="petit">{% if a.utilise %}Dernière visite le {{ a.utilise|jour }}.{% else %}Pas encore venu.{% endif %} Fin le {{ a.expire|jour }}.</p>{{ o.bouton(session, '/agents/couper', 'Couper l’accès', {'accord': a.id}, 'danger') }}</li>{% endfor %}
+{% for j in jetons %}<li><h3>{{ j.nom }}</h3><p>{{ niveaux[j.portee] }} · jeton copié</p><p class="petit">{% if j.utilise %}Dernière visite le {{ j.utilise|jour }}.{% else %}Pas encore venu.{% endif %} Fin le {{ j.expire|jour }}.</p>{{ o.bouton(session, '/agents/revoquer', 'Couper l’accès', {'jeton': j.id}, 'danger') }}</li>{% endfor %}
+</ul>
+
+{% if actions %}<h2>Leurs derniers gestes</h2>
+<ul class="journal">{% for l in actions %}<li>{{ l.action|capitalize }}{% if l.detail %} · {{ l.detail }}{% endif %}<br><time>{{ l.quand|heure }} · {{ l.acteur }}</time></li>{% endfor %}</ul>
+<p class="petit">Ce qu’un agent lit n’est pas noté ici.</p>{% endif %}
+
+<details class="coulisses"><summary>Un autre agent</summary>
+<h3>Claude Code</h3>
+<p>Tapez cette commande, puis <code>/mcp</code> pour vous connecter.</p>
+<pre class="copier">claude mcp add --transport http fantomes {{ adresse }}</pre>
+<h3>Avec un jeton à copier</h3>
+<p>Pour un agent qui ne sait pas ouvrir la page d’accord.</p>
+<form method="post" action="/agents">{{ o.jeton(session) }}{{ o.champ('nom', 'Nom de l’agent', requis=True, extra='maxlength="40"') }}
+<fieldset><legend>Que peut-il faire ?</legend>
+{% for valeur, texte in niveaux.items() %}<label class="case"><input type="radio" name="niveau" value="{{ valeur }}"{% if loop.first %} checked{% endif %}> {{ texte }}</label>{% endfor %}
+</fieldset>
+<button class="second">Créer un jeton</button></form>
+</details>
 {% endblock %}

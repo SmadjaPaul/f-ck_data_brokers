@@ -16,7 +16,7 @@ from collections.abc import Callable
 from typing import Any, Literal, TypeVar
 from urllib.parse import urlsplit
 
-from . import fiches, lettres_fr, moteur
+from . import bouclier, fiches, lettres_fr, moteur
 from .comptes import Compte, Comptes
 from .dossier import TEMOIN_PAR_JOUR, Dossier
 from .erreurs import Interdit, Souci
@@ -91,6 +91,11 @@ class Actions:
                        reponses=d.lignes('SELECT * FROM reponses ORDER BY recu DESC, id DESC LIMIT 100'), journal=d.lignes('SELECT * FROM journal ORDER BY id DESC LIMIT 30'),
                        taches=d.lignes('SELECT * FROM taches ORDER BY nom'))
         return vue
+
+    @reserve_a_la_personne
+    def actions_des_agents(self) -> list[dict[str, Any]]:
+        with self._dossier() as d:
+            return d.lignes("SELECT quand, acteur, action, detail FROM journal WHERE acteur LIKE 'agent %' ORDER BY id DESC LIMIT 5")
 
     def demande(self, ref: str) -> dict[str, Any]:
         return self._moteur('demande', ref=ref)
@@ -378,6 +383,22 @@ class Actions:
     @reserve_a_la_personne
     def tout_supprimer(self) -> None:
         self.comptes.supprimer(self.compte.id)
+
+    # Protéger la maison : l'agent propose un geste, la personne seule dit ce qu'elle a fait
+    def protections(self) -> dict[str, Any]:
+        with self._dossier() as d:
+            return bouclier.tableau(d)
+
+    def proposer_protection(self, cle: str, motif: str) -> None:
+        with self._dossier() as d:
+            bouclier.conseiller(d, cle, motif, self.acteur)
+            d.noter(self.acteur, 'protection conseillée', bouclier.gestes()[cle]['titre'])
+
+    @reserve_a_la_personne
+    def choisir_protection(self, cle: str, choix: str) -> None:
+        with self._dossier() as d:
+            titre = bouclier.choisir(d, cle, choix)
+            d.noter(self.acteur, {'pose': 'protection posée', 'ecarte': 'protection écartée', '': 'protection remise'}[choix], titre)
 
     # Radar : l'agent peut lire, signaler une page et conseiller ; la personne prouve, trie et décide
     def radar(self) -> dict[str, Any]:
