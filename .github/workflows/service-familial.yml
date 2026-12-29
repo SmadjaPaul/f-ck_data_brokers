@@ -1,0 +1,49 @@
+name: Service familial
+
+# Les tests du service, l'image et les manifestes. Rien n'est publié, aucun secret n'est lu.
+
+on:
+  push:
+    paths: ['service/**', 'src/**', '.github/workflows/service-familial.yml']
+  pull_request:
+    paths: ['service/**', 'src/**', '.github/workflows/service-familial.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: service-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: '3.13'
+      - run: |
+          python -m pip install --quiet --require-hashes -r service/requirements.txt
+          python -m pip install --quiet --no-deps --no-build-isolation . -e ./service
+          python service/tests/tout.py
+
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker build -f service/Dockerfile -t famille .
+      - name: L'image démarre sans root, en lecture seule
+        run: |
+          docker run -d --name famille --read-only --cap-drop ALL -v donnees:/data -p 127.0.0.1:9090:9090 \
+            -e FAMILLE_URL=http://localhost:8080 -e FAMILLE_CLE="$(openssl rand -base64 32 | tr '+/' '-_')" \
+            -e OIDC_EMETTEUR=https://connexion.example.org -e OIDC_CLIENT_ID=essai -e OIDC_CLIENT_SECRET=essai -e OIDC_OUVERT=1 famille
+          curl --retry 10 --retry-delay 1 --retry-all-errors --fail --silent http://127.0.0.1:9090/readyz || { docker logs famille; exit 1; }
+          test "$(docker exec famille id -u)" = 10001
+      - run: kubectl kustomize service/deploiement/exemple > /dev/null
