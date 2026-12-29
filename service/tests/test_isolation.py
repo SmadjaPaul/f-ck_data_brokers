@@ -56,6 +56,10 @@ class Isolation(Essai):
         self.assertEqual(self.messagerie.recus, [])
         self.assertTrue(self.agents[0].appeler('etat')['profil_rempli'])  # le jeton de Camille marche toujours
 
+    def test_le_navigateur_garde_l_origine_des_formulaires(self) -> None:
+        """Avec « no-referrer », un vrai navigateur envoie « Origin: null » et chaque bouton est refusé."""
+        self.assertEqual(self.a.web.get('/').headers['referrer-policy'], 'same-origin')
+
     def test_un_mot_de_passe_copie_ne_s_ouvre_pas(self) -> None:
         self.relier(self.a)
         with self.service.comptes.dossier(self.compte('camille').id) as d:
@@ -96,7 +100,7 @@ class Isolation(Essai):
         for nom, args in {'confirmer': [[]], 'retirer_confirmation': ['x', 'y'], 'ecarter_courrier': ['x', 'y'], 'marquer_envoye': ['x'], 'trancher': [1, True], 'classer': ['x', 'done'], 'marquer_lu': [1],
                           'plainte_deposee': ['x'], 'regler': [1, True, False], 'relier_messagerie': ['h', 1, 'h', 1, 'u', 'p'], 'oublier_messagerie': [], 'tout_supprimer': [], 'surveiller': ['courriel', 'x@example.com'],
                           'prouver': [1], 'accorder': [1, True], 'ne_plus_surveiller': [1], 'traiter': [1, True], 'trier': [1, True], 'decider': [1, 'garder'], 'supprimer_page': [1], 'recommande_poste': ['x', '2026-12-01'],
-                          'partager_note': ['x', 1], 'reprendre_note': ['x', 1], 'supprimer_note': ['x', 1]}.items():
+                          'partager_note': ['x', 1], 'reprendre_note': ['x', 1], 'supprimer_note': ['x', 1], 'choisir_protection': ['cookies', 'pose']}.items():
             with self.subTest(nom), self.assertRaises(Interdit):
                 getattr(actions, nom)(*args)
 

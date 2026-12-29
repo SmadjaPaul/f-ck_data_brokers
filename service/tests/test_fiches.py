@@ -96,9 +96,9 @@ class Notes(Essai):
         self.assertNotIn('texte', note)
 
     def test_un_site_sans_lettre_a_sa_demarche(self) -> None:
-        self.assertIn('/courtiers/site-pappers.fr', self.a.lire('/courtiers?q=pappers'))
-        self.assertIn('INSEE', self.a.lire('/courtiers/site-pappers.fr'))
-        self.assertIn('Note enregistrée', self.a.faire('/courtiers/site-pappers.fr/noter', {'obstacle': 'refus', 'texte': 'Refus au premier message.'}))
+        self.assertIn('/courtiers/site-geneanet.org', self.a.lire('/courtiers?q=geneanet'))
+        self.assertIn('arbre', self.a.lire('/courtiers/site-geneanet.org'))
+        self.assertIn('Note enregistrée', self.a.faire('/courtiers/site-geneanet.org/noter', {'obstacle': 'refus', 'texte': 'Refus au premier message.'}))
         self.assertNotIn('site-kaspr.io', self.a.lire('/courtiers?q=kaspr'))  # le moteur lui écrit déjà
         self.assertIn('pas dans la liste', self.a.lire('/courtiers/site-inconnu.example'))
 

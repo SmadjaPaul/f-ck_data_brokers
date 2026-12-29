@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import calendar
 import re
 import secrets
 import threading
@@ -259,6 +260,12 @@ def radar(c: Contexte) -> Response:
     return c.rendre('radar.html', t=t, contenus=CONTENUS, choix=CHOIX)
 
 
+def proteger(c: Contexte) -> Response:
+    t = c.actions.protections()
+    premier = next((n['numero'] for n in t['niveaux'] if n['propose']), 0)
+    return c.rendre('bouclier.html', t=t, premier=premier)
+
+
 def lettre_page(c: Contexte) -> Response:
     return c.rendre('lettre_page.html', texte=c.actions.lettre_page(c.chemin['constat']), constat=c.chemin['constat'])
 
@@ -425,6 +432,12 @@ def f_supprimer(c: Contexte) -> str | Response:
     return c.web.sortir('Votre espace est supprimé.')
 
 
+def f_bouclier(c: Contexte) -> str:
+    choix = c.texte('choix')
+    c.actions.choisir_protection(c.texte('cle'), choix)
+    return {'pose': 'Bien joué, la maison est mieux protégée.', 'ecarte': 'D’accord, on n’en parle plus.'}.get(choix, 'C’est remis dans la liste.')
+
+
 def f_surveiller(c: Contexte) -> str:
     genre = c.texte('genre')
     c.actions.surveiller(genre, c.texte('valeur'), c.texte('naissance'))
@@ -482,7 +495,7 @@ def f_traiter(c: Contexte) -> str:
 PAGES: dict[str, Callable[[Contexte], Response]] = {
     '/': accueil, '/profil': profil, '/courtiers': courtiers, '/courtiers/{cle}': fiche, '/envois': envois, '/demandes': demandes, '/demandes/{ref}': demande, '/demandes/{ref}/plainte': plainte, '/demandes/{ref}/recommande': recommande,
     '/formulaires': formulaires, '/reponses': reponses, '/messagerie': messagerie, '/agents': agents, '/reglages': reglages, '/radar': radar, '/radar/{constat:int}/lettre': lettre_page,
-    '/plus': lambda c: c.rendre('plus.html')}
+    '/bouclier': proteger, '/plus': lambda c: c.rendre('plus.html')}
 # chemin : (action, page où l'on revient)
 ACTIONS: dict[str, tuple[Callable[[Contexte], str | Response], str]] = {
     '/profil': (f_profil, '/'), '/preparer': (f_preparer, '/envois'), '/courtiers/ecarter': (f_ecarter, '/courtiers'), '/courtiers/{cle}/noter': (f_noter, '/courtiers/{cle}'),
@@ -495,7 +508,7 @@ ACTIONS: dict[str, tuple[Callable[[Contexte], str | Response], str]] = {
     '/agents': (f_jeton, '/agents'), '/agents/revoquer': (f_revoquer, '/agents'), '/agents/couper': (f_couper, '/agents'), '/reglages': (f_reglages, '/reglages'), '/reglages/supprimer': (f_supprimer, '/reglages'),
     '/radar/ajouter': (f_surveiller, '/radar'), '/radar/prouver': (f_prouver, '/radar'), '/radar/accorder': (f_accorder, '/radar'), '/radar/retirer': (f_retirer_surveille, '/radar'),
     '/radar/traiter': (f_traiter, '/radar'), '/radar/signaler': (f_signaler, '/radar'), '/radar/trier': (f_trier, '/radar'), '/radar/decider': (f_decider, '/radar'),
-    '/radar/supprimer': (f_supprimer_page, '/radar')}
+    '/radar/supprimer': (f_supprimer_page, '/radar'), '/bouclier': (f_bouclier, '/bouclier')}
 
 
 def liens(texte: str) -> Markup:
@@ -520,7 +533,7 @@ class Web:
         self.registre, self.entetes = Registre(comptes), ENTETES
         self.modeles = Environment(loader=FileSystemLoader(ICI / 'modeles'), autoescape=True, undefined=StrictUndefined, trim_blocks=True, lstrip_blocks=True)
         self.modeles.globals.update(MOTS=MOTS, GRAVITES=GRAVITES, etat_fantome=etat_fantome, a_faire=a_faire, pluriel=pluriel)
-        self.modeles.filters.update(jour=date, liens=liens, heure=lambda t: date(t) + time.strftime(' à %H h %M UTC', time.gmtime(t)), dit=lambda g: REPONSES.get(g, A_LIRE), genre=lambda g: GENRES.get(g, g))
+        self.modeles.filters.update(jour_iso=lambda j: date(calendar.timegm(time.strptime(j, '%Y-%m-%d'))), jour=date, liens=liens, heure=lambda t: date(t) + time.strftime(' à %H h %M UTC', time.gmtime(t)), dit=lambda g: REPONSES.get(g, A_LIRE), genre=lambda g: GENRES.get(g, g))
         self._messages: dict[str, tuple[str, str]] = {}  # un message à afficher une fois ; perdu à un redémarrage, sans conséquence
         self._verrou = threading.Lock()
 
