@@ -19,6 +19,7 @@
 <div class="score"><label for="abri"><strong>{{ t.poses }}</strong> {{ 'protections posées' if t.poses > 1 else 'protection posée' }}</label>
 <progress id="abri" max="{{ t.total or 1 }}" value="{{ t.poses }}">{{ t.poses }}</progress></div>
 <p class="calme">Moins vous laissez de traces, moins les fantômes en trouvent. Un geste à la fois.</p>
+<p><a href="/pivots">Couper les fils entre vos comptes</a></p>
 {% for n in t.niveaux %}
 <h2>{{ n.nom }}</h2>
 {% set g = n.propose %}

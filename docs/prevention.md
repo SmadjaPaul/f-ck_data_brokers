@@ -19,7 +19,7 @@ Limite de cette recherche : seules les pages de la CNIL et quelques fichiers des
 | Bloctel | disparu | Depuis le 11 août 2026, le démarchage téléphonique demande un accord préalable (sauf contrat en cours). |
 | youronlinechoices | possible, peu utile | Refus mémorisé par cookies : à refaire quand on les efface (non vérifié ici). |
 | Signal « Global Privacy Control » | possible, sans effet garanti | Voir plus bas. |
-| Alias d'e-mail (SimpleLogin, addy.io, Firefox Relay, Apple avec iCloud+) | recommandé | Révèle qui a transmis l'adresse. Dépendance au service d'alias. |
+| Alias d'e-mail (SimpleLogin, addy.io, Firefox Relay, Apple avec iCloud+) | recommandé | Révèle qui a transmis l'adresse. Dépendance au service d'alias ; voir [les pivots](pivots.md). |
 | DNS filtrant sur les appareils (AdGuard DNS, DNS4EU, NextDNS gratuit jusqu'à 300 000 requêtes par mois) | possible | Le fournisseur voit les sites demandés. |
 | Quad9, Mullvad DNS | déconseillé en France | Quad9 ne répond plus aux Français depuis le 24 novembre 2026 ; Mullvad a fermé son DNS public le 2 novembre 2026. |
 | DNS dans la box | possible | Freebox : oui (mode avancé, DHCP). Livebox, SFR Box, Bbox : généralement non, d'après des forums et guides, à vérifier sur sa box. |

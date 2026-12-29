@@ -58,6 +58,8 @@ class Config:
     ca_messagerie: str = ''
     smtp_service: Mapping[str, str] = field(default_factory=dict, repr=False)
     cle_hibp: str = field(default='', repr=False)
+    alias_nom: str = ''  # le service d'alias proposé à qui a son adresse sur le domaine de la famille
+    alias_url: str = ''
     planificateur: bool = True
     radar_demo: bool = False
 
@@ -104,9 +106,12 @@ def charger(env: Mapping[str, str] | None = None) -> Config:
     smtp = {cle: env['SERVICE_SMTP_' + cle.upper()] for cle in ('hote', 'port', 'securite', 'utilisateur', 'mot_de_passe', 'expediteur') if env.get('SERVICE_SMTP_' + cle.upper())}
     if smtp and not {'hote', 'expediteur'} <= set(smtp):
         raise ConfigInvalide('SERVICE_SMTP_HOTE et SERVICE_SMTP_EXPEDITEUR vont ensemble.')
+    alias_nom, alias_url = ' '.join(env.get('ALIAS_NOM', '').split()), env.get('ALIAS_URL', '').strip()
+    if (alias_nom or alias_url) and not (0 < len(alias_nom) <= 40 and re.fullmatch(r'https://[A-Za-z0-9.-]+(:[0-9]{1,5})?(/[A-Za-z0-9._~/?=&#%-]*)?', alias_url)):
+        raise ConfigInvalide('ALIAS_NOM (40 caractères au plus) et ALIAS_URL (une adresse https) vont ensemble.')
     return Config(url=url, donnees=Path(env.get('FAMILLE_DONNEES') or '/data'), coffre=coffre, oidc_emetteur=emetteur,
                   oidc_client=env['OIDC_CLIENT_ID'], oidc_secret=env['OIDC_CLIENT_SECRET'], oidc_portees=env.get('OIDC_PORTEES') or 'openid email profile',
                   oidc_groupes=groupes, oidc_courriels=courriels, oidc_ouvert=ouvert, mcp_audience=audience, mcp_retours=retours,
                   plafond_max=_entier(env, 'PLAFOND_MAX', 50, 1, 500), messagerie_privee=env.get('MESSAGERIE_PRIVEE') == '1',
-                  ca_messagerie=env.get('MESSAGERIE_CA', ''), smtp_service=smtp, cle_hibp=env.get('HIBP_CLE', ''),
+                  ca_messagerie=env.get('MESSAGERIE_CA', ''), smtp_service=smtp, cle_hibp=env.get('HIBP_CLE', ''), alias_nom=alias_nom, alias_url=alias_url,
                   planificateur=env.get('PLANIFICATEUR', '1') != '0', radar_demo=env.get('RADAR_DEMO') == '1')

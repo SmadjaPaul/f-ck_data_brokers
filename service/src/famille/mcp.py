@@ -84,6 +84,13 @@ def protections(a: Actions, f: Fond) -> Any:
                                              for n in t['niveaux'] for g in ([n['propose']] if n['propose'] else []) + n['autres']]}
 
 
+def fils(a: Actions, f: Fond) -> Any:
+    t = a.fils()
+    champs = ('id', 'service', 'sorte', 'etat', 'conseil')
+    return {'propose': t['propose']['id'] if t['propose'] else None,
+            'fils': [{'identifiant_partage': g['nom'], 'comptes': [{c: k[c] for c in champs} for k in g['comptes']]} for g in t['groupes']]}
+
+
 def _fait(methode: str) -> Callable[..., Any]:
     def faire(a: Actions, f: Fond, **args: Any) -> Any:
         getattr(a, methode)(**args)
@@ -123,6 +130,12 @@ OUTILS: dict[str, tuple[str, dict[str, Any], list[str], bool, Callable[..., Any]
     'bouclier': ('Les gestes qui protègent en amont (cookies, adresses, box) et ce que la personne a déjà posé ou écarté.', {}, [], True, protections),
     'proposer_protection': ('Conseille à la personne un geste de la liste « bouclier », avec un motif court. Elle seule le coche ; un geste posé ou écarté ne se repropose pas.',
                             {'cle': TEXTE, 'motif': {**TEXTE, 'description': '200 caractères au plus, sans lien'}}, ['cle', 'motif'], False, _fait('proposer_protection')),
+    'pivots': ('« Couper les fils » : les comptes que la personne a listés, l’identifiant réutilisé que chacun partage (une étiquette, jamais sa valeur) et où elle en est. '
+               'Vous pouvez préparer un alias avec vos propres outils et son accord ; n’ouvrez pas de comptes en série et ne contournez aucun captcha.', {}, [], True, fils),
+    'proposer_coupure': ('Propose à la personne le compte à changer maintenant, avec un motif court. Jamais un compte « important ». Elle seule décide.',
+                         {'fil': NOMBRE, 'motif': {**TEXTE, 'description': '200 caractères au plus, sans lien ni adresse'}}, ['fil', 'motif'], False, _fait('proposer_coupure')),
+    'noter_remplacement_pret': ('Note qu’un remplacement (un alias, un pseudonyme) est prêt pour ce compte. La personne fait le changement et le coche elle-même.',
+                                {'fil': NOMBRE}, ['fil'], False, _fait('noter_remplacement')),
     'analyser_radar': ('Relance l’analyse de ce que la personne a prouvé et accepté de surveiller.', {}, [], False, _lancer('radar')),
 }
 TYPES = {'string': str, 'boolean': bool, 'array': list, 'integer': int}

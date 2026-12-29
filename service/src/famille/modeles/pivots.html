@@ -1,0 +1,57 @@
+{% extends 'base.html' %}{% set onglet = 'plus' %}
+{% import 'outils.html' as o %}
+{% block titre %}Couper les fils{% endblock %}
+{% macro choix(f, texte, etat, classe) %}{{ o.bouton(session, '/pivots', texte, {'fil': f.id, 'etat': etat}, classe) }}{% endmacro %}
+{% macro formulaire(classe) %}
+<form method="post" action="/pivots/ajouter">{{ o.jeton(session) }}
+{{ o.champ('service', 'Nom du service', requis=True, aide='Par exemple « Boutique de jardin ». Jamais de mot de passe ni d’adresse.', extra='maxlength="40" autocomplete="off"') }}
+<label for="c-pivot">Ce compte utilise</label>
+<select id="c-pivot" name="pivot">{% for cle, nom in PIVOTS.items() %}<option value="{{ cle }}">{{ nom }}</option>{% endfor %}</select>
+<label for="c-sorte">Sorte de compte</label>
+<select id="c-sorte" name="sorte" required><option value="">Choisissez</option>{% for cle, nom in SORTES.items() %}<option value="{{ cle }}">{{ nom }}</option>{% endfor %}</select>
+<button class="{{ classe }}">Ajouter</button></form>
+{% endmacro %}
+{% block contenu %}
+<h1>Couper les fils</h1>
+<p class="calme">La même adresse partout relie vos comptes. Les fantômes suivent le fil.</p>
+{% if not t.total %}
+<section class="suite"><h2>Ajoutez un premier compte</h2>{{ formulaire('') }}</section>
+{% else %}
+<div class="score"><label for="coupes"><strong>{{ t.coupes }}</strong> {{ 'fils coupés' if t.coupes > 1 else 'fil coupé' }}</label>
+<progress id="coupes" max="{{ t.a_couper or 1 }}" value="{{ t.coupes }}">{{ t.coupes }}</progress></div>
+{% set f = t.propose %}
+{% if f %}
+<section class="suite"><h2>{{ f.service }}</h2>
+<p>Ce compte utilise : <strong>{{ PIVOTS[f.pivot]|lower }}</strong>.</p>
+{% if f.conseil %}<p class="conseil">Conseil de votre {{ f.conseil.agent }} : « {{ f.conseil.motif }} »</p>{% endif %}
+{% if f.etat == 'pret' %}
+<p>Le remplacement est prêt{% if f.prepare_par %}, noté par votre {{ f.prepare_par }}{% endif %}. Changez-le dans les réglages du compte, puis cochez.</p>
+{{ choix(f, 'C’est changé', 'change', '') }}{{ choix(f, 'Je le garde', 'garde', 'discret') }}
+{% elif f.sorte == 'important' %}
+<p class="vrai">Compte important : gardez la vraie information. Protégez-le avec un mot de passe unique et une double vérification.</p>
+{{ choix(f, 'Je le garde', 'garde', '') }}{{ choix(f, 'Je l’ai changé', 'change', 'discret') }}
+{% else %}
+<p>{% if f.pivot in ('adresse', 'adresse2') %}Donnez-lui une adresse à lui.{% elif f.pivot == 'telephone' %}Retirez le numéro s’il n’est pas obligatoire.{% elif f.pivot == 'photo' %}Mettez une autre image, ou aucune.{% elif f.pivot == 'naissance' %}Masquez ou retirez la date, si le site le permet.{% else %}Choisissez un nom différent pour ce compte, si le site le permet.{% endif %}</p>
+{{ choix(f, 'C’est changé', 'change', '') }}{% if f.etat == 'a_changer' %}{{ choix(f, 'Préparé, pas encore changé', 'pret', 'second') }}{% endif %}{{ choix(f, 'Je le garde', 'garde', 'discret') }}
+{% endif %}
+</section>
+{% else %}<p class="bravo">Tous vos comptes sont triés. Les fantômes perdent le fil.</p>{% endif %}
+<p><a href="/pivots/guide">Comment faire, pas à pas</a></p>
+<p><a href="/pivots/pseudo">Trouver un nom d’emprunt</a></p>
+{% for g in t.groupes %}
+<h2>{{ g.nom }}</h2>
+<p class="petit">{% if g.relies > 1 %}Relie {{ g.relies }} comptes.{% elif g.relies %}Un seul compte au bout du fil.{% else %}Plus aucun compte relié.{% endif %}</p>
+<ul class="pieces">
+{% for f in g.comptes %}
+<li{% if f.etat == 'change' %} class="coupe"{% endif %}><details class="piece"><summary><span>{{ f.service }}</span><small>{{ '✓ ' if f.etat == 'change' }}{{ ETATS[f.etat] }}</small></summary>
+<p class="petit">{{ SORTES[f.sorte] }}</p>
+{% for cle, nom in ETATS.items() if cle != f.etat %}{{ choix(f, nom, cle, 'second') }}{% endfor %}
+{{ o.bouton(session, '/pivots/retirer', 'Retirer de la liste', {'fil': f.id}, 'discret') }}
+</details></li>
+{% endfor %}
+</ul>
+{% endfor %}
+<details class="coulisses"><summary>Ajouter un compte</summary>{{ formulaire('second') }}</details>
+{% endif %}
+{% if not t.total %}<p><a href="/pivots/guide">Comment faire, pas à pas</a></p>{% endif %}
+{% endblock %}

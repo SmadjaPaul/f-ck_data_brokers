@@ -21,7 +21,7 @@ from starlette.responses import HTMLResponse, RedirectResponse, Response
 from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
-from . import fiches
+from . import fiches, pivots
 from .actions import Actions
 from .autorisation import Registre
 from .comptes import NIVEAUX, SESSION, Comptes, Session
@@ -266,6 +266,20 @@ def proteger(c: Contexte) -> Response:
     return c.rendre('bouclier.html', t=t, premier=premier)
 
 
+def fils(c: Contexte) -> Response:
+    return c.rendre('pivots.html', t=c.actions.fils(), PIVOTS=pivots.PIVOTS, SORTES=pivots.SORTES, ETATS=pivots.ETATS)
+
+
+def guide_fils(c: Contexte) -> Response:
+    config = c.web.config
+    famille = bool(config.alias_nom) and c.texte('chemin') == 'famille'
+    return c.rendre('pivots_guide.html', famille=famille, alias_nom=config.alias_nom, alias_url=config.alias_url)
+
+
+def pseudonymes(c: Contexte) -> Response:
+    return c.rendre('pivots_pseudo.html', noms=pivots.pseudonymes())
+
+
 def lettre_page(c: Contexte) -> Response:
     return c.rendre('lettre_page.html', texte=c.actions.lettre_page(c.chemin['constat']), constat=c.chemin['constat'])
 
@@ -438,6 +452,21 @@ def f_bouclier(c: Contexte) -> str:
     return {'pose': 'Bien joué, la maison est mieux protégée.', 'ecarte': 'D’accord, on n’en parle plus.'}.get(choix, 'C’est remis dans la liste.')
 
 
+def f_fil_ajouter(c: Contexte) -> str:
+    return c.actions.ajouter_fil(c.texte('service'), c.texte('pivot'), c.texte('sorte')) + ' est dans la liste.'
+
+
+def f_fil(c: Contexte) -> str:
+    etat = c.texte('etat')
+    c.actions.marquer_fil(c.nombre('fil'), etat)
+    return {'change': 'Clac ! Un fil de coupé.', 'garde': 'D’accord, on le garde.', 'pret': 'Noté : il ne reste qu’à le changer.'}.get(etat, 'Remis à changer.')
+
+
+def f_fil_retirer(c: Contexte) -> str:
+    c.actions.retirer_fil(c.nombre('fil'))
+    return 'Compte retiré de la liste.'
+
+
 def f_surveiller(c: Contexte) -> str:
     genre = c.texte('genre')
     c.actions.surveiller(genre, c.texte('valeur'), c.texte('naissance'))
@@ -495,7 +524,7 @@ def f_traiter(c: Contexte) -> str:
 PAGES: dict[str, Callable[[Contexte], Response]] = {
     '/': accueil, '/profil': profil, '/courtiers': courtiers, '/courtiers/{cle}': fiche, '/envois': envois, '/demandes': demandes, '/demandes/{ref}': demande, '/demandes/{ref}/plainte': plainte, '/demandes/{ref}/recommande': recommande,
     '/formulaires': formulaires, '/reponses': reponses, '/messagerie': messagerie, '/agents': agents, '/reglages': reglages, '/radar': radar, '/radar/{constat:int}/lettre': lettre_page,
-    '/bouclier': proteger, '/plus': lambda c: c.rendre('plus.html')}
+    '/bouclier': proteger, '/pivots': fils, '/pivots/guide': guide_fils, '/pivots/pseudo': pseudonymes, '/plus': lambda c: c.rendre('plus.html')}
 # chemin : (action, page où l'on revient)
 ACTIONS: dict[str, tuple[Callable[[Contexte], str | Response], str]] = {
     '/profil': (f_profil, '/'), '/preparer': (f_preparer, '/envois'), '/courtiers/ecarter': (f_ecarter, '/courtiers'), '/courtiers/{cle}/noter': (f_noter, '/courtiers/{cle}'),
@@ -508,7 +537,8 @@ ACTIONS: dict[str, tuple[Callable[[Contexte], str | Response], str]] = {
     '/agents': (f_jeton, '/agents'), '/agents/revoquer': (f_revoquer, '/agents'), '/agents/couper': (f_couper, '/agents'), '/reglages': (f_reglages, '/reglages'), '/reglages/supprimer': (f_supprimer, '/reglages'),
     '/radar/ajouter': (f_surveiller, '/radar'), '/radar/prouver': (f_prouver, '/radar'), '/radar/accorder': (f_accorder, '/radar'), '/radar/retirer': (f_retirer_surveille, '/radar'),
     '/radar/traiter': (f_traiter, '/radar'), '/radar/signaler': (f_signaler, '/radar'), '/radar/trier': (f_trier, '/radar'), '/radar/decider': (f_decider, '/radar'),
-    '/radar/supprimer': (f_supprimer_page, '/radar'), '/bouclier': (f_bouclier, '/bouclier')}
+    '/radar/supprimer': (f_supprimer_page, '/radar'), '/bouclier': (f_bouclier, '/bouclier'),
+    '/pivots': (f_fil, '/pivots'), '/pivots/ajouter': (f_fil_ajouter, '/pivots'), '/pivots/retirer': (f_fil_retirer, '/pivots')}
 
 
 def liens(texte: str) -> Markup:
