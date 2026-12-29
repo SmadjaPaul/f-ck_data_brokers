@@ -28,6 +28,10 @@
 {% endcall %}
 {% endmacro %}
 {% block contenu %}
+{% if temoin %}<h1>Traces</h1>
+<p>Pas de recherche de traces pour un témoin : la personne est inventée.</p>
+<p><a class="bouton" href="/demandes">Voir les réponses</a></p>
+{% else %}
 {% set par = {'trier': t.constats|selectattr('etape', 'equalto', 'trier')|list, 'decider': t.constats|selectattr('etape', 'equalto', 'decider')|list, 'faire': t.constats|selectattr('etape', 'equalto', 'faire')|list, 'regle': t.constats|selectattr('etape', 'equalto', 'regle')|list, 'homonyme': t.constats|selectattr('etape', 'equalto', 'homonyme')|list} %}
 <h1>Vos traces</h1>
 <p class="aide">Ce qui se voit sur vous, ou a fuité.</p>
@@ -87,4 +91,5 @@
 {% if par.regle %}<details><summary>Réglés ou disparus ({{ par.regle|length }})</summary><ul class="cartes">{% for c in par.regle %}{% call carte(c) %}<p>{{ 'N’apparaît plus' if c.disparu_le and not c.traite_le else 'Réglé' }}{% if c.decision %} : {{ choix[c.decision] }}{% endif %}.</p>{% if c.traite_le %}{{ o.bouton(session, '/radar/traiter', 'Rouvrir', {'constat': c.id, 'traite': '0'}) }}{% endif %}{% endcall %}{% endfor %}</ul></details>{% endif %}
 {% if par.homonyme %}<details><summary>Homonymes écartés ({{ par.homonyme|length }})</summary><ul class="cartes">{% for c in par.homonyme %}{% call carte(c) %}{{ o.bouton(session, '/radar/trier', 'Remettre à trier', {'constat': c.id, 'tri': ''}) }}{% endcall %}{% endfor %}</ul></details>{% endif %}
 {% if t.credits %}<p class="aide">{{ t.credits|join(' · ')|liens }}</p>{% endif %}
+{% endif %}
 {% endblock %}

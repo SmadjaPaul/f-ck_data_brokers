@@ -23,6 +23,8 @@ button, .bouton { display: inline-block; min-height: 3rem; margin: .75rem 0 .25r
 .ligne { display: inline-block; margin-right: .5rem; } .ligne button { margin: .4rem 0; }
 .message { padding: .75rem 1rem; border: 1px solid var(--trait); border-radius: .75rem; background: var(--carte); } .bien { background: var(--fond-bien); } .mal { background: var(--fond-mal); color: var(--mal); }
 
+.temoin { max-width: 30rem; margin: 0 auto .25rem; padding: .2rem .75rem; text-align: center; font-weight: 600; background: var(--fond-ambre); border: 1px solid var(--ambre); border-radius: 2rem; width: fit-content; }
+
 /* Maison */
 .scene { position: relative; margin: .25rem 0 .75rem; } .scene > img:first-child { display: block; width: 100%; height: auto; }
 .scene .flotte { position: absolute; right: 8%; bottom: 14%; width: 17%; height: auto; }

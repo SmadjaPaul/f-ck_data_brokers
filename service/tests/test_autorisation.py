@@ -282,8 +282,12 @@ class Autorisations(Essai):
     def test_jeton_de_l_emetteur_ferme_par_defaut(self) -> None:
         self.assertEqual(self.ouvre(self.emetteur.signer({'aud': RESSOURCE, 'sub': 'camille'})), 401)
 
-    def test_ancienne_base(self) -> None:
+    def test_jeton_sans_niveau_ne_fait_que_regarder(self) -> None:
         jeton = re.search(r'fam_[\w-]+', self.n.faire('/agents', {'nom': 'essai'})).group(0)  # type: ignore[union-attr]
+        self.assertEqual(self.service.comptes.agent(jeton)[2], 'lire')  # type: ignore[index]
+
+    def test_ancienne_base(self) -> None:
+        jeton = re.search(r'fam_[\w-]+', self.n.faire('/agents', {'nom': 'essai', 'niveau': 'lire preparer'})).group(0)  # type: ignore[union-attr]
         self.service.comptes.base.execute('ALTER TABLE jetons DROP COLUMN portee')
         self.demarrer()
         self.assertEqual(len(Agent(self.service, jeton).brut('tools/list').json()['result']['tools']), len(OUTILS))

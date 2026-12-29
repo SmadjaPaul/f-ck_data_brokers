@@ -36,7 +36,7 @@ def _lire(a: Actions) -> str:
 
 
 def _relancer(a: Actions) -> str:
-    if not a._moteur('vue')['profil']:
+    if a.temoin() or not a._moteur('vue')['profil']:
         return 'rien à faire'
     a.relancer()
     return 'fait'
@@ -44,12 +44,14 @@ def _relancer(a: Actions) -> str:
 
 def _renouveler(a: Actions) -> str:
     """Les courtiers rachètent des fichiers. Six mois après un « c'est fait », une nouvelle demande est préparée ; elle attend la confirmation."""
-    if not a._moteur('vue')['envois_faits']:
+    if a.temoin() or not a._moteur('vue')['envois_faits']:
         return 'rien à faire'
     return f"{len(a.preparer()['preparees'])} demande(s) préparée(s)"
 
 
 def _radar(a: Actions) -> str:
+    if a.temoin():
+        return 'rien à faire'
     with a._verrou(), a._dossier() as d:
         bilan = radar.analyser(d, a.comptes.config, planifie=True)
     return 'une source n’a pas répondu' if bilan['echecs'] else 'fait'

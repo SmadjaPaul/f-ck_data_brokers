@@ -25,7 +25,7 @@ class Notes(Essai):
         self.page = '/courtiers/' + self.cle
 
     def agent(self, n: object) -> Agent:
-        return Agent(self.service, re.search(r'fam_[\w-]+', n.faire('/agents', {'nom': 'essai'})).group(0))  # type: ignore[attr-defined, union-attr]
+        return Agent(self.service, re.search(r'fam_[\w-]+', n.faire('/agents', {'nom': 'essai', 'niveau': 'lire preparer'})).group(0))  # type: ignore[attr-defined, union-attr]
 
     def noter(self, texte: str, obstacle: str = 'silence', **autres: str) -> str:
         return self.a.faire(self.page + '/noter', {'obstacle': obstacle, 'texte': texte, **autres})

@@ -9,7 +9,10 @@
 {% block contenu %}
 <h1 class="cache">Maison</h1>
 <div class="scene"><img src="/statique/maison.svg" alt="" width="360" height="160"><img class="flotte" src="/statique/fantome.svg" alt="" width="64" height="64"></div>
-{% if etat.demandes %}
+{% if etat.demandes and temoin %}
+{% set coherentes = etat.demandes|selectattr('verdict', 'equalto', 'coherente')|list|length %}{% set suspectes = etat.demandes|selectattr('verdict', 'equalto', 'suspecte')|list|length %}
+<p class="score">{{ pluriel(coherentes, 'réponse cohérente', 'réponses cohérentes') }} · {{ pluriel(suspectes, 'réponse suspecte', 'réponses suspectes') }}, sur {{ pluriel(etat.demandes|length, 'société', 'sociétés') }}.</p>
+{% elif etat.demandes %}
 <div class="score"><label for="chasse"><strong>{{ compte.attrapes }}</strong> attrapé{{ 's' if compte.attrapes > 1 }} sur {{ etat.demandes|length }}</label>
 <progress id="chasse" max="{{ etat.demandes|length }}" value="{{ compte.attrapes }}">{{ compte.attrapes }}</progress>
 {% if compte.attrapes %}<p class="bravo">Bien joué, la maison respire.</p>{% endif %}</div>
@@ -23,10 +26,10 @@
 {% if compte.a_partir %}{% set _ = lignes.append(('/envois', pluriel(compte.a_partir, 'lettre prête à partir', 'lettres prêtes à partir'))) %}{% endif %}
 {% if etat.incertains and suite.cle != 'incertains' %}{% set _ = lignes.append(('/envois', pluriel(etat.incertains|length, 'envoi à vérifier', 'envois à vérifier'))) %}{% endif %}
 {% if etat.formulaires and suite.cle != 'formulaires' %}{% set _ = lignes.append(('/formulaires', pluriel(etat.formulaires|length, 'formulaire à remplir', 'formulaires à remplir'))) %}{% endif %}
-{% if compte.coriaces %}{% set _ = lignes.append(('/demandes', pluriel(compte.coriaces, 'fantôme coriace', 'fantômes coriaces'))) %}{% endif %}
+{% if compte.coriaces and not temoin %}{% set _ = lignes.append(('/demandes', pluriel(compte.coriaces, 'fantôme coriace', 'fantômes coriaces'))) %}{% endif %}
 {% if compte.reponses and suite.cle != 'reponses' %}{% set _ = lignes.append(('/reponses', pluriel(compte.reponses, 'nouvelle réponse', 'nouvelles réponses'))) %}{% endif %}
 {% if compte.constats and suite.cle != 'traces' %}{% set _ = lignes.append(('/radar', pluriel(compte.constats, 'trace à traiter', 'traces à traiter'))) %}{% endif %}
-{% if etat.profil and not radar.elements %}{% set _ = lignes.append(('/radar', 'Chercher vos traces sur Internet')) %}{% endif %}
+{% if etat.profil and not radar.elements and not temoin %}{% set _ = lignes.append(('/radar', 'Chercher vos traces sur Internet')) %}{% endif %}
 {% if lignes %}<ul class="menu">{% for chemin, texte in lignes %}<li><a href="{{ chemin }}">{{ texte }}</a></li>{% endfor %}</ul>{% endif %}
 {% if suite.cle == 'rien' and not lignes %}<p><a class="bouton second" href="/bouclier">Protéger la maison</a></p>{% endif %}
 {% if etat.profil and not etat.demandes and suite.cle != 'reperer' %}<p>Vous pouvez déjà repérer les fantômes.</p>{{ reperer('second') }}{% endif %}

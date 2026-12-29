@@ -12,7 +12,8 @@
 {% if a_confirmer %}
 <div class="vrai"><p><strong>Attention, ce n’est pas un jeu : de vrais e-mails partiront.</strong></p>
 <p>Ils partent de votre adresse : <strong>{{ depuis|join(', ') }}</strong>.</p>
-<p>Ils contiennent votre nom, <strong>{{ nom }}</strong>, et vos adresses e-mail : {{ adresses|join(', ') }}.</p>
+{% if temoin %}<p>Ils demandent seulement ce que la société détient sur cette adresse. Le nom du témoin n’y est pas.</p>
+{% else %}<p>Ils contiennent votre nom, <strong>{{ nom }}</strong>, et vos adresses e-mail : {{ adresses|join(', ') }}.</p>{% endif %}
 <p>Ils vont aux sociétés cochées ci-dessous. Décochez les autres.</p></div>
 <form method="post" action="/envois/confirmer">{{ o.jeton(session) }}
 <ul class="cartes">

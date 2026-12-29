@@ -45,7 +45,7 @@ class Contrat(unittest.TestCase):
 
     def test_actions_reservees(self) -> None:
         """Toute action nouvelle doit être classée : préparation, permise à un agent, ou décision, réservée à la personne."""
-        permises = {'etat', 'demande', 'plainte', 'chercher', 'definir_profil', 'preparer', 'ecarter', 'relancer', 'lire_boite', 'envoyer', 'plafond', 'noter', 'radar', 'analyser', 'signaler', 'conseiller', 'lettre_page', 'recommande', 'demander_preuves', 'fiche_courtier', 'noter_obstacle', 'protections', 'proposer_protection', 'fils', 'proposer_coupure', 'noter_remplacement'}
+        permises = {'etat', 'demande', 'plainte', 'chercher', 'definir_profil', 'preparer', 'ecarter', 'relancer', 'lire_boite', 'envoyer', 'plafond', 'noter', 'radar', 'analyser', 'signaler', 'conseiller', 'lettre_page', 'recommande', 'demander_preuves', 'fiche_courtier', 'noter_obstacle', 'protections', 'proposer_protection', 'fils', 'proposer_coupure', 'noter_remplacement', 'temoin', 'refuser_au_temoin'}
         libres = {n for n, f in vars(actions.Actions).items() if inspect.isfunction(f) and not n.startswith('_') and not hasattr(f, '__wrapped__')}
         self.assertLessEqual(libres, permises)
 
