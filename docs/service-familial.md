@@ -5,6 +5,7 @@ Un service à héberger chez soi, autour du moteur de ce dépôt. Chaque personn
 - [Audit du moteur](audit.md)
 - [Radar : sources et règles](radar.md)
 - [Face à une société récalcitrante](societes-recalcitrantes.md)
+- [Les fiches par courtier](fiches-courtiers.md)
 - [Renouvellement depuis Bitwarden : proposition](renouvellement.md)
 
 ## Comment ça marche

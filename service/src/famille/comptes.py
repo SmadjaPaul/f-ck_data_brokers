@@ -25,6 +25,8 @@ CREATE TABLE IF NOT EXISTS sessions (empreinte TEXT PRIMARY KEY, compte TEXT NOT
 CREATE TABLE IF NOT EXISTS connexions (empreinte TEXT PRIMARY KEY, contenu TEXT NOT NULL, expire INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS jetons (id TEXT PRIMARY KEY, empreinte TEXT NOT NULL UNIQUE, compte TEXT NOT NULL REFERENCES comptes(id) ON DELETE CASCADE,
     nom TEXT NOT NULL, cree INTEGER NOT NULL, expire INTEGER NOT NULL, utilise INTEGER);
+CREATE TABLE IF NOT EXISTS notes_partagees (compte TEXT NOT NULL REFERENCES comptes(id) ON DELETE CASCADE, note INTEGER NOT NULL,
+    courtier TEXT NOT NULL, obstacle TEXT NOT NULL, texte TEXT NOT NULL, source TEXT NOT NULL, PRIMARY KEY (compte, note));
 '''
 SESSION = 12 * 3600
 JETON = 90 * JOUR
@@ -133,6 +135,20 @@ class Comptes:
     def reprendre_connexion(self, secret: str) -> dict[str, str] | None:
         ligne = self.base.execute('DELETE FROM connexions WHERE empreinte = ? AND expire > ? RETURNING contenu', (hacher(secret), int(time.time()))).fetchone()
         return json.loads(ligne['contenu']) if ligne else None
+
+    # Notes partagées avec la famille : une copie, choisie par la personne. L'auteur ne sert qu'à la reprendre et n'est jamais rendu.
+    def partager(self, compte: Compte, note: dict[str, Any]) -> None:
+        self.base.execute('INSERT OR REPLACE INTO notes_partagees VALUES (?, ?, ?, ?, ?, ?)', (compte.id, note['id'], note['courtier'], note['obstacle'], note['texte'], note['source']))
+
+    def reprendre(self, compte: Compte, note: int) -> None:
+        self.base.execute('DELETE FROM notes_partagees WHERE compte = ? AND note = ?', (compte.id, note))
+
+    def partagees(self, compte: Compte) -> set[int]:
+        return {ligne['note'] for ligne in self.base.execute('SELECT note FROM notes_partagees WHERE compte = ?', (compte.id,))}
+
+    def notes_famille(self, compte: Compte, courtier: str) -> list[dict[str, Any]]:
+        """Celles des autres, triées par leur contenu : ni l'auteur ni l'ordre de partage ne se devinent."""
+        return [dict(ligne) for ligne in self.base.execute('SELECT DISTINCT obstacle, texte, source FROM notes_partagees WHERE courtier = ? AND compte != ? ORDER BY obstacle, texte', (courtier, compte.id))]
 
     # Jetons d'agent
     def creer_jeton(self, compte: Compte, nom: str) -> str:

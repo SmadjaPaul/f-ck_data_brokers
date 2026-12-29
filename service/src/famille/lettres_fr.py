@@ -173,14 +173,14 @@ def preuves_en(profil: dict[str, Any], courtier: dict[str, Any], demande: dict[s
         'Kind regards,\n' + profil['name']])
 
 
-def mise_en_demeure(profil: dict[str, Any], courtier: dict[str, Any], demande: dict[str, Any], evenements: list[tuple[float, str]], etat: str) -> str:
-    """À imprimer et à poster en recommandé avec avis de réception. L'adresse postale n'est jamais devinée : la personne la complète."""
+def mise_en_demeure(profil: dict[str, Any], courtier: dict[str, Any], demande: dict[str, Any], evenements: list[tuple[float, str]], etat: str, siege: dict[str, Any] | None = None) -> str:
+    """À imprimer et à poster en recommandé avec avis de réception. L'adresse postale n'est jamais devinée : sans source, la personne la complète."""
     reproche = {
         'preuves': 'Vous m’avez répondu, mais vous ne m’avez pas dit quelles mesures vous avez prises, malgré ma demande écrite.',
         'refus': 'Vous avez refusé ma demande, ou vous l’avez soumise à une condition que je conteste.',
         'silence': 'Le délai d’un mois prévu par l’article 12, paragraphe 3, est écoulé et ma demande n’a pas été traitée.'}[etat]
     return '\n\n'.join([
-        profil['name'] + '\n[Votre adresse postale]', courtier['name'] + '\nÀ l’attention du délégué à la protection des données\n[Adresse du siège]',
+        profil['name'] + '\n[Votre adresse postale]', (siege['nom'] if siege else courtier['name']) + '\nÀ l’attention du délégué à la protection des données\n' + ('\n'.join(siege['lignes']) if siege else '[Adresse du siège]'),
         'Lettre recommandée avec avis de réception', '[Ville], le ' + date(clock.now()),
         'Objet : mise en demeure de respecter mes droits (RGPD, articles 12, 15, 17, 19 et 21)\nRéférence : ' + demande['ref'],
         'Madame, Monsieur,', 'J’ai exercé auprès de vous mes droits d’accès, d’opposition et d’effacement :\n' + '\n'.join('- ' + date(q) + ' : ' + quoi for q, quoi in sorted(evenements)),

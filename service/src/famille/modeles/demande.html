@@ -12,7 +12,7 @@
 <ol class="frise" aria-label="Avancement">{% for nom in ['Repéré', 'En chasse', 'Attrapé'] %}<li class="{{ 'fait' if loop.index0 < pas or pas == 2 else '' }}"{% if loop.index0 == pas %} aria-current="step"{% endif %}>{{ nom }}</li>{% endfor %}</ol>
 {% if action == 'confirmer' %}<p><a class="bouton" href="/envois">Relire et confirmer</a></p>
 {% elif action == 'formulaire' %}<p><a class="bouton" href="/formulaires">Remplir son formulaire</a></p>
-{% elif action == 'plainte' %}<p><a class="bouton" href="/demandes/{{ d.ref }}/plainte">Passer aux grands moyens</a></p>{% if d.plainte == 'possible' %}<p class="aide">Mieux vaut d’abord relancer la société par écrit.</p>{% endif %}
+{% elif action == 'plainte' %}<p><a class="bouton" href="/demandes/{{ d.ref }}/plainte">Passer aux grands moyens</a></p>{% if d.plainte == 'possible' %}<p class="aide">Vous pouvez aussi attendre l’effet d’une relance.</p>{% endif %}
 {% elif action == 'reponse' and d.envoyee_le and not d.clos %}<section class="suite"><h2>Que dit sa réponse ?</h2><p>Lisez-la dans votre boîte mail.</p>{{ classer() }}</section>
 {% elif mot not in ('attrape', 'grands') %}<p class="calme">Rien à faire pour le moment.</p>
 {% endif %}
@@ -22,9 +22,11 @@
 <p class="petit">Détail du moteur : {{ d.etat }}{% if d.en_retard %} · délai dépassé{% endif %}</p>
 {% if d.envoyee_le %}<p>Envoyée le {{ d.envoyee_le|jour }}. {% if not d.clos and d.echeance %}Réponse attendue avant le {{ d.echeance|jour }}.{% endif %}</p>{% endif %}
 {% if d.sanction %}<p class="message">Déjà sanctionnée ({{ d.sanction.autorite }}, {{ d.sanction.date[:4] }}) : {{ d.sanction.motif }}. <a href="{{ d.sanction.source }}" rel="noreferrer noopener">Source</a>. Après un mois sans réponse, passez directement à la plainte.</p>{% endif %}
+{% if parade %}<p class="message">{{ parade.nom }}. {{ parade.parade }}</p>{% endif %}
+<p><a href="/courtiers/{{ d.cle|urlencode }}">Comment s’y prendre</a></p>
 {% if d.reference_courtier %}<p>Leur référence : {{ d.reference_courtier }}</p>{% endif %}
 {% if d.plainte_deposee_le %}<p>Plainte déposée le {{ d.plainte_deposee_le|jour }}.</p>{% endif %}
-{% if d.plainte and action != 'plainte' %}<p><a href="/demandes/{{ d.ref }}/plainte">Passer aux grands moyens</a></p>{% if d.plainte == 'possible' %}<p class="aide">Mieux vaut d’abord relancer la société par écrit.</p>{% endif %}{% endif %}
+{% if d.plainte and action != 'plainte' %}<p><a href="/demandes/{{ d.ref }}/plainte">Passer aux grands moyens</a></p>{% if d.plainte == 'possible' %}<p class="aide">Vous pouvez aussi attendre l’effet d’une relance.</p>{% endif %}{% endif %}
 {% if d.preuves_possibles %}<h3>Demander des preuves</h3><p>La société dit avoir répondu. Demandez-lui ce qu’elle a effacé, quand, et qui elle a prévenu.</p>{{ o.bouton(session, '/demandes/' ~ d.ref ~ '/preuves', 'Demander des preuves') }}{% endif %}
 {% if d.recommande %}<p>Recommandé posté le {{ d.recommande.poste_le|jour }}{% if d.recommande.numero %}, n° {{ d.recommande.numero }}{% endif %}. Joignez l’avis de réception à une plainte.</p>
 {% elif d.plainte %}<p><a href="/demandes/{{ d.ref }}/recommande">Envoyer une mise en demeure en recommandé</a></p>{% endif %}

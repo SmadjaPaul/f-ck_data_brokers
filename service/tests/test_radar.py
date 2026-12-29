@@ -151,6 +151,12 @@ class Radar(Essai):
         for mauvaise in ('javascript:alert(1)', 'https://localhost/x', 'https://a.example.org/"><script>'):
             self.assertIn('Collez l’adresse complète', self.n.faire('/radar/signaler', {'url': mauvaise, 'titre': 'x'}))
 
+    def test_une_page_mene_a_la_demarche_du_site(self) -> None:
+        self.n.faire('/radar/signaler', {'url': 'https://www.pappers.fr/dirigeant/x', 'titre': 'Ma fiche', 'contenu': ['adresse']})
+        constat = re.search(r'name="constat" value="(\d+)"', self.n.lire('/radar')).group(1)  # type: ignore[union-attr]
+        self.n.faire('/radar/decider', {'constat': constat, 'choix': 'demander'})
+        self.assertIn('/courtiers/site-pappers.fr', self.n.lire('/radar'))
+
 
 class Codes(Essai):
     """La preuve par code, envoyée par la messagerie du service."""

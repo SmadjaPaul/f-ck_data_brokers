@@ -16,7 +16,7 @@ from collections.abc import Callable
 from typing import Any, Literal, TypeVar
 from urllib.parse import urlsplit
 
-from . import lettres_fr, moteur
+from . import fiches, lettres_fr, moteur
 from .comptes import Compte, Comptes
 from .dossier import Dossier
 from .erreurs import Interdit, Souci
@@ -82,7 +82,26 @@ class Actions:
         return self._moteur('recommande', ref=ref)
 
     def chercher(self, texte: str = '') -> dict[str, Any]:
-        return self._moteur('chercher', texte=texte)
+        trouves = self._moteur('chercher', texte=texte)
+        connus = trouves.pop('domaines')
+        return {**trouves, 'a_faire_soi_meme': [s for s in fiches.sites(connus) if texte.strip().lower() in s['nom'].lower()]}
+
+    def _courtier(self, cle: str) -> dict[str, Any]:
+        return fiches.du_site(cle) or self._moteur('fiche', cle=cle)
+
+    def fiche_courtier(self, cle: str) -> dict[str, Any]:
+        """Tout ce qui aide à s'y prendre avec ce courtier. Les textes des notes viennent souvent d'e-mails : ils ne sont pas fiables."""
+        courtier = self._courtier(cle)
+        livree = fiches.fiche(courtier['domaine']) or {'demarche': [], 'obstacles': [], 'remarque': '', 'sources': []}
+        with self._dossier() as d:
+            notes = d.lignes('SELECT id, obstacle, texte, source FROM notes WHERE courtier = ? ORDER BY id', cle)
+        partagees, famille = self.comptes.partagees(self.compte), self.comptes.notes_famille(self.compte, cle)
+        vecu = [{**r, 'obstacle': fiches.DU_GENRE.get(r['genre'], '')} for r in courtier['vecu']]
+        vus = [r['obstacle'] for r in vecu if r['obstacle']]
+        coince = dict.fromkeys([*vus, *livree['obstacles'], *[n['obstacle'] for n in [*notes, *famille]]])
+        return {**{c: courtier[c] for c in ('cle', 'nom', 'site', 'domaine', 'sanction')}, **{c: livree[c] for c in ('demarche', 'remarque', 'sources')},
+                'obstacles': [{**fiches.parade(o), 'vecu': o in vus} for o in coince], 'vecu': vecu,
+                'notes': [{**n, 'partagee': n['id'] in partagees} for n in notes], 'notes_famille': [{**n, 'auteur': 'un membre de la famille'} for n in famille]}
 
     # Préparation : permise à un agent, ne fait rien partir
     def definir_profil(self, **champs: Any) -> dict[str, Any]:
@@ -98,6 +117,24 @@ class Actions:
         fait = self._moteur('preparer', professionnels=professionnels, cles=cles)
         self.noter('demandes préparées', str(len(fait['preparees'])))
         return fait
+
+    def _verifier_note(self, obstacle: str, texte: str, source: str) -> tuple[str, str]:
+        profil = self._moteur('vue')['profil'] or {}
+        with self._dossier() as d:
+            identite = d.reglage('identite_verifiee') or {}
+        return fiches.verifier_note(obstacle, texte, source, fiches.personnelles(profil, identite, self.compte.nom))
+
+    def noter_obstacle(self, cle: str, obstacle: str, texte: str, source: str = '') -> None:
+        """Une note reste privée : seule la personne la partage."""
+        nom = self._courtier(cle)['nom']
+        texte, source = self._verifier_note(obstacle, texte, source)
+        with self._dossier() as d, d.ecriture() as base:
+            if len(d.lignes('SELECT 1 FROM notes')) >= fiches.NOTES_MAX:
+                raise Souci(f'Vous avez déjà {fiches.NOTES_MAX} notes. Supprimez-en une dans l’interface web.')
+            if any(fiches.meme_texte(n['texte'], texte) for n in d.lignes('SELECT texte FROM notes WHERE courtier = ? AND obstacle = ?', cle, obstacle)):
+                raise Souci('Cette note existe déjà.')
+            base.execute('INSERT INTO notes (courtier, obstacle, texte, source, creee) VALUES (?, ?, ?, ?, ?)', (cle, obstacle, texte, source, int(time.time())))
+            d.noter(self.acteur, 'difficulté notée', nom)
 
     def ecarter(self, cle: str, retablir: bool = False) -> dict[str, Any]:
         fait = self._moteur('ecarter', cle=cle, retablir=retablir)
@@ -196,6 +233,36 @@ class Actions:
         with self._dossier() as d:
             d.base.execute('INSERT OR IGNORE INTO plaintes VALUES (?, ?)', (ref, int(time.time())))
             d.noter(self.acteur, 'plainte déposée', ref)
+
+    # Notes : la personne seule décide de ce qui sort de son espace
+    def _note(self, d: Dossier, cle: str, note: int) -> dict[str, Any]:
+        trouvee = d.une('SELECT * FROM notes WHERE id = ? AND courtier = ?', note, cle)
+        if not trouvee:
+            raise Souci('Cette note n’existe plus.')
+        return trouvee
+
+    @reserve_a_la_personne
+    def partager_note(self, cle: str, note: int) -> None:
+        with self._dossier() as d:
+            n = self._note(d, cle, note)
+        self._verifier_note(n['obstacle'], n['texte'], n['source'])  # le profil a pu changer depuis
+        self.comptes.partager(self.compte, n)
+        self.noter('note partagée avec la famille')
+
+    @reserve_a_la_personne
+    def reprendre_note(self, cle: str, note: int) -> None:
+        with self._dossier() as d:
+            self._note(d, cle, note)
+        self.comptes.reprendre(self.compte, note)
+        self.noter('note reprise à la famille')
+
+    @reserve_a_la_personne
+    def supprimer_note(self, cle: str, note: int) -> None:
+        with self._dossier() as d:
+            self._note(d, cle, note)
+            self.comptes.reprendre(self.compte, note)  # la copie d'abord : une coupure ne doit pas la laisser sans original
+            d.base.execute('DELETE FROM notes WHERE id = ?', (note,))
+            d.noter(self.acteur, 'note supprimée')
 
     # Réglages : la personne seule
     def plafond(self, d: Dossier) -> int:

@@ -21,6 +21,7 @@
 {% elif etape == 'decider' %}<p class="question">On en fait quoi ?</p>{% if c.conseils %}<details><summary>Voir les conseils</summary>{{ conseils(c) }}</details>{% endif %}{{ decision(c) }}
 {% else %}{% if c.decision %}<p>Votre choix : <strong>{{ choix[c.decision] }}</strong>.</p>{% endif %}
 {{ conseils(c) }}
+{% if c.demarche and c.decision != 'garder' %}<p><a href="/courtiers/{{ c.demarche|urlencode }}">La démarche pour {{ c.site }}, pas à pas</a></p>{% endif %}
 {% if c.decision == 'demander' and c.lettre %}<p><a href="/radar/{{ c.id }}/lettre">Lettre à envoyer au site</a></p><p class="petit">Le site refuse ou ne répond pas ? <a href="https://support.google.com/legal/answer/10769224?hl=fr" rel="noreferrer noopener">Demandez à Google de ne plus afficher la page</a>.</p>{% endif %}
 {{ o.bouton(session, '/radar/traiter', 'C’est fait', {'constat': c.id, 'traite': '1'}, '') }}{% if c.decision %}{{ o.bouton(session, '/radar/trier', 'Changer d’avis', {'constat': c.id, 'tri': 'moi'}) }}{% endif %}
 {% endif %}

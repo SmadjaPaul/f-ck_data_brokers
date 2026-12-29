@@ -79,7 +79,7 @@ class Escalade(Essai):
         self.vieillir('camille', 32)
         page = self.n.lire('/demandes/' + ref)
         self.assertIn('Passer aux grands moyens', page)
-        self.assertNotIn('Mieux vaut d’abord relancer', page)
+        self.assertNotIn('attendre l’effet d’une relance', page)
 
     def test_nouveau_tour_apres_six_mois(self) -> None:
         self.messagerie.repondre('camille@example.com', self.premiere, 'Vos données ont été supprimées.')
