@@ -173,6 +173,15 @@ class Temoin(Essai):
         for absent in ('Camille', 'Tartempion', 'camille', 'fraude'):
             self.assertNotIn(absent, vue.split('<main')[1])
 
+    def test_une_seule_demande_par_societe(self) -> None:
+        """Vrai quelle que soit la longueur de la liste : on part de quelques sociétés, loin du maximum."""
+        self.devenir()
+        self.n.faire('/profil', {'nom': 'Zébulon Tartempion', 'courriel': 'camille@example.com', 'lieu': 'france'})
+        cles = [c['cle'] for c in self.actions().chercher()['courtiers'][:3]]
+        for _ in range(2):
+            self.actions().preparer(cles=cles)
+            self.assertCountEqual([d['cle'] for d in self.actions().etat()['demandes']], cles)
+
     def test_peu_de_lettres(self) -> None:
         self.installer()
         etat = self.actions().etat()
@@ -182,9 +191,6 @@ class Temoin(Essai):
         self.lancer()
         self.assertEqual(len(self.messagerie.recus), 5)
         self.vieillir('camille', 2)
-        deja = len(etat['demandes'])
-        self.actions().preparer(cles=[d['cle'] for d in etat['demandes']])  # une seule demande par société
-        self.assertEqual(len(self.actions().etat()['demandes']), deja)
         with self.service.comptes.dossier(self.compte('camille').id) as d:  # 30 déjà parties : plus rien ne sort
             for i in range(25):
                 d.base.execute("INSERT INTO envois (ref, libelle, destinataire, empreinte, debut, etat) VALUES (?, 'request', 'x', 'x', 0, 'parti')", (f'ancien{i}',))
