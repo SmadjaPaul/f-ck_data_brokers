@@ -16,7 +16,7 @@ from collections.abc import Callable
 from typing import Any, Literal, TypeVar
 from urllib.parse import urlsplit
 
-from . import bouclier, fiches, lettres_fr, moteur
+from . import bouclier, fiches, lettres_fr, moteur, pivots
 from .comptes import Compte, Comptes
 from .dossier import TEMOIN_PAR_JOUR, Dossier
 from .erreurs import Interdit, Souci
@@ -399,6 +399,37 @@ class Actions:
         with self._dossier() as d:
             titre = bouclier.choisir(d, cle, choix)
             d.noter(self.acteur, {'pose': 'protection posée', 'ecarte': 'protection écartée', '': 'protection remise'}[choix], titre)
+
+    # Couper les fils : l'agent lit, propose et note ce qu'il a préparé ; la personne seule ajoute, change et garde
+    def fils(self) -> dict[str, Any]:
+        with self._dossier() as d:
+            return pivots.tableau(d)
+
+    def proposer_coupure(self, fil: int, motif: str) -> None:
+        with self._dossier() as d:
+            d.noter(self.acteur, 'compte proposé à changer', pivots.conseiller(d, fil, motif, self.acteur))
+
+    def noter_remplacement(self, fil: int) -> None:
+        with self._dossier() as d:
+            d.noter(self.acteur, 'remplacement noté prêt', pivots.preparer(d, fil, self.acteur))
+
+    @reserve_a_la_personne
+    def ajouter_fil(self, service: str, pivot: str, sorte: str) -> str:
+        with self._dossier() as d:
+            nom = pivots.ajouter(d, service, pivot, sorte)
+            d.noter(self.acteur, 'fil ajouté', nom)
+        return nom
+
+    @reserve_a_la_personne
+    def marquer_fil(self, fil: int, etat: str) -> None:
+        with self._dossier() as d:
+            d.noter(self.acteur, 'fil : ' + pivots.ETATS.get(etat, ''), pivots.marquer(d, fil, etat))
+
+    @reserve_a_la_personne
+    def retirer_fil(self, fil: int) -> None:
+        with self._dossier() as d:
+            pivots.retirer(d, fil)
+            d.noter(self.acteur, 'fil retiré')
 
     # Radar : l'agent peut lire, signaler une page et conseiller ; la personne prouve, trie et décide
     def radar(self) -> dict[str, Any]:

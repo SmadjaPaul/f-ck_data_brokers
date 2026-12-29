@@ -1,0 +1,31 @@
+{% extends 'base.html' %}{% set onglet = 'plus' %}
+{% block titre %}Pas à pas{% endblock %}
+{% block contenu %}
+<p class="retour"><a href="/pivots">‹ Couper les fils</a></p>
+<h1>Pas à pas</h1>
+{% if alias_nom %}
+<ul class="menu">
+<li><a href="/pivots/guide"{% if not famille %} aria-current="page"{% endif %}>{{ '✓ ' if not famille }}Ma boîte est chez Gmail ou un autre</a></li>
+<li><a href="/pivots/guide?chemin=famille"{% if famille %} aria-current="page"{% endif %}>{{ '✓ ' if famille }}Mon adresse est sur le domaine de la famille</a></li>
+</ul>
+{% endif %}
+<ol class="etapes">
+<li><h2>Fermez la porte</h2><p>Sur votre boîte mail : un mot de passe unique et une double vérification.</p></li>
+{% if famille %}
+<li><h2>Ouvrez les alias</h2><p>Un alias est une autre adresse qui arrive dans votre boîte.</p>
+<p><a href="{{ alias_url }}" rel="noreferrer noopener">{{ alias_nom }}</a></p></li>
+{% else %}
+<li><h2>Prenez un service d’alias</h2><p>Un alias est une autre adresse qui arrive dans votre boîte.</p>
+<details><summary>Lesquels ?</summary><p>SimpleLogin, addy.io, Firefox Relay, DuckDuckGo, ou « Masquer mon adresse » chez Apple (abonnement). Les limites gratuites changent : regardez avant.</p></details></li>
+{% endif %}
+<li><h2>Un compte à la fois</h2><p>Créez un alias. Changez l’adresse dans les réglages du compte. Vérifiez qu’un message arrive. Cochez « changé ».</p></li>
+<li><h2>Le nom affiché</h2><p>Dans votre boîte, un nom neutre suffit pour les sites sans enjeu. Il ne cache pas l’adresse.</p></li>
+{% if not famille %}
+<li><h2>Changer de boîte, plus tard</h2><p>Si vous voulez quitter Gmail, faites suivre l’ancien courrier. Ne supprimez pas l’ancienne boîte.</p>
+<details><summary>Avec Proton Mail</summary><p>Réglages, « Import via Easy Switch », Google. L’offre gratuite est petite, et elle ne se relie pas à ce service pour envoyer vos lettres.</p></details></li>
+{% endif %}
+</ol>
+{% if famille %}<p class="vrai">Le domaine de la famille dit qui vous êtes. Sur un site sans enjeu, prenez plutôt un alias qui ne le porte pas.</p>{% endif %}
+<p class="vrai">Gardez votre vraie adresse pour la banque, l’État, la santé, le travail et l’assurance.</p>
+<details><summary>Et mon agent ?</summary><p>Il peut proposer un compte et préparer le remplacement avec vos propres outils, si vous êtes d’accord. Il n’ouvre pas de comptes en série et vous seul·e cochez « changé ».</p></details>
+{% endblock %}

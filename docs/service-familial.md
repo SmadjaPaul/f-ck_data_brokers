@@ -9,6 +9,7 @@ Un service à héberger chez soi, autour du moteur de ce dépôt. Chaque personn
 - [Les fiches par courtier](fiches-courtiers.md)
 - [Renouvellement depuis Bitwarden : proposition](renouvellement.md)
 - [Connecteur MCP : menaces et limites](connecteur-mcp.md)
+- [Couper les fils : pivots et alias](pivots.md)
 
 ## Comment ça marche
 
@@ -52,6 +53,7 @@ Dans votre annuaire OIDC : client confidentiel, code d'autorisation avec PKCE, a
 | `SERVICE_SMTP_HOTE`, `_PORT`, `_SECURITE`, `_UTILISATEUR`, `_MOT_DE_PASSE`, `_EXPEDITEUR` | facultatif : boîte du service, pour les codes de preuve du radar |
 | `MESSAGERIE_PRIVEE=1`, `MESSAGERIE_CA` | facultatif : autorise un serveur de messagerie sur le réseau local, avec son autorité |
 | `HIBP_CLE` | facultatif, secret : ajoute Have I Been Pwned |
+| `ALIAS_NOM`, `ALIAS_URL` | facultatif : le service d'alias proposé à qui a son adresse sur le domaine de la famille (voir [les fils](pivots.md)) |
 | `RADAR_DEMO=1` | radar avec des données inventées, pour essayer |
 | `PLANIFICATEUR=0` | coupe les tâches planifiées |
 | `FAMILLE_DONNEES`, `PORT`, `PORT_INTERNE`, `HOTE` | `/data`, 8080, 9090, toutes les interfaces |

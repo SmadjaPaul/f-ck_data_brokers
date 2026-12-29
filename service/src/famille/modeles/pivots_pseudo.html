@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% set onglet = 'plus' %}
+{% block titre %}Nom d’emprunt{% endblock %}
+{% block contenu %}
+<p class="retour"><a href="/pivots">‹ Couper les fils</a></p>
+<h1>Nom d’emprunt</h1>
+<p class="calme">Pour un forum ou un jeu. Rien n’est gardé ici.</p>
+<ul class="cartes">{% for n in noms %}<li><p class="nom-emprunt">{{ n.affiche }}</p><p>Pseudo : <span class="copier">{{ n.pseudo }}</span></p></li>{% endfor %}</ul>
+<p><a class="bouton" href="/pivots/pseudo">En tirer d’autres</a></p>
+<div class="vrai"><p><strong>Un nom par compte</strong>, ou par cercle. Le même partout redevient un fil.</p>
+<p>Jamais pour la banque, l’État, l’assurance, le travail, la santé, un achat livré ou un contrat.</p>
+<p>Jamais le nom d’une vraie personne. Jamais de faux papiers.</p></div>
+{% endblock %}
