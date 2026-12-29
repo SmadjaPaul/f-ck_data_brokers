@@ -13,8 +13,13 @@
    "obstacles": [
     "reapparition"
    ],
-   "remarque": "Sources : blogs, dont des vendeurs de suppression ; page officielle non consultée. La fiche peut revenir à la prochaine mise à jour venant de l’opérateur.",
+   "remarque": "La fiche peut revenir à la prochaine mise à jour venant de l’opérateur.",
    "sources": [
+    {
+     "url": "https://www.118000.fr/contact.html",
+     "genre": "officiel",
+     "lu_le": "2026-12-29"
+    },
     {
      "url": "https://radardelete.com/blog/retirer-ses-coordonnees-du-118-000",
      "genre": "guide",
@@ -846,7 +851,8 @@
   {
    "nom": "PagesJaunes / PagesBlanches (Solocal)",
    "domaines": [
-    "pagesjaunes.fr"
+    "pagesjaunes.fr",
+    "solocal.com"
    ],
    "demarche": [
     "Demander la liste rouge (gratuite) à son opérateur, le plus souvent en ligne.",
