@@ -76,6 +76,13 @@ def radar(a: Actions, f: Fond) -> Any:
             'homonymes_ecartes': [c['lien'] for c in t['constats'] if c['etape'] == 'homonyme' and c['lien']], 'sources': t['credits']}
 
 
+def protections(a: Actions, f: Fond) -> Any:
+    t = a.protections()
+    champs = ('cle', 'niveau', 'titre', 'pourquoi', 'etapes', 'attention', 'duree', 'cout', 'liens', 'verifie_le', 'conseil')
+    return {'posees': t['poses'], 'gestes': [{**{c: g[c] for c in champs}, 'etat': g['etat'] or 'a_faire'}
+                                             for n in t['niveaux'] for g in ([n['propose']] if n['propose'] else []) + n['autres']]}
+
+
 def _fait(methode: str) -> Callable[..., Any]:
     def faire(a: Actions, f: Fond, **args: Any) -> Any:
         getattr(a, methode)(**args)
@@ -112,6 +119,9 @@ OUTILS: dict[str, tuple[str, dict[str, Any], list[str], bool, Callable[..., Any]
     'conseiller': ('Recommande, pour un constat que la personne a reconnu comme sien, de le garder, de l’effacer elle-même ou de demander sa suppression, avec un motif court. Elle seule décide.',
                    {'constat': NOMBRE, 'choix': {'type': 'string', 'enum': list(CHOIX)}, 'motif': TEXTE}, ['constat', 'choix', 'motif'], False, _fait('conseiller')),
     'lettre_page': ('Le texte à envoyer à un site pour faire retirer une page. La personne l’envoie elle-même.', {'constat': NOMBRE}, ['constat'], True, lambda a, f, constat: {'texte': a.lettre_page(constat)}),
+    'bouclier': ('Les gestes qui protègent en amont (cookies, adresses, box) et ce que la personne a déjà posé ou écarté.', {}, [], True, protections),
+    'proposer_protection': ('Conseille à la personne un geste de la liste « bouclier », avec un motif court. Elle seule le coche ; un geste posé ou écarté ne se repropose pas.',
+                            {'cle': TEXTE, 'motif': {**TEXTE, 'description': '200 caractères au plus, sans lien'}}, ['cle', 'motif'], False, _fait('proposer_protection')),
     'analyser_radar': ('Relance l’analyse de ce que la personne a prouvé et accepté de surveiller.', {}, [], False, _lancer('radar')),
 }
 TYPES = {'string': str, 'boolean': bool, 'array': list, 'integer': int}

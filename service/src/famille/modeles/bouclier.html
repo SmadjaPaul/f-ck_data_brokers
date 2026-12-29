@@ -1,0 +1,43 @@
+{% extends 'base.html' %}{% set onglet = 'plus' %}
+{% import 'outils.html' as o %}
+{% block titre %}Protéger la maison{% endblock %}
+{% macro choix(g, texte, valeur, classe) %}{{ o.bouton(session, '/bouclier', texte, {'cle': g.cle, 'choix': valeur}, classe) }}{% endmacro %}
+{% macro mode_d_emploi(g) %}
+<details><summary>Comment faire</summary>
+<ol>{% for e in g.etapes %}<li>{{ e }}</li>{% endfor %}</ol>
+<ul class="menu">{% for l in g.liens %}<li><a href="{{ l.url }}" rel="noreferrer noopener">{{ l.nom }}</a></li>{% endfor %}</ul>
+<p class="petit">Source : {{ g.source }} Vérifié le {{ g.verifie_le|jour_iso }}.</p></details>
+{% endmacro %}
+{% macro entete(g) %}
+<p>{{ g.pourquoi }}</p>
+<p class="petit">{{ g.duree }} · {{ g.cout }}</p>
+{% if g.conseil %}<p class="conseil">Conseil de votre {{ g.conseil.agent }} : « {{ g.conseil.motif }} »</p>{% endif %}
+{% if g.attention %}<p class="vrai">{{ g.attention }}</p>{% endif %}
+{% endmacro %}
+{% block contenu %}
+<h1><img src="/statique/bouclier.svg" alt="" width="44" height="44" class="ecu"> Protéger la maison</h1>
+<div class="score"><label for="abri"><strong>{{ t.poses }}</strong> {{ 'protections posées' if t.poses > 1 else 'protection posée' }}</label>
+<progress id="abri" max="{{ t.total or 1 }}" value="{{ t.poses }}">{{ t.poses }}</progress></div>
+<p class="calme">Moins vous laissez de traces, moins les fantômes en trouvent. Un geste à la fois.</p>
+{% for n in t.niveaux %}
+<h2>{{ n.nom }}</h2>
+{% set g = n.propose %}
+{% if g %}
+<section class="{{ 'suite' if n.numero == premier else 'geste' }}"><h3>{{ g.titre }}</h3>
+{{ entete(g) }}{{ mode_d_emploi(g) }}
+{{ choix(g, 'C’est posé', 'pose', '' if n.numero == premier else 'second') }}{{ choix(g, 'Pas pour moi', 'ecarte', 'discret') }}
+</section>
+{% else %}<p class="bravo">Ce niveau est à l’abri.</p>{% endif %}
+{% if n.autres %}
+<details class="coulisses"><summary>Les autres gestes ({{ n.autres|length }})</summary>
+<ul class="cartes">
+{% for g in n.autres %}
+<li><h3>{{ g.titre }}</h3>
+{% if g.etat %}<p class="petit">{{ '✓ Posé' if g.etat == 'pose' else 'Pas pour moi' }}</p>{{ choix(g, 'Remettre dans la liste', '', 'discret') }}
+{% else %}{{ entete(g) }}{{ mode_d_emploi(g) }}{{ choix(g, 'C’est posé', 'pose', 'second') }}{{ choix(g, 'Pas pour moi', 'ecarte', 'discret') }}{% endif %}
+</li>
+{% endfor %}
+</ul></details>
+{% endif %}
+{% endfor %}
+{% endblock %}

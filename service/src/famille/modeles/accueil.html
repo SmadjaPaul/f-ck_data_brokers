@@ -28,6 +28,7 @@
 {% if compte.constats and suite.cle != 'traces' %}{% set _ = lignes.append(('/radar', pluriel(compte.constats, 'trace à traiter', 'traces à traiter'))) %}{% endif %}
 {% if etat.profil and not radar.elements %}{% set _ = lignes.append(('/radar', 'Chercher vos traces sur Internet')) %}{% endif %}
 {% if lignes %}<ul class="menu">{% for chemin, texte in lignes %}<li><a href="{{ chemin }}">{{ texte }}</a></li>{% endfor %}</ul>{% endif %}
+{% if suite.cle == 'rien' and not lignes %}<p><a class="bouton second" href="/bouclier">Protéger la maison</a></p>{% endif %}
 {% if etat.profil and not etat.demandes and suite.cle != 'reperer' %}<p>Vous pouvez déjà repérer les fantômes.</p>{{ reperer('second') }}{% endif %}
 {% if etat.demandes and etat.messagerie_prete %}{{ o.bouton(session, '/lancer', 'Lire mes réponses maintenant', {'operation': 'lecture'}) }}{% endif %}
 {% if etat.journal %}

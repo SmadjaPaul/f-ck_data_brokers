@@ -96,7 +96,7 @@ class Isolation(Essai):
         for nom, args in {'confirmer': [[]], 'retirer_confirmation': ['x', 'y'], 'ecarter_courrier': ['x', 'y'], 'marquer_envoye': ['x'], 'trancher': [1, True], 'classer': ['x', 'done'], 'marquer_lu': [1],
                           'plainte_deposee': ['x'], 'regler': [1, True, False], 'relier_messagerie': ['h', 1, 'h', 1, 'u', 'p'], 'oublier_messagerie': [], 'tout_supprimer': [], 'surveiller': ['courriel', 'x@example.com'],
                           'prouver': [1], 'accorder': [1, True], 'ne_plus_surveiller': [1], 'traiter': [1, True], 'trier': [1, True], 'decider': [1, 'garder'], 'supprimer_page': [1], 'recommande_poste': ['x', '2026-12-01'],
-                          'partager_note': ['x', 1], 'reprendre_note': ['x', 1], 'supprimer_note': ['x', 1]}.items():
+                          'partager_note': ['x', 1], 'reprendre_note': ['x', 1], 'supprimer_note': ['x', 1], 'choisir_protection': ['cookies', 'pose']}.items():
             with self.subTest(nom), self.assertRaises(Interdit):
                 getattr(actions, nom)(*args)
 
