@@ -11,6 +11,7 @@ import time
 from email.message import EmailMessage
 from functools import lru_cache
 from typing import Any
+from urllib.parse import urlsplit
 
 import httpx
 
@@ -163,7 +164,7 @@ def _constat(d: Dossier, constat: int) -> dict[str, Any]:
     return ligne
 
 
-def signaler(d: Dossier, url: str, titre: str, contenus: list[str], a_moi: bool) -> None:
+def signaler(d: Dossier, url: str, titre: str, contenus: list[str], a_moi: bool, origine: str = '') -> None:
     """Une page trouvée par la personne ou par son agent. Le service la note, il ne l'ouvre pas."""
     url, titre = url.strip(), ' '.join(titre.split())[:150]
     if len(url) > 1000 or not re.fullmatch(r'https?://[a-z0-9.-]+\.[a-z]{2,}(?::\d+)?(?:[/?#][^\s<>"]*)?', url, re.I):
@@ -178,8 +179,8 @@ def signaler(d: Dossier, url: str, titre: str, contenus: list[str], a_moi: bool)
     maintenant = int(time.time())
     if d.une('SELECT 1 FROM constats WHERE source = ? AND cle = ?', A_LA_MAIN, url):
         raise Souci('Cette page est déjà dans la liste.')
-    d.base.execute("""INSERT INTO constats (source, cle, genre, titre, date_fait, donnees, gravite, conseils, lien, choix, tri, premiere, derniere)
-        VALUES (?, ?, 'presence', ?, '', ?, ?, ?, ?, ?, ?, ?, ?)""", (A_LA_MAIN, url, titre, json.dumps([CONTENUS[c][0] for c in contenus]), gravite, json.dumps(conseils), url, choix, 'moi' if a_moi else '', maintenant, maintenant))
+    d.base.execute("""INSERT INTO constats (source, cle, genre, titre, date_fait, donnees, gravite, conseils, lien, detail, choix, tri, premiere, derniere)
+        VALUES (?, ?, 'presence', ?, '', ?, ?, ?, ?, ?, ?, ?, ?, ?)""", (A_LA_MAIN, url, titre, json.dumps([CONTENUS[c][0] for c in contenus]), gravite, json.dumps(conseils), url, origine, choix, 'moi' if a_moi else '', maintenant, maintenant))
 
 
 def trier(d: Dossier, constat: int, moi: bool | None) -> None:
@@ -276,7 +277,7 @@ def tableau(d: Dossier, config: Config, ville: str = '') -> dict[str, Any]:
                          'sources': [{'nom': s.nom, 'envoie': s.envoie, 'derniere': lues.get(s.nom)} for s in actives(config) if ligne['genre'] in s.genres]})
     constats = d.lignes("SELECT c.*, coalesce(s.valeur, '') AS valeur FROM constats c LEFT JOIN surveilles s ON s.id = c.surveille ORDER BY c.gravite DESC, c.date_fait DESC, c.id")
     for c in constats:
-        c.update(donnees=json.loads(c['donnees']), conseils=json.loads(c['conseils']), gravite_fr=GRAVITES[c['gravite']], etape=etape(c))
+        c.update(donnees=json.loads(c['donnees']), conseils=json.loads(c['conseils']), gravite_fr=GRAVITES[c['gravite']], site=urlsplit(c['lien']).hostname or '', lettre=c['source'] == A_LA_MAIN, etape=etape(c))
     identite = d.reglage('identite_verifiee')
     return {'elements': elements, 'constats': constats, 'courriel_verifie': d.reglage('courriel_verifie'), 'codes_possibles': bool(config.smtp_service), 'identite': identite,
             'recherches': catalogue.recherches(identite['prenom'], identite['nom'], ville) if identite else [], 'credits': [s.credit for s in actives(config) if s.credit]}

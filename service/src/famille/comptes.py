@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import secrets
 import shutil
 import threading
 import time
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -61,9 +63,17 @@ class Comptes:
             self._local.base = ouvrir(self.racine / 'service.db', SCHEMA)
         return self._local.base
 
-    def verrou(self, compte: str) -> threading.RLock:
+    @contextlib.contextmanager
+    def verrou(self, compte: str, attente: float = 20) -> Iterator[None]:
+        """Une écriture à la fois par personne. Une page n'attend pas la fin d'un long envoi : elle le dit."""
         with self._garde:
-            return self._verrous.setdefault(compte, threading.RLock())
+            verrou = self._verrous.setdefault(compte, threading.RLock())
+        if not verrou.acquire(timeout=attente):
+            raise Souci('Un envoi ou une lecture est en cours pour vous. Réessayez dans quelques minutes.')
+        try:
+            yield
+        finally:
+            verrou.release()
 
     # Comptes
     def entrer(self, emetteur: str, sujet: str, nom: str) -> Compte:

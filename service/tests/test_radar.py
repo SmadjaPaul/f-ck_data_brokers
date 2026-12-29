@@ -107,9 +107,7 @@ class Radar(Essai):
         self.analyser(10**6)
         self.assertEqual([c['etape'] for c in self.constats()], ['decider', 'homonyme'])
         self.n.faire('/radar/decider', {'constat': deux['id'], 'choix': 'demander'})
-        lettre = self.n.lire(f"/radar/{deux['id']}/lettre")
-        self.assertIn('https://deux.example.org/', lettre)
-        self.assertIn('article 21', lettre)
+        self.assertNotIn('/lettre', self.n.lire('/radar'))  # un registre officiel a sa propre démarche
         self.n.faire('/radar/traiter', {'constat': deux['id'], 'traite': '1'})
         self.assertEqual(self.constats()[0]['etape'], 'regle')
 
@@ -129,6 +127,19 @@ class Radar(Essai):
         self.analyser(10**6)
         self.assertIsNotNone(self.constats()[0]['disparu_le'])
         self.assertEqual(self.analyser()['analyses'], 0)  # pas deux analyses dans la même heure
+
+    def test_page_signalee_par_un_agent(self) -> None:
+        jeton = re.search(r'fam_[\w-]+', self.n.faire('/agents', {'nom': 'essai'})).group(0)  # type: ignore[union-attr]
+        Agent(self.service, jeton).appeler('signaler_page', url='https://forum.example.org/42', titre='Un sujet', contenus=['telephone'])
+        page, c = self.n.lire('/radar'), self.constats()[0]
+        self.assertEqual(c['etape'], 'trier')  # l'agent trouve, la personne dit si c'est elle
+        self.assertIn('Signalée par votre agent essai', page)
+        self.assertIn('Voir la page sur forum.example.org', page)
+        self.n.faire('/radar/trier', {'constat': c['id'], 'tri': 'moi'})
+        self.n.faire('/radar/decider', {'constat': c['id'], 'choix': 'demander'})
+        lettre = self.n.lire(f"/radar/{c['id']}/lettre")
+        self.assertIn('https://forum.example.org/42', lettre)
+        self.assertIn('article 21', lettre)
 
     def test_page_signalee_chez_un_courtier_connu(self) -> None:
         self.n.remplir_profil()

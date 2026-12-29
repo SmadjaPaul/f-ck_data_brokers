@@ -299,7 +299,7 @@ def f_decider(c: Contexte) -> str:
     nom = c.actions.decider(c.nombre('constat'), choix)
     if nom:
         return f'{nom} est un courtier connu. Sa lettre est prête dans « Envois », si elle n’était pas déjà partie.'
-    return {'garder': 'Gardé.', 'effacer': 'À effacer par vous-même : suivez les conseils, puis cochez « C’est fait ».', 'demander': 'La lettre au site est prête sous ce constat.'}[choix]
+    return {'garder': 'Gardé.', 'effacer': 'À effacer par vous-même : suivez les conseils, puis cochez « C’est fait ».', 'demander': 'Noté. Suivez les conseils sous ce constat.'}[choix]
 
 
 def f_supprimer_page(c: Contexte) -> str:

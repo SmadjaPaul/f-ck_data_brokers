@@ -51,8 +51,11 @@ class Actions:
     def _dossier(self) -> Dossier:
         return self.comptes.dossier(self.compte.id)
 
+    def _verrou(self) -> contextlib.AbstractContextManager[None]:
+        return self.comptes.verrou(self.compte.id, 1800 if self.genre == 'tache' else 20)  # une tâche planifiée peut attendre, pas une page
+
     def _moteur(self, action: str, messagerie: bool = False, delai: int = 120, **args: Any) -> Any:
-        with contextlib.nullcontext() if action in moteur.LECTURES else self.comptes.verrou(self.compte.id):
+        with contextlib.nullcontext() if action in moteur.LECTURES else self._verrou():
             return moteur.appeler(self.comptes.dossier_de(self.compte.id), action, args, self._messagerie() if messagerie else None, delai)
 
     def noter(self, action: str, detail: str = '') -> None:
@@ -239,12 +242,12 @@ class Actions:
             return radar.tableau(d, self.comptes.config, profil.get('city', ''))
 
     def analyser(self) -> dict[str, Any]:
-        with self.comptes.verrou(self.compte.id), self._dossier() as d:
+        with self._verrou(), self._dossier() as d:
             return radar.analyser(d, self.comptes.config)
 
     def signaler(self, url: str, titre: str, contenus: list[str], a_moi: bool = False) -> None:
         with self._dossier() as d:
-            radar.signaler(d, url, titre, contenus, a_moi and self.genre == 'personne')
+            radar.signaler(d, url, titre, contenus, a_moi and self.genre == 'personne', '' if self.genre == 'personne' else 'Signalée par votre ' + self.acteur)
             d.noter(self.acteur, 'page signalée au radar')
 
     def conseiller(self, constat: int, choix: str, motif: str) -> None:
@@ -261,7 +264,7 @@ class Actions:
         """Rend la suite : le nom du courtier dont la lettre vient d'être préparée, ou vide."""
         with self._dossier() as d:
             ligne = radar.decider(d, constat, choix)
-        if choix != 'demander' or not ligne['lien'] or ligne['source'] != radar.A_LA_MAIN or not self._moteur('vue')['profil']:
+        if choix != 'demander' or ligne['source'] != radar.A_LA_MAIN or not self._moteur('vue')['profil']:
             return ''
         courtier = self._moteur('courtier_du_site', domaine=urlsplit(ligne['lien']).hostname or '')
         if courtier:
@@ -271,7 +274,7 @@ class Actions:
     def lettre_page(self, constat: int) -> str:
         """Le texte à envoyer soi-même au site."""
         c = next((c for c in self.radar()['constats'] if c['id'] == constat), None)
-        if not c or not c['lien'] or c['tri'] != 'moi':
+        if not c or c['source'] != radar.A_LA_MAIN or c['tri'] != 'moi':  # un registre ou un compte à soi a sa propre démarche
             raise Souci('Aucune lettre pour ce constat.')
         profil = self._moteur('vue')['profil'] or {}
         return lettres_fr.page(profil.get('name') or self.compte.nom, c['lien'], c['donnees'])
@@ -289,7 +292,7 @@ class Actions:
 
     @reserve_a_la_personne
     def prouver(self, surveille: int, code: str = '') -> None:
-        with self.comptes.verrou(self.compte.id), self._dossier() as d:
+        with self._verrou(), self._dossier() as d:
             radar.prouver(d, self.comptes.config, surveille, code)
             d.noter(self.acteur, 'possession prouvée')
 

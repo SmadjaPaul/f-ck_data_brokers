@@ -68,6 +68,7 @@ Un agent voit les données de sa personne. Celle-ci choisit donc à quel fournis
 ## Limites
 
 - **`/data` n'est pas chiffré**, sauf les mots de passe : chiffrez le disque. La personne qui administre le serveur peut tout lire.
+- Une personne retirée de l'annuaire garde sa session 12 heures et ses agents 90 jours au plus. Ses envois confirmés et ses relances continuent : supprimez son espace avec elle, ou coupez-les, avant de fermer son compte.
 - Messagerie avec un mot de passe d'application seulement. Outlook.com exige OAuth : non géré.
 - Un SMTP coupé au milieu d'un envoi laisse un doute. Le service ne renvoie pas : il demande à la personne de vérifier ses messages envoyés.
 - Les réponses sont lues par des règles simples, en français, anglais, allemand et turc. Le reste est « à lire vous-même ».

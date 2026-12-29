@@ -43,7 +43,7 @@ def _relancer(a: Actions) -> str:
 
 
 def _radar(a: Actions) -> str:
-    with a.comptes.verrou(a.compte.id), a._dossier() as d:
+    with a._verrou(), a._dossier() as d:
         bilan = radar.analyser(d, a.comptes.config, planifie=True)
     return 'une source n’a pas répondu' if bilan['echecs'] else 'fait'
 

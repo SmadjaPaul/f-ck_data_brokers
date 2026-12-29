@@ -1,6 +1,6 @@
 """Le seul endroit qui change le comportement du moteur, et seulement dans le sous-processus.
 
-Rien n'est modifié sous src/fuck_data_brokers : installer() remplace quelques fonctions par leur nom. tests/test_contrat.py
+Rien n'est modifié sous src/fuck_data_brokers : installer() remplace quelques fonctions par leur nom. tests/test_moteur.py
 échoue si une mise à jour de l'original renomme l'une d'elles ou change ses paramètres."""
 
 from __future__ import annotations
