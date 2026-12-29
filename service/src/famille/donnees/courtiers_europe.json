@@ -1,1 +1,26 @@
-{"courtiers": []}
+{
+ "courtiers": [
+  {"cle": "solocal", "nom": "Solocal (PagesJaunes)", "site": "https://www.solocal.com", "source": "https://www.solocal.com/protection-de-la-vie-privee", "verifie_le": "2026-12-29", "courriel": {"boite": "dpo", "domaine": "solocal.com"}, "page_droits": "https://www.solocal.com/protection-de-la-vie-privee", "lieux": ["france"], "genre": "people-search", "langue": "fr", "professionnel": false},
+  {"cle": "118000", "nom": "118 000 (Pratique Media & Services)", "site": "https://www.118000.fr", "source": "https://www.118000.fr/cgu.html", "verifie_le": "2026-12-29", "courriel": {"boite": "privacy", "domaine": "groupe-pratique.com"}, "page_droits": "https://www.118000.fr/contact.html", "lieux": ["france"], "genre": "people-search", "langue": "fr", "professionnel": false},
+  {"cle": "temelio", "nom": "Temelio (LeadPlace)", "site": "https://www.temelio.com", "source": "https://www.temelio.com/opt-out", "verifie_le": "2026-12-29", "courriel": {"boite": "dpo", "domaine": "temelio.com"}, "page_droits": "https://www.temelio.com/opt-out", "lieux": ["eu"], "genre": "marketing", "langue": "fr", "professionnel": false},
+  {"cle": "numberly", "nom": "Numberly", "site": "https://numberly.com", "source": "https://numberly.com/fr/charte-protection-donnees-vie-privee/", "verifie_le": "2026-12-29", "courriel": {"boite": "dpo", "domaine": "numberly.com"}, "lieux": ["eu"], "genre": "marketing", "langue": "fr", "professionnel": false},
+  {"cle": "liveramp-france", "nom": "LiveRamp France", "site": "https://liveramp.fr", "source": "https://liveramp.fr/politique-de-confidentialite-de-nos-produits-et-services-2/", "verifie_le": "2026-12-29", "courriel": {"boite": "cil", "domaine": "liveramp.com"}, "page_droits": "https://liveramp.fr/vos-donnees-personnelles-vos-droits/", "lieux": ["eu"], "genre": "advertising", "langue": "fr", "professionnel": false},
+  {"cle": "pappers", "nom": "Pappers", "site": "https://www.pappers.fr", "source": "https://www.pappers.fr/protection-des-donnees", "verifie_le": "2026-12-29", "courriel": {"boite": "contact", "domaine": "pappers.fr"}, "page_droits": "https://www.pappers.fr/reclamation", "lieux": ["france"], "genre": "public-records", "langue": "fr", "professionnel": true},
+  {"cle": "societe-com", "nom": "Societe.com", "site": "https://www.societe.com", "source": "https://www.societe.com/pages/politique-de-protection-des-donnees-personnelles.html", "verifie_le": "2026-12-29", "courriel": {"boite": "dpo", "domaine": "societe.com"}, "lieux": ["france"], "genre": "public-records", "langue": "fr", "professionnel": true}
+ ],
+ "non_trouves": [
+  {"nom": "PagesJaunes et PagesBlanches (pagesjaunes.fr)", "raison": "Le site refuse les lectures automatiques (403) : rien n’a été lu. La société mère, Solocal, est dans la liste. L’inscription à l’annuaire se règle auprès de l’opérateur téléphonique.", "verifie_le": "2026-12-29"},
+  {"nom": "118 712 (Orange)", "raison": "Le site refuse les lectures automatiques (403) : rien n’a été lu.", "verifie_le": "2026-12-29"},
+  {"nom": "Infobel (infobel.com)", "raison": "Le site refuse les lectures automatiques (403) : rien n’a été lu. La liste d’origine a InfobelPRO.", "verifie_le": "2026-12-29"},
+  {"nom": "Geneanet", "raison": "Le site refuse les lectures automatiques (403) : rien n’a été lu.", "verifie_le": "2026-12-29"},
+  {"nom": "Weborama", "raison": "Site non joignable lors de la vérification : rien n’a été lu.", "verifie_le": "2026-12-29"},
+  {"nom": "SLS Data", "raison": "Site non joignable lors de la vérification : rien n’a été lu.", "verifie_le": "2026-12-29"},
+  {"nom": "118 218", "raison": "Site non joignable lors de la vérification : rien n’a été lu.", "verifie_le": "2026-12-29"},
+  {"nom": "Verif", "raison": "Site non joignable lors de la vérification : rien n’a été lu.", "verifie_le": "2026-12-29"},
+  {"nom": "Copains d’avant", "raison": "Site non joignable lors de la vérification : rien n’a été lu.", "verifie_le": "2026-12-29"},
+  {"nom": "Webmii", "raison": "Site non joignable lors de la vérification : rien n’a été lu.", "verifie_le": "2026-12-29"},
+  {"nom": "Dropcontact", "raison": "Site non joignable lors de la vérification : rien n’a été lu.", "verifie_le": "2026-12-29"},
+  {"nom": "Nomination", "raison": "Site non joignable lors de la vérification : rien n’a été lu.", "verifie_le": "2026-12-29"},
+  {"nom": "Base Plus (base-plus.fr)", "raison": "Marque d’IDAIA, déjà dans la liste d’origine avec la même adresse : pas de seconde lettre.", "verifie_le": "2026-12-29"}
+ ]
+}
