@@ -1,9 +1,14 @@
 {% extends 'base.html' %}{% set onglet = 'demandes' %}
-{% block titre %}Demandes{% endblock %}
+{% import 'outils.html' as o %}
+{% block titre %}Fantômes{% endblock %}
 {% block contenu %}
-<h1>Demandes</h1>
+<h1>Vos fantômes</h1>
+<p class="aide">Chaque société qui garde vos données.</p>
+{% if a_confirmer %}<p><a class="bouton" href="/envois">Confirmer la chasse ({{ a_confirmer }})</a></p>{% elif a_partir %}<p><a href="/envois" class="bouton second">Voir les lettres prêtes ({{ a_partir }})</a></p>{% endif %}
 {% if demandes %}<ul class="cartes">
-{% for d in demandes %}<li class="{{ 'fini' if d.clos else '' }}"><h2><a href="/demandes/{{ d.ref }}">{{ d.nom }}</a></h2><p>{{ d.etat }}{% if d.en_retard %} · <strong>délai dépassé</strong>{% elif d.echeance and not d.clos %} · réponse attendue avant le {{ d.echeance|jour }}{% endif %}</p>
-{% if d.plainte == 'conseillee' %}<p><a href="/demandes/{{ d.ref }}/plainte">Préparer une plainte</a></p>{% endif %}</li>{% endfor %}
-</ul>{% else %}<p>Aucune demande. <a href="/courtiers">Voir les courtiers</a></p>{% endif %}
+{% for d in demandes %}{% set action = a_faire(d) %}
+<li class="{{ 'fini' if etat_fantome(d) == 'attrape' else '' }}"><a class="fiche" href="/demandes/{{ d.ref }}"><strong>{{ d.nom }}</strong>{{ o.pastille(etat_fantome(d)) }}
+{% if action %}<small>{{ {'plainte': 'Passez aux grands moyens', 'confirmer': 'Une lettre à confirmer', 'formulaire': 'Un formulaire à remplir', 'reponse': 'Lisez sa réponse'}[action] }}</small>{% endif %}</a></li>
+{% endfor %}
+</ul>{% else %}<p>Aucun fantôme repéré pour l’instant.</p><p><a class="bouton" href="/">Revenir à la maison</a></p>{% endif %}
 {% endblock %}

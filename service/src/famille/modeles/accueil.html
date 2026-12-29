@@ -1,35 +1,38 @@
 {% extends 'base.html' %}{% set onglet = 'accueil' %}
 {% import 'outils.html' as o %}
-{% block titre %}Accueil{% endblock %}
-{% block contenu %}
-<h1>Accueil</h1>
-{% if not etat.profil %}
-<section class="etape"><h2>Commencez par votre profil</h2><p>Les courtiers en ont besoin pour retrouver vos données. Il reste dans votre espace.</p><a class="bouton" href="/profil">Remplir mon profil</a></section>
-{% elif not etat.demandes %}
-<section class="etape"><h2>Préparez vos demandes</h2><p>Le service écrit les lettres pour les courtiers actifs là où vous vivez. Rien ne part à cette étape.</p>
+{% block titre %}Maison{% endblock %}
+{% macro reperer(classe) %}
 <form method="post" action="/preparer">{{ o.jeton(session) }}
 <label class="case"><input type="checkbox" name="professionnels" value="1"> Ajouter les fichiers de contacts professionnels</label>
-<button>Préparer les demandes</button></form></section>
-{% else %}
-<h2>À faire</h2>
-<ul class="faire">
-{% if etat.pause %}<li><a href="/reglages">Les envois sont en pause</a></li>{% endif %}
-{% if not etat.messagerie_prete %}<li><a href="/messagerie">Reliez votre messagerie</a> pour envoyer les lettres et lire les réponses</li>{% endif %}
-{% if etat.incertains %}<li><a href="/envois">{{ etat.incertains|length }} envoi(s) incertain(s)</a> : dites s’ils sont partis</li>{% endif %}
-{% if compte.a_confirmer %}<li><a href="/envois">{{ compte.a_confirmer }} lettre(s) à relire et confirmer</a></li>{% endif %}
-{% if etat.formulaires %}<li><a href="/formulaires">{{ etat.formulaires|length }} formulaire(s) à remplir</a></li>{% endif %}
-{% if compte.reponses %}<li><a href="/reponses">{{ compte.reponses }} nouvelle(s) réponse(s)</a></li>{% endif %}
-{% if compte.plaintes %}<li><a href="/demandes">{{ compte.plaintes }} plainte(s) conseillée(s)</a></li>{% endif %}
-{% if compte.constats %}<li><a href="/radar">{{ compte.constats }} constat(s) du radar</a></li>{% endif %}
-{% if not radar.elements %}<li><a href="/radar">Activez le radar</a> pour voir ce qui est public ou a fuité</li>{% endif %}
-</ul>
-<h2>Où en sont vos demandes</h2>
-<dl class="chiffres"><div><dd>{{ compte.a_partir }}</dd><dt>prêtes à partir</dt></div><div><dd>{{ compte.attente }}</dd><dt>en attente de réponse</dt></div><div><dd>{{ compte.finies }}</dd><dt>terminées</dt></div></dl>
-<p>{{ etat.envoyes_24h }} envoi(s) sur {{ etat.plafond }} permis en 24 heures.</p>
-{% if etat.messagerie_prete %}{{ o.bouton(session, '/lancer', 'Lire mes réponses maintenant', {'operation': 'lecture'}) }}{% endif %}
+<button class="{{ classe }}">Repérer les fantômes</button></form>
+{% endmacro %}
+{% block contenu %}
+<h1 class="cache">Maison</h1>
+<div class="scene"><img src="/statique/maison.svg" alt="" width="360" height="160"><img class="flotte" src="/statique/fantome.svg" alt="" width="64" height="64"></div>
+{% if etat.demandes %}
+<div class="score"><label for="chasse"><strong>{{ compte.attrapes }}</strong> attrapé{{ 's' if compte.attrapes > 1 }} sur {{ etat.demandes|length }}</label>
+<progress id="chasse" max="{{ etat.demandes|length }}" value="{{ compte.attrapes }}">{{ compte.attrapes }}</progress>
+{% if compte.attrapes %}<p class="bravo">Bien joué, la maison respire.</p>{% endif %}</div>
 {% endif %}
+<section class="suite"><h2>{{ suite.titre }}</h2><p>{{ suite.texte }}</p>
+{% if suite.cle == 'reperer' %}{{ reperer('') }}{% elif suite.lien %}<a class="bouton" href="{{ suite.lien }}">{{ suite.bouton }}</a>{% endif %}
+</section>
+{% set lignes = [] %}
+{% if etat.pause %}{% set _ = lignes.append(('/reglages', 'Les envois sont en pause')) %}{% endif %}
+{% if compte.a_confirmer and suite.cle != 'confirmer' %}{% set _ = lignes.append(('/envois', pluriel(compte.a_confirmer, 'lettre à confirmer', 'lettres à confirmer'))) %}{% endif %}
+{% if compte.a_partir %}{% set _ = lignes.append(('/envois', pluriel(compte.a_partir, 'lettre prête à partir', 'lettres prêtes à partir'))) %}{% endif %}
+{% if etat.incertains and suite.cle != 'incertains' %}{% set _ = lignes.append(('/envois', pluriel(etat.incertains|length, 'envoi à vérifier', 'envois à vérifier'))) %}{% endif %}
+{% if etat.formulaires and suite.cle != 'formulaires' %}{% set _ = lignes.append(('/formulaires', pluriel(etat.formulaires|length, 'formulaire à remplir', 'formulaires à remplir'))) %}{% endif %}
+{% if compte.coriaces %}{% set _ = lignes.append(('/demandes', pluriel(compte.coriaces, 'fantôme coriace', 'fantômes coriaces'))) %}{% endif %}
+{% if compte.reponses and suite.cle != 'reponses' %}{% set _ = lignes.append(('/reponses', pluriel(compte.reponses, 'nouvelle réponse', 'nouvelles réponses'))) %}{% endif %}
+{% if compte.constats and suite.cle != 'traces' %}{% set _ = lignes.append(('/radar', pluriel(compte.constats, 'trace à traiter', 'traces à traiter'))) %}{% endif %}
+{% if etat.profil and not radar.elements %}{% set _ = lignes.append(('/radar', 'Chercher vos traces sur Internet')) %}{% endif %}
+{% if lignes %}<ul class="menu">{% for chemin, texte in lignes %}<li><a href="{{ chemin }}">{{ texte }}</a></li>{% endfor %}</ul>{% endif %}
+{% if etat.profil and not etat.demandes and suite.cle != 'reperer' %}<p>Vous pouvez déjà repérer les fantômes.</p>{{ reperer('second') }}{% endif %}
+{% if etat.demandes and etat.messagerie_prete %}{{ o.bouton(session, '/lancer', 'Lire mes réponses maintenant', {'operation': 'lecture'}) }}{% endif %}
 {% if etat.journal %}
-<h2>Dernières actions</h2>
-<ul class="journal">{% for j in etat.journal[:12] %}<li><time>{{ j.quand|heure }}</time> {{ j.action }}{% if j.detail %} : {{ j.detail }}{% endif %} <small>({{ j.acteur }})</small></li>{% endfor %}</ul>
+<details class="coulisses"><summary>Journal de bord</summary>
+{% if etat.demandes %}<p class="petit">{{ etat.envoyes_24h }} envoi(s) sur {{ etat.plafond }} permis en 24 heures.</p>{% endif %}
+<ul class="journal">{% for j in etat.journal[:12] %}<li><time>{{ j.quand|heure }}</time> {{ j.action }}{% if j.detail %} : {{ j.detail }}{% endif %} <small>({{ j.acteur }})</small></li>{% endfor %}</ul></details>
 {% endif %}
 {% endblock %}

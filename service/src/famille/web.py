@@ -45,6 +45,104 @@ ENTETES = {
     'referrer-policy': 'no-referrer', 'x-content-type-options': 'nosniff', 'cache-control': 'no-store', 'cross-origin-opener-policy': 'same-origin',
     'permissions-policy': 'camera=(), microphone=(), geolocation=()'}
 
+# Présentation : une société qui détient des données est un fantôme. Ces mots sont les seuls pour dire où il en est.
+MOTS = {'repere': 'Repéré', 'pret': 'Prêt à partir', 'chasse': 'En chasse', 'reponse': 'Il a répondu', 'attrape': 'Attrapé', 'coriace': 'Coriace', 'grands': 'Aux grands moyens'}
+ETAT_MOT = {'draft': 'repere', 'form': 'repere', 'form_blocked': 'repere', 'sent': 'chasse', 'acknowledged': 'reponse', 'answered': 'reponse', 'form_followup': 'reponse',
+            'done': 'attrape', 'no_record': 'attrape', 'suppressed': 'attrape', 'refused': 'coriace', 'bounced': 'coriace', 'id_wall': 'coriace'}
+GRAVITES = {3: 'Important', 2: 'À regarder', 1: 'Pas pressé'}
+
+
+def pluriel(nombre: int, un: str, plusieurs: str) -> str:
+    return f'{nombre} {un if nombre < 2 else plusieurs}'
+
+
+def etat_fantome(d: dict[str, Any]) -> str:
+    if d['plainte_deposee_le']:
+        return 'grands'
+    if d['etat'].startswith('hors de votre zone'):
+        return 'coriace' if d['envoyee_le'] else 'repere'
+    mot = ETAT_MOT.get(d['code_etat'], 'repere')
+    if mot == 'repere' and d['envoyee_le']:
+        return 'reponse'
+    if mot == 'repere' and d['attend_envoi'] and not d['attend_confirmation']:
+        return 'pret'
+    if mot == 'chasse' and (d['en_retard'] or d['plainte']) or mot == 'reponse' and not d['attend_confirmation'] and (d['en_retard'] or d['plainte'] == 'conseillee'):
+        return 'coriace'
+    return mot
+
+
+def a_faire(d: dict[str, Any]) -> str:
+    """La seule action conseillée pour un fantôme ; '' quand il n'y a qu'à attendre."""
+    mot = etat_fantome(d)
+    if mot == 'grands' or d['etat'].startswith('hors de votre zone'):
+        return ''
+    if d['attend_confirmation']:
+        return 'confirmer'
+    if d['code_etat'] == 'form':
+        return 'formulaire'
+    if mot == 'coriace' and d['plainte']:
+        return 'plainte'
+    return 'reponse' if mot == 'reponse' else ''
+
+
+def phrase(d: dict[str, Any]) -> str:
+    mot, code = etat_fantome(d), d['code_etat']
+    if d['etat'].startswith('hors de votre zone'):
+        return 'Hors de votre zone : la chasse est arrêtée.'
+    if mot == 'grands':
+        return f'Plainte déposée le {date(d["plainte_deposee_le"])}. L’autorité prend le relais.'
+    if mot == 'attrape':
+        return {'done': 'Bien joué ! Il dit avoir effacé vos données.', 'no_record': 'Bien joué ! Il dit ne rien avoir sur vous.'}.get(code, 'Bien joué ! Il dit avoir noté votre opposition.')
+    if mot == 'coriace':
+        return {'refused': 'Il refuse. Vous pouvez aller plus loin.', 'id_wall': 'Il réclame une pièce d’identité.', 'bounced': 'Son adresse e-mail ne marche pas.'}.get(code, 'Il ne répond pas dans les temps.')
+    if code == 'form':
+        return 'Ce fantôme n’accepte que son propre formulaire.'
+    if code == 'form_blocked':
+        return 'La chasse à ce fantôme est en pause.'
+    if mot == 'reponse':
+        return 'Il a répondu. Votre suite attend votre accord.' if d['attend_confirmation'] else 'Il a répondu, mais ce n’est pas fini.'
+    if mot == 'pret':
+        return 'Vous avez confirmé. La lettre attend son départ.'
+    if mot == 'chasse':
+        return f'Lettre envoyée le {date(d["envoyee_le"])}. On attend sa réponse.'
+    return 'Sa lettre est prête. Rien n’est encore parti.'
+
+
+def trier_fantomes(demandes: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Ce qui demande une action d'abord, les attrapés à la fin."""
+    rang = {'plainte': 0, 'confirmer': 1, 'formulaire': 2, 'reponse': 3}
+    attente = {'coriace': 4, 'repere': 5, 'pret': 6, 'chasse': 7, 'reponse': 3, 'grands': 8, 'attrape': 9}
+    return sorted(demandes, key=lambda d: (rang.get(a_faire(d), attente[etat_fantome(d)]), d['nom'].lower()))
+
+
+def prochaine_action(etat: dict[str, Any], radar: dict[str, Any]) -> dict[str, str]:
+    """La plus utile, et une seule. 'cle' dit laquelle, pour ne pas la répéter dessous."""
+    def action(cle: str, titre: str, texte: str, lien: str = '', bouton: str = '') -> dict[str, str]:
+        return {'cle': cle, 'titre': titre, 'texte': texte, 'lien': lien, 'bouton': bouton}
+    if not etat['profil']:
+        return action('profil', 'Commencez par votre profil', 'Pour chasser les fantômes, il faut votre nom.', '/profil', 'Remplir mon profil')
+    if not etat['messagerie_prete']:
+        return action('boite', 'Reliez votre boîte mail', 'Vos lettres partiront de votre adresse.', '/messagerie', 'Relier ma boîte')
+    if not etat['demandes']:
+        return action('reperer', 'Repérez les fantômes', 'Les lettres sont écrites pour vous. Rien ne part.')
+    if etat['incertains']:
+        return action('incertains', 'Une lettre est-elle partie ?', 'Un envoi a été coupé. Dites-nous ce qui s’est passé.', '/envois', 'Vérifier')
+    nombre = sum(not i['autorise'] and not i['bloque'] for i in etat['file'])
+    if nombre:
+        return action('confirmer', 'Confirmez la chasse', pluriel(nombre, 'lettre attend', 'lettres attendent') + ' votre accord.', '/envois', 'Relire les lettres')
+    if etat['formulaires']:
+        return action('formulaires', 'Un formulaire à remplir', f'{etat["formulaires"][0]["nom"]} préfère son propre formulaire.', '/formulaires', 'Voir le formulaire')
+    coriace = next((d for d in trier_fantomes(etat['demandes']) if a_faire(d) == 'plainte'), None)
+    if coriace:
+        return action('coriace', 'Un fantôme coriace', f'{coriace["nom"]} mérite les grands moyens.', '/demandes/' + quote(coriace['ref'], safe=''), 'Voir ce fantôme')
+    if any(k['etape'] == 'trier' for k in radar['constats']):
+        return action('traces', 'Une trace à trier', 'Dites si elle parle bien de vous.', '/radar', 'Regarder la trace')
+    if any(not r['lu'] for r in etat['reponses']):
+        return action('reponses', 'Un fantôme a répondu', 'Jetez un œil à sa réponse.', '/reponses', 'Lire la réponse')
+    if any(k['etape'] in ('decider', 'faire') for k in radar['constats']):
+        return action('traces', 'Une trace attend votre choix', 'Vous décidez quoi en faire.', '/radar', 'Voir les traces')
+    return action('rien', 'Rien à faire, la maison est calme', 'Revenez quand vous voulez.')
+
 
 class Contexte:
     """Une requête d'une personne connectée. Ses actions ne connaissent que son compte."""
@@ -72,10 +170,9 @@ def accueil(c: Contexte) -> Response:
     etat = c.actions.etat()
     radar = c.actions.radar()
     compte = {'a_confirmer': sum(not i['autorise'] and not i['bloque'] for i in etat['file']), 'a_partir': sum(i['autorise'] and not i['bloque'] for i in etat['file']),
-              'attente': sum(not d['clos'] and bool(d['envoyee_le']) for d in etat['demandes']), 'finies': sum(d['clos'] for d in etat['demandes']),
-              'plaintes': sum(d['plainte'] == 'conseillee' for d in etat['demandes']), 'reponses': sum(not r['lu'] for r in etat['reponses']),
-              'constats': sum(k['etape'] in ('trier', 'decider', 'faire') for k in radar['constats'])}
-    return c.rendre('accueil.html', etat=etat, compte=compte, radar=radar)
+              'attrapes': sum(etat_fantome(d) == 'attrape' for d in etat['demandes']), 'reponses': sum(not r['lu'] for r in etat['reponses']),
+              'coriaces': sum(etat_fantome(d) == 'coriace' for d in etat['demandes']), 'constats': sum(k['etape'] in ('trier', 'decider', 'faire') for k in radar['constats'])}
+    return c.rendre('accueil.html', etat=etat, compte=compte, radar=radar, suite=prochaine_action(etat, radar))
 
 
 def profil(c: Contexte) -> Response:
@@ -91,16 +188,25 @@ def courtiers(c: Contexte) -> Response:
 def envois(c: Contexte) -> Response:
     etat = c.actions.etat()
     noms = {d['ref']: d['nom'] for d in etat['demandes']}
-    return c.rendre('envois.html', etat=etat, noms=noms, a_confirmer=[i for i in etat['file'] if not i['autorise'] and not i['bloque']],
+    a_confirmer = [i for i in etat['file'] if not i['autorise'] and not i['bloque']]
+    profil_ = etat['profil'] or {}
+    autres = [a.strip() for a in str(profil_.get('email2') or '').split(',') if a.strip()]
+    return c.rendre('envois.html', etat=etat, noms=noms, a_confirmer=a_confirmer, depuis=sorted({i['de'] for i in a_confirmer}), nom=profil_.get('name', ''),
+                    adresses=[a for a in [profil_.get('email', ''), *autres] if a],
                     prets=[i for i in etat['file'] if i['autorise'] and not i['bloque']])
 
 
 def demandes(c: Contexte) -> Response:
-    return c.rendre('demandes.html', demandes=c.actions.etat()['demandes'])
+    etat = c.actions.etat()
+    return c.rendre('demandes.html', demandes=trier_fantomes(etat['demandes']), a_confirmer=sum(not i['autorise'] and not i['bloque'] for i in etat['file']),
+                    a_partir=sum(i['autorise'] and not i['bloque'] for i in etat['file']))
 
 
 def demande(c: Contexte) -> Response:
-    return c.rendre('demande.html', d=c.actions.demande(c.chemin['ref']))
+    d = c.actions.demande(c.chemin['ref'])
+    mot = etat_fantome(d)
+    pas = 2 if mot == 'attrape' else 1 if mot not in ('repere', 'pret') and d['envoyee_le'] else 0
+    return c.rendre('demande.html', d=d, mot=mot, action=a_faire(d), dit_etat=phrase(d), pas=pas)
 
 
 def plainte(c: Contexte) -> Response:
@@ -212,7 +318,7 @@ def f_plainte(c: Contexte) -> str:
 
 
 def f_preuves(c: Contexte) -> str:
-    return 'Demande de preuves préparée pour ' + c.actions.demander_preuves(c.chemin['ref'])['nom'] + '. Relisez-la et confirmez-la dans « Envois ».'
+    return 'Demande de preuves préparée pour ' + c.actions.demander_preuves(c.chemin['ref'])['nom'] + '. Relisez-la et confirmez-la dans « Confirmer la chasse ».'
 
 
 def f_recommande(c: Contexte) -> str:
@@ -311,7 +417,7 @@ def f_decider(c: Contexte) -> str:
     choix = c.texte('choix')
     nom = c.actions.decider(c.nombre('constat'), choix)
     if nom:
-        return f'{nom} est un courtier connu. Sa lettre est prête dans « Envois », si elle n’était pas déjà partie.'
+        return f'{nom} est un courtier connu. Sa lettre est prête dans « Confirmer la chasse », si elle n’était pas déjà partie.'
     return {'garder': 'Gardé.', 'effacer': 'À effacer par vous-même : suivez les conseils, puis cochez « C’est fait ».', 'demander': 'Noté. Suivez les conseils sous ce constat.'}[choix]
 
 
@@ -363,6 +469,7 @@ class Web:
         prefixe = '__Host-' if config.securise else ''
         self.cookie, self.cookie_connexion = prefixe + 'session', prefixe + 'connexion'
         self.modeles = Environment(loader=FileSystemLoader(ICI / 'modeles'), autoescape=True, undefined=StrictUndefined, trim_blocks=True, lstrip_blocks=True)
+        self.modeles.globals.update(MOTS=MOTS, GRAVITES=GRAVITES, etat_fantome=etat_fantome, a_faire=a_faire, pluriel=pluriel)
         self.modeles.filters.update(jour=date, liens=liens, heure=lambda t: date(t) + time.strftime(' à %H h %M UTC', time.gmtime(t)), dit=lambda g: REPONSES.get(g, A_LIRE), genre=lambda g: GENRES.get(g, g))
         self._messages: dict[str, tuple[str, str]] = {}  # un message à afficher une fois ; perdu à un redémarrage, sans conséquence
         self._verrou = threading.Lock()

@@ -5,14 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block titre %}Mes données{% endblock %} · Service familial</title>
 <link rel="stylesheet" href="/statique/style.css">
+<link rel="icon" href="/statique/fantome.svg" type="image/svg+xml">
 </head>
 <body>
 <a class="saut" href="#contenu">Aller au contenu</a>
 {% if session %}
-<header class="haut"><strong>Mes données</strong><span>{{ session.compte.nom }}</span></header>
+<header class="haut"><strong><img src="/statique/fantome.svg" alt="" width="24" height="24"> Chasse aux fantômes</strong><span>{{ session.compte.nom }}</span></header>
 <nav aria-label="Principal">
-{% for cle, chemin, nom in [('accueil', '/', 'Accueil'), ('envois', '/envois', 'Envois'), ('demandes', '/demandes', 'Demandes'), ('radar', '/radar', 'Radar'), ('plus', '/plus', 'Plus')] %}
-<a href="{{ chemin }}"{% if (onglet|default('')) == cle %} aria-current="page"{% endif %}>{{ nom }}</a>
+{% for cle, chemin, nom in [('accueil', '/', 'Maison'), ('demandes', '/demandes', 'Fantômes'), ('radar', '/radar', 'Traces'), ('plus', '/plus', 'Plus')] %}
+<a href="{{ chemin }}" class="o-{{ cle }}"{% if (onglet|default('')) == cle %} aria-current="page"{% endif %}>{{ nom }}</a>
 {% endfor %}
 </nav>
 {% endif %}

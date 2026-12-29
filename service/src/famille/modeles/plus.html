@@ -3,6 +3,6 @@
 {% block titre %}Plus{% endblock %}
 {% block contenu %}
 <h1>Plus</h1>
-<ul class="menu">{% for chemin, nom in [('/profil', 'Mon profil'), ('/courtiers', 'Courtiers'), ('/formulaires', 'Formulaires à remplir'), ('/reponses', 'Réponses reçues'), ('/messagerie', 'Messagerie'), ('/agents', 'Mes agents'), ('/reglages', 'Réglages')] %}<li><a href="{{ chemin }}">{{ nom }}</a></li>{% endfor %}</ul>
+<ul class="menu">{% for chemin, nom in [('/profil', 'Mon profil'), ('/messagerie', 'Boîte mail'), ('/agents', 'Mes agents'), ('/reglages', 'Réglages'), ('/courtiers', 'Courtiers'), ('/formulaires', 'Formulaires à remplir'), ('/reponses', 'Réponses reçues')] %}<li><a href="{{ chemin }}">{{ nom }}</a></li>{% endfor %}</ul>
 {{ o.bouton(session, '/deconnexion', 'Se déconnecter') }}
 {% endblock %}

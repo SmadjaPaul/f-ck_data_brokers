@@ -75,10 +75,10 @@ class Escalade(Essai):
         self.assertIn('Déjà sanctionnée (CNIL, 2024)', self.n.lire('/demandes/' + ref))
         self.n.faire('/envois/confirmer', {'lettre': lettre, 'relu': '1'})
         self.lancer('envoi')
-        self.assertNotIn('Préparer une plainte', self.n.lire('/demandes/' + ref))  # le délai d'un mois vaut aussi pour elle
+        self.assertNotIn('Passer aux grands moyens', self.n.lire('/demandes/' + ref))  # le délai d'un mois vaut aussi pour elle
         self.vieillir('camille', 32)
         page = self.n.lire('/demandes/' + ref)
-        self.assertIn('Préparer une plainte', page)
+        self.assertIn('Passer aux grands moyens', page)
         self.assertNotIn('Mieux vaut d’abord relancer', page)
 
     def test_nouveau_tour_apres_six_mois(self) -> None:

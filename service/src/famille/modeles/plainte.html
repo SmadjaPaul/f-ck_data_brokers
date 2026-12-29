@@ -1,11 +1,17 @@
 {% extends 'base.html' %}{% set onglet = 'demandes' %}
 {% import 'outils.html' as o %}
-{% block titre %}Plainte{% endblock %}
+{% block titre %}Les grands moyens{% endblock %}
 {% block contenu %}
-<h1>Plainte contre {{ p.nom }}</h1>
-{% if p.cnil %}<ol><li>Relisez et complétez le texte ci-dessous.</li><li>Réunissez la demande, les relances et les réponses depuis votre messagerie.</li><li>Déposez le tout sur le <a href="https://www.cnil.fr/fr/plaintes" rel="noreferrer noopener">site de la CNIL</a>. C’est gratuit.</li></ol>
-{% else %}<p>Autorité compétente : {{ p.autorite }}. {{ p.comment }}</p>{% endif %}
-<p>Le service n’envoie rien lui-même.</p>
-<pre class="copier">{{ p.texte }}</pre>
-{{ o.bouton(session, '/demandes/' ~ p.ref ~ '/plainte', 'J’ai déposé la plainte') }}
+<p class="retour"><a href="/demandes/{{ p.ref }}">‹ {{ p.nom }}</a></p>
+<h1>Les grands moyens</h1>
+<p>Vous signalez {{ p.nom }} à l’autorité. C’est gratuit.</p>
+<ol class="etapes">
+<li><h2>Copiez le texte</h2><p>Relisez-le et complétez-le.</p>
+<details class="coulisses"><summary>Voir le texte à copier</summary><pre class="copier">{{ p.texte }}</pre></details></li>
+<li><h2>Ouvrez le site de l’autorité</h2>
+{% if p.cnil %}<p>La CNIL protège vos données.</p><p><a class="bouton second" href="https://www.cnil.fr/fr/plaintes" rel="noreferrer noopener">Ouvrir le site de la CNIL</a></p><p class="petit">Joignez vos lettres et ses réponses.</p>
+{% else %}<p>Autorité compétente : {{ p.autorite }}. {{ p.comment }}</p>{% endif %}</li>
+<li><h2>Revenez cocher « C’est fait »</h2><p>Le service n’envoie rien lui-même.</p>
+{{ o.bouton(session, '/demandes/' ~ p.ref ~ '/plainte', 'C’est fait', {}, '') }}</li>
+</ol>
 {% endblock %}

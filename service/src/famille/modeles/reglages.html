@@ -8,8 +8,8 @@
 <label class="case"><input type="checkbox" name="relances_auto" value="1"{% if etat.relances_auto %} checked{% endif %}> Envoyer seul les relances après un mois, à la même adresse que la lettre que j’ai confirmée</label>
 <label class="case"><input type="checkbox" name="pause" value="1"{% if etat.pause %} checked{% endif %}> Mettre tous les envois en pause</label>
 <button>Enregistrer</button></form>
-{% if etat.taches %}<h2>Tâches automatiques</h2><ul class="journal">{% for t in etat.taches %}<li>{{ {'lecture': 'Lecture des réponses', 'relances': 'Préparation des relances', 'envoi': 'Envoi des lettres confirmées', 'radar': 'Radar', 'renouvellement': 'Nouveau tour des courtiers'}.get(t.nom, t.nom) }} : {{ t.resultat }}, prochaine le {{ t.prochaine|heure }}</li>{% endfor %}</ul>{% endif %}
+{% if etat.taches %}<h2>Tâches automatiques</h2><ul class="journal">{% for t in etat.taches %}<li>{{ {'lecture': 'Lecture des réponses', 'relances': 'Préparation des relances', 'envoi': 'Envoi des lettres confirmées', 'radar': 'Recherche de traces', 'renouvellement': 'Nouveau tour des courtiers'}.get(t.nom, t.nom) }} : {{ t.resultat }}, prochaine le {{ t.prochaine|heure }}</li>{% endfor %}</ul>{% endif %}
 <h2>Supprimer mon espace</h2>
-<p>Efface vos demandes, vos réglages, vos jetons et le radar. Les lettres déjà parties restent dans votre messagerie. C’est définitif.</p>
+<p>Efface vos demandes, vos réglages, vos jetons et vos traces. Les lettres déjà parties restent dans votre messagerie. C’est définitif.</p>
 <form method="post" action="/reglages/supprimer">{{ o.jeton(session) }}{{ o.champ('mot', 'Écrivez SUPPRIMER', requis=True, extra='autocomplete="off"') }}<button class="danger">Tout supprimer</button></form>
 {% endblock %}

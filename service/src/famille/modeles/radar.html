@@ -1,9 +1,9 @@
 {% extends 'base.html' %}{% set onglet = 'radar' %}
 {% import 'outils.html' as o %}
-{% block titre %}Radar{% endblock %}
+{% block titre %}Traces{% endblock %}
 {% macro carte(c) %}
 <li class="gravite-{{ c.gravite }}" id="c{{ c.id }}"><h3>{{ c.titre }}</h3>
-<p>{{ 'Fuite' if c.genre == 'fuite' else 'Public' }} · gravité {{ c.gravite_fr }}{% if c.date_fait %} · {{ c.date_fait }}{% endif %}{% if c.valeur %} · {{ c.valeur }}{% endif %}</p>
+<p class="petit"><span class="niveau">{{ GRAVITES[c.gravite] }}</span> · {{ 'Fuite' if c.genre == 'fuite' else 'Visible en public' }}{% if c.date_fait %} · {{ c.date_fait }}{% endif %}{% if c.valeur %} · {{ c.valeur }}{% endif %}</p>
 {% if c.detail %}<p><strong>{{ c.detail }}</strong></p>{% endif %}
 {% if c.donnees %}<p>Montre : {{ c.donnees|join(', ') }}.</p>{% endif %}
 {% if c.lien %}<p class="petit"><a href="{{ c.lien }}" rel="noreferrer noopener">Voir la page sur {{ c.site }}</a> · {{ c.source }}</p>{% else %}<p class="petit">{{ c.source }}</p>{% endif %}
@@ -15,28 +15,30 @@
 {% set conseille = c.avis or c.choix %}
 {% for cle, nom in choix.items() %}{{ o.bouton(session, '/radar/decider', nom|capitalize, {'constat': c.id, 'choix': cle}, '' if cle == conseille else 'second') }}{% endfor %}
 {% endmacro %}
-{% block contenu %}
-{% set par = {'trier': t.constats|selectattr('etape', 'equalto', 'trier')|list, 'decider': t.constats|selectattr('etape', 'equalto', 'decider')|list, 'faire': t.constats|selectattr('etape', 'equalto', 'faire')|list, 'regle': t.constats|selectattr('etape', 'equalto', 'regle')|list, 'homonyme': t.constats|selectattr('etape', 'equalto', 'homonyme')|list} %}
-<h1>Radar</h1>
-<p>Ce qui a fuité ou reste public à votre sujet. Triez, décidez, puis agissez.</p>
-{% if par.trier %}
-<h2>1. Est-ce vous ? ({{ par.trier|length }})</h2>
-<ul class="cartes">{% for c in par.trier %}{% call carte(c) %}{{ o.bouton(session, '/radar/trier', 'C’est moi', {'constat': c.id, 'tri': 'moi'}, '') }}{{ o.bouton(session, '/radar/trier', 'Ce n’est pas moi', {'constat': c.id, 'tri': 'homonyme'}) }}{% endcall %}{% endfor %}</ul>
-{% endif %}
-{% if par.decider %}
-<h2>2. Que faire ? ({{ par.decider|length }})</h2>
-<ul class="cartes">{% for c in par.decider %}{% call carte(c) %}{{ conseils(c) }}{{ decision(c) }}{% endcall %}{% endfor %}</ul>
-{% endif %}
-{% if par.faire %}
-<h2>3. À faire ({{ par.faire|length }})</h2>
-<ul class="cartes">{% for c in par.faire %}{% call carte(c) %}
-{% if c.decision %}<p>Votre choix : <strong>{{ choix[c.decision] }}</strong>.</p>{% endif %}
+{% macro une(c, etape) %}
+{% call carte(c) %}
+{% if etape == 'trier' %}<p class="question">C’est vous ?</p>{{ o.bouton(session, '/radar/trier', 'C’est moi', {'constat': c.id, 'tri': 'moi'}, '') }}{{ o.bouton(session, '/radar/trier', 'Ce n’est pas moi', {'constat': c.id, 'tri': 'homonyme'}) }}
+{% elif etape == 'decider' %}<p class="question">On en fait quoi ?</p>{% if c.conseils %}<details><summary>Voir les conseils</summary>{{ conseils(c) }}</details>{% endif %}{{ decision(c) }}
+{% else %}{% if c.decision %}<p>Votre choix : <strong>{{ choix[c.decision] }}</strong>.</p>{% endif %}
 {{ conseils(c) }}
 {% if c.decision == 'demander' and c.lettre %}<p><a href="/radar/{{ c.id }}/lettre">Lettre à envoyer au site</a></p><p class="petit">Le site refuse ou ne répond pas ? <a href="https://support.google.com/legal/answer/10769224?hl=fr" rel="noreferrer noopener">Demandez à Google de ne plus afficher la page</a>.</p>{% endif %}
 {{ o.bouton(session, '/radar/traiter', 'C’est fait', {'constat': c.id, 'traite': '1'}, '') }}{% if c.decision %}{{ o.bouton(session, '/radar/trier', 'Changer d’avis', {'constat': c.id, 'tri': 'moi'}) }}{% endif %}
-{% endcall %}{% endfor %}</ul>
 {% endif %}
-{% if not (par.trier or par.decider or par.faire) %}<p>Rien à traiter pour l’instant.</p>{% endif %}
+{% endcall %}
+{% endmacro %}
+{% block contenu %}
+{% set par = {'trier': t.constats|selectattr('etape', 'equalto', 'trier')|list, 'decider': t.constats|selectattr('etape', 'equalto', 'decider')|list, 'faire': t.constats|selectattr('etape', 'equalto', 'faire')|list, 'regle': t.constats|selectattr('etape', 'equalto', 'regle')|list, 'homonyme': t.constats|selectattr('etape', 'equalto', 'homonyme')|list} %}
+<h1>Vos traces</h1>
+<p class="aide">Ce qui se voit sur vous, ou a fuité.</p>
+{% for etape, titre in [('trier', 'À reconnaître'), ('decider', 'À décider'), ('faire', 'À faire')] %}
+{% set groupe = par[etape] %}
+{% if groupe %}
+<h2>{{ titre }} ({{ groupe|length }})</h2>
+<ul class="cartes">{{ une(groupe[0], etape) }}</ul>
+{% if groupe|length > 1 %}<details><summary>Les suivantes ({{ groupe|length - 1 }})</summary><ul class="cartes">{% for c in groupe[1:] %}{{ une(c, etape) }}{% endfor %}</ul></details>{% endif %}
+{% endif %}
+{% endfor %}
+{% if not (par.trier or par.decider or par.faire) %}<p class="calme">Rien à traiter pour l’instant.</p>{% endif %}
 
 <h2>Ce que je surveille</h2>
 {% if t.elements %}<ul class="cartes">
@@ -50,12 +52,13 @@
 <p>Pour chercher, le service envoie :</p><ul>{% for s in e.sources %}<li>{{ s.envoie }}</li>{% endfor %}</ul>
 {{ o.bouton(session, '/radar/accorder', 'Je suis d’accord, surveiller', {'surveille': e.id, 'accord': '1'}, '') }}
 {% else %}
-<ul class="journal">{% for s in e.sources %}<li>{{ s.nom }} : {% if not s.derniere %}pas encore analysé{% elif s.derniere.etat == 'ok' %}vérifié le {{ s.derniere.quand|jour }}{% else %}<strong>n’a pas répondu</strong> le {{ s.derniere.quand|jour }} ({{ s.derniere.detail }}). On ne sait donc rien.{% endif %}</li>{% endfor %}</ul>
+<details><summary>Dernières vérifications</summary><ul class="journal">{% for s in e.sources %}<li>{{ s.nom }} : {% if not s.derniere %}pas encore analysé{% elif s.derniere.etat == 'ok' %}vérifié le {{ s.derniere.quand|jour }}{% else %}<strong>n’a pas répondu</strong> le {{ s.derniere.quand|jour }} ({{ s.derniere.detail }}). On ne sait donc rien.{% endif %}</li>{% endfor %}</ul></details>
+{% if e.sources|selectattr('derniere')|selectattr('derniere.etat', 'ne', 'ok')|list %}<p class="petit">Une source n’a pas répondu.</p>{% endif %}
 {{ o.bouton(session, '/radar/accorder', 'Arrêter', {'surveille': e.id, 'accord': '0'}) }}
 {% endif %}
 {{ o.bouton(session, '/radar/retirer', 'Retirer', {'surveille': e.id}) }}</li>{% endfor %}</ul>
 {{ o.bouton(session, '/lancer', 'Analyser maintenant', {'operation': 'radar'}) }}
-<p class="aide">Une analyse par semaine, d’elle-même. « Rien trouvé » ne prouve pas que rien n’a fuité.</p>{% endif %}
+<p class="aide">« Rien trouvé » ne prouve pas que rien n’a fuité.</p>{% else %}<p>Rien encore. Ajoutez ce qui est à vous.</p>{% endif %}
 
 <h3>Ajouter</h3>
 {% if t.identite %}
@@ -71,9 +74,9 @@
 <form method="post" action="/radar/ajouter">{{ o.jeton(session) }}<input type="hidden" name="genre" value="pseudo"><label for="c-pseudo">Pseudo GitHub</label><input id="c-pseudo" name="valeur" autocapitalize="none" required><button>Ajouter</button></form></details>
 
 {% if t.recherches %}
-<h2>Chercher vous-même</h2>
+<details><summary>Chercher vous-même</summary>
 <p>Ces recherches s’ouvrent dans votre navigateur. Le service ne voit rien de ce que vous y trouvez : ajoutez ci-dessous les pages qui parlent de vous.</p>
-<ul class="menu">{% for r in t.recherches %}<li><a href="{{ r.url }}" rel="noreferrer noopener" target="_blank">{{ r.nom }}</a></li>{% endfor %}</ul>
+<ul class="menu">{% for r in t.recherches %}<li><a href="{{ r.url }}" rel="noreferrer noopener" target="_blank">{{ r.nom }}</a></li>{% endfor %}</ul></details>
 {% endif %}
 <details><summary>Ajouter une page qui parle de moi</summary>
 <form method="post" action="/radar/signaler">{{ o.jeton(session) }}

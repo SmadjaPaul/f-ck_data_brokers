@@ -12,3 +12,4 @@
 <dl><dt>De</dt><dd>{{ i.de }}</dd><dt>À</dt><dd>{{ i.to }}</dd><dt>Objet</dt><dd>{{ i.subject }}</dd></dl>
 <pre>{{ i.body }}</pre></details>
 {% endmacro %}
+{% macro pastille(cle) %}<span class="pastille p-{{ cle }}"><img src="/statique/f-{{ cle }}.svg" alt="" width="24" height="24">{{ MOTS[cle] }}</span>{% endmacro %}
