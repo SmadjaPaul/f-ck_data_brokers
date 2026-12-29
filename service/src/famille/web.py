@@ -41,9 +41,10 @@ REPONSES = {'done': 'dit avoir supprimé vos données', 'no_record': 'dit ne rie
 A_LIRE = 'à lire vous-même'
 GENRES = {'people-search': 'annuaires et recherche de personnes', 'public-records': 'registres publics', 'marketing': 'fichiers de prospection', 'advertising': 'publicité en ligne',
           'location': 'localisation', 'work-contacts': 'contacts professionnels', 'risk': 'solvabilité et fraude', 'health': 'santé', 'platform': 'plateformes', 'other': 'autres', 'unsorted': 'non classés'}
+# « same-origin » et pas « no-referrer » : avec ce dernier, un navigateur envoie « Origin: null » avec les formulaires, et tous seraient refusés.
 ENTETES = {
     'content-security-policy': "default-src 'none'; style-src 'self'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
-    'referrer-policy': 'no-referrer', 'x-content-type-options': 'nosniff', 'cache-control': 'no-store', 'cross-origin-opener-policy': 'same-origin',
+    'referrer-policy': 'same-origin', 'x-content-type-options': 'nosniff', 'cache-control': 'no-store', 'cross-origin-opener-policy': 'same-origin',
     'permissions-policy': 'camera=(), microphone=(), geolocation=()'}
 
 # Présentation : une société qui détient des données est un fantôme. Ces mots sont les seuls pour dire où il en est.
