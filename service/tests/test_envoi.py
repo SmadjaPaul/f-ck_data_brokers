@@ -164,7 +164,7 @@ class Envoi(Essai):
         self.assertNotIn('piege@pirate', etat)
         self.assertEqual(self.agent.demande(ref)['destinataire'], destinataire)
         self.assertNotIn('<script>', self.n.lire('/reponses'))
-        jeton = re.search(r'fam_[\w-]+', self.n.faire('/agents', {'nom': 'essai'})).group(0)  # type: ignore[union-attr]
+        jeton = re.search(r'fam_[\w-]+', self.n.faire('/agents', {'nom': 'essai', 'niveau': 'lire preparer'})).group(0)  # type: ignore[union-attr]
         recues = Agent(self.service, jeton).appeler('etat')['reponses']
         self.assertEqual(set(recues[0]), {'ref', 'courtier', 'genre', 'recu', 'objet_non_fiable'})
         self.assertEqual(self.agent.envoyer()['parties'], 0)  # aucune réponse ne repart seule

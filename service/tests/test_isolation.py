@@ -27,7 +27,7 @@ class Isolation(Essai):
         return next(iter(re.findall(r'name="cle" value="([^"]+)"', n.lire('/courtiers?q=mediaposte'))))  # type: ignore[attr-defined]
 
     def jeton(self, n: object) -> str:
-        return re.search(r'fam_[\w-]+', n.faire('/agents', {'nom': 'essai'})).group(0)  # type: ignore[attr-defined, union-attr]
+        return re.search(r'fam_[\w-]+', n.faire('/agents', {'nom': 'essai', 'niveau': 'lire preparer'})).group(0)  # type: ignore[attr-defined, union-attr]
 
     def test_aucune_page_ne_montre_l_autre(self) -> None:
         self.relier(self.a)
