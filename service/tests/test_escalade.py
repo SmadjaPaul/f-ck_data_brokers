@@ -29,7 +29,7 @@ class Escalade(Essai):
         self.messagerie.repondre('camille@example.com', self.premiere, 'Bonjour,\n\nVos données ont été supprimées.\n\nCordialement')
         self.lancer('lecture')
         self.assertIn('Demander des preuves', self.n.lire('/demandes/' + self.ref))
-        jeton = re.search(r'fam_[\w-]+', self.n.faire('/agents', {'nom': 'essai'})).group(0)  # type: ignore[union-attr]
+        jeton = re.search(r'fam_[\w-]+', self.n.faire('/agents', {'nom': 'essai', 'niveau': 'lire preparer'})).group(0)  # type: ignore[union-attr]
         Agent(self.service, jeton).appeler('demander_preuves', ref=self.ref)  # un agent prépare
         self.lancer('envoi')
         self.assertEqual(len(self.messagerie.recus), 1)  # rien ne part sans la personne

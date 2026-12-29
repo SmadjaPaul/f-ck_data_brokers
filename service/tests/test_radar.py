@@ -91,7 +91,7 @@ class Radar(Essai):
         self.attendre()
         self.assertEqual([c['etape'] for c in self.constats()], ['trier', 'trier'])
         deux, une = self.constats()
-        jeton = re.search(r'fam_[\w-]+', self.n.faire('/agents', {'nom': 'essai'})).group(0)  # type: ignore[union-attr]
+        jeton = re.search(r'fam_[\w-]+', self.n.faire('/agents', {'nom': 'essai', 'niveau': 'lire preparer'})).group(0)  # type: ignore[union-attr]
         agent = Agent(self.service, jeton)
         with self.assertRaisesRegex(AssertionError, 'n’a pas encore dit'):
             agent.appeler('conseiller', constat=deux['id'], choix='effacer', motif='x')
@@ -129,7 +129,7 @@ class Radar(Essai):
         self.assertEqual(self.analyser()['analyses'], 0)  # pas deux analyses dans la même heure
 
     def test_page_signalee_par_un_agent(self) -> None:
-        jeton = re.search(r'fam_[\w-]+', self.n.faire('/agents', {'nom': 'essai'})).group(0)  # type: ignore[union-attr]
+        jeton = re.search(r'fam_[\w-]+', self.n.faire('/agents', {'nom': 'essai', 'niveau': 'lire preparer'})).group(0)  # type: ignore[union-attr]
         Agent(self.service, jeton).appeler('signaler_page', url='https://forum.example.org/42', titre='Un sujet', contenus=['telephone'])
         page, c = self.n.lire('/radar'), self.constats()[0]
         self.assertEqual(c['etape'], 'trier')  # l'agent trouve, la personne dit si c'est elle

@@ -74,7 +74,7 @@ class Identites(Essai):
 
     def test_jetons_d_agent(self) -> None:
         n = self.navigateur()
-        jeton = re.search(r'fam_[\w-]+', n.faire('/agents', {'nom': 'essai'})).group(0)  # type: ignore[union-attr]
+        jeton = re.search(r'fam_[\w-]+', n.faire('/agents', {'nom': 'essai', 'niveau': 'lire preparer'})).group(0)  # type: ignore[union-attr]
         self.assertNotIn(jeton, n.lire('/agents'))
         self.assertEqual(Agent(self.service, jeton).brut('tools/list').status_code, 200)
         self.assertEqual(Agent(self.service, jeton).brut('tools/list', origin='https://pirate.example.net').status_code, 403)

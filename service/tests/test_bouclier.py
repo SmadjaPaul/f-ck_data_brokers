@@ -31,7 +31,7 @@ class Choix(Essai):
     def setUp(self) -> None:
         super().setUp()
         self.n = self.navigateur('camille', 'Camille Exemple')
-        self.agent = Agent(self.service, re.search(r'fam_[\w-]+', self.n.faire('/agents', {'nom': 'essai'})).group(0))  # type: ignore[union-attr]
+        self.agent = Agent(self.service, re.search(r'fam_[\w-]+', self.n.faire('/agents', {'nom': 'essai', 'niveau': 'lire preparer'})).group(0))  # type: ignore[union-attr]
 
     def etats(self, agent: Agent) -> dict[str, str]:
         return {g['cle']: g['etat'] for g in agent.appeler('bouclier')['gestes']}
