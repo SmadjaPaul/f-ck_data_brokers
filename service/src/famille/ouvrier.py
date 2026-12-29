@@ -18,7 +18,7 @@ from typing import Any
 from fuck_data_brokers import addresses, clock, coverage, errors, inbound, kinds, laws, outbound, person, records, regions, roster, storage, tracker
 
 from . import adaptateur, courtiers, lettres_fr
-from .dossier import Dossier, empreinte
+from .dossier import TEMOIN_EN_TOUT, TEMOIN_PAR_JOUR, Dossier, empreinte
 
 ETATS = {'draft': 'lettre prête', 'form': 'formulaire à remplir', 'sent': 'envoyée, en attente', 'acknowledged': 'reçue, en attente', 'answered': 'réponse donnée, en attente',
          'refused': 'refusée', 'bounced': 'adresse invalide', 'done': 'supprimé, selon la société', 'no_record': 'rien trouvé, selon la société',
@@ -31,6 +31,7 @@ EN_FRANCAIS = {
     'No verified route': 'Aucune démarche vérifiée pour ce lieu.', 'No request with reference': 'Demande inconnue.'}
 REPONDUES = ('done', 'no_record', 'suppressed')
 CLOS = ('done', 'no_record', 'suppressed', 'bounced')
+TEMOIN_REFUS = 'Un espace témoin ne relance pas, ne porte pas plainte et ne réclame rien : son nom est inventé.'
 LIBELLES = {'request': 'première demande', 'reminder': 'relance', 'final-notice': 'dernier avis', 'preuves': 'demande de preuves'}
 
 
@@ -53,15 +54,48 @@ def expediteur(state: Any, ref: str) -> str:
     return person.for_broker(state['profile'], state['brokers'][state['requests'][ref]['broker']])['email']
 
 
+def est_temoin(dossier: Dossier) -> bool:
+    return bool(dossier.reglage('temoin'))
+
+
+def interdit_au_temoin(dossier: Dossier) -> None:
+    if est_temoin(dossier):
+        raise Refus(TEMOIN_REFUS)
+
+
+def parties(dossier: Dossier) -> int:
+    """Les sociétés à qui une première lettre est partie, ou l'est peut-être."""
+    return len(dossier.lignes("SELECT DISTINCT ref FROM envois WHERE libelle = 'request' AND etat NOT IN ('pas_parti', 'refuse')"))
+
+
+def verdict(dossier: Dossier, demande: Any) -> str:
+    """Pour un témoin seulement : ce que vaut la réponse, sachant qu'il n'existe aucune donnée sur lui. Un signal, pas une preuve."""
+    if not demande.get('sent_at'):
+        return ''
+    genres = {r['genre'] for r in dossier.lignes('SELECT genre FROM reponses WHERE ref = ?', demande['ref'])}
+    for dit in ({demande['state']}, genres):  # ce que la personne a classé l'emporte sur la lecture automatique
+        if dit & {'done', 'suppressed'}:
+            return 'suspecte'
+        if 'no_record' in dit:
+            return 'coherente'
+    if 'wants_id' in genres or demande['state'] == 'id_wall':
+        return 'piece'
+    if genres - {'received', 'delayed'} or demande['state'] in ('refused', 'bounced'):
+        return 'lire'
+    return 'silence' if demande['sent_at'] + 31 * clock.DAY < clock.now() else 'attente'
+
+
 def file_attente(state: Any, dossier: Dossier) -> list[dict[str, Any]]:
     """Tout ce qui attend de partir, avec ce qui l'autorise ou non. Seule fonction qui en décide."""
     if not state['profile']:
         return []
     auto, ecartes, sortie = dossier.reglage('relances_auto', True), set(state.get('skip', ())), []
-    retenus = tracker.held(state)
+    retenus, temoin = tracker.held(state), est_temoin(dossier)
     for item in records.unsent(state):
         ref, libelle = item['ref'], item['label']
         if state['requests'][ref]['broker'] in ecartes or ref in retenus:
+            continue
+        if temoin and (libelle != 'request' or dossier.une("SELECT 1 FROM envois WHERE ref = ? AND libelle = 'request' AND etat = 'parti'", ref)):
             continue
         de = expediteur(state, ref)
         trace = empreinte(de, item['to'], item['subject'], item['body'])
@@ -114,6 +148,8 @@ def fiche(state: Any, cle: str) -> dict[str, Any]:
 
 def plainte_possible(state: Any, dossier: Dossier, demande: Any) -> str:
     """'' tant qu'il est trop tôt ; 'possible' après un mois ; 'conseillee' après un refus, une relance sans effet, ou si la société a déjà été sanctionnée."""
+    if est_temoin(dossier):
+        return ''
     if demande['state'] in REPONDUES and laws.REGULATOR[demande['law']][0] and dossier.preuves_ignorees(demande['ref']):
         return 'possible'
     if demande['state'] in CLOS or not demande.get('sent_at') and demande['state'] != 'id_wall' or not laws.REGULATOR[demande['law']][0]:
@@ -139,7 +175,8 @@ def resume_demande(state: Any, dossier: Dossier, demande: Any, attente: dict[str
             'envoyee_le': demande.get('sent_at') or 0, 'echeance': demande.get('due_at') or 0,
             'en_retard': bool(tracker.waiting_for_reply(demande) and demande.get('due_at') and demande['due_at'] < clock.now()),
             'attend_confirmation': any(not i['autorise'] and not i['bloque'] for i in items), 'attend_envoi': any(i['autorise'] and not i['bloque'] for i in items),
-            'plainte': '' if deposee else plainte_possible(state, dossier, demande), 'plainte_deposee_le': deposee['deposee_le'] if deposee else 0}
+            'plainte': '' if deposee else plainte_possible(state, dossier, demande), 'plainte_deposee_le': deposee['deposee_le'] if deposee else 0,
+            'verdict': verdict(dossier, demande) if est_temoin(dossier) else ''}
 
 
 # Actions. Chacune reçoit l'état, le dossier et ses arguments ; l'état est enregistré ensuite, sauf pour les lectures.
@@ -153,7 +190,7 @@ def vue(state: Any, dossier: Dossier) -> dict[str, Any]:
     demandes.sort(key=lambda d: (d['clos'], d['nom'].lower()))
     for item in file:
         item['fiche'] = fiche(state, item['cle'])
-    return {'profil': state['profile'], 'demandes': demandes, 'file': file, 'professionnels': bool(state.get('business')),
+    return {'temoin': est_temoin(dossier), 'profil': state['profile'], 'demandes': demandes, 'file': file, 'professionnels': bool(state.get('business')),
             'formulaires': [{'ref': d['ref'], **fiche(state, d['broker']), 'page': addresses.form_url(state['brokers'][d['broker']]), 'texte': d['body']}
                             for d in records.forms_waiting(state)] if state['profile'] else [],
             'incertains': dossier.lignes("SELECT * FROM envois WHERE etat = 'incertain' ORDER BY debut"),
@@ -172,14 +209,21 @@ def preparer(state: Any, dossier: Dossier, limite: int = 200, professionnels: bo
     charger_liste(state)
     if professionnels is not None:
         roster.business(state, professionnels)
+    deja: set[str] = set()
+    if est_temoin(dossier):
+        deja = {d['broker'] for d in state['requests'].values()}  # une seule demande par société, jamais de nouveau tour
+        limite = min(limite, TEMOIN_EN_TOUT - len(state['requests']))
+        if limite <= 0:
+            raise Refus(f'Un témoin écrit à {TEMOIN_EN_TOUT} sociétés au plus.')
     if cles is None:
-        voulues = selection(state)
+        voulues = selection(state) - deja
         faites = tracker.prepare(state, limite, keys=voulues)
-        faites += tracker.prepare(state, limite, forms=True, keys=voulues)
+        reste = limite - len(faites) if est_temoin(dossier) else limite  # le maximum d'un témoin compte aussi les formulaires
+        faites += tracker.prepare(state, reste, forms=True, keys=voulues) if reste > 0 else []
     else:
         faites = []
         for cle in cles:
-            if cle in state['brokers'] and not cle.startswith(('app-', 'tel-')):  # nommée en entier : c'est ce que le moteur demande pour écrire à elle seule
+            if cle in state['brokers'] and not cle.startswith(('app-', 'tel-')) and cle not in deja and (not est_temoin(dossier) or len(faites) < limite):  # nommée en entier : c'est ce que le moteur demande pour écrire à elle seule
                 nom = state['brokers'][cle]['name']
                 faites += tracker.prepare(state, 1, nom, keys={cle}) or tracker.prepare(state, 1, nom, forms=True, keys={cle})
     return {'preparees': [{'ref': d['ref'], 'nom': state['brokers'][d['broker']]['name'], 'formulaire': d.get('via') == 'form'} for d in faites]}
@@ -221,13 +265,14 @@ def demande(state: Any, dossier: Dossier, ref: str) -> dict[str, Any]:
 
 def preuves_possibles(state: Any, dossier: Dossier, d: Any) -> bool:
     """Une fois par demande, quand la société dit avoir répondu et qu'elle a une adresse e-mail."""
-    return bool(d['state'] in REPONDUES and d['law'] in laws.EU_LETTER and d.get('sent_at') and state['brokers'][d['broker']].get('email') and regions.allowed(state, d)
+    return bool(not est_temoin(dossier) and d['state'] in REPONDUES and d['law'] in laws.EU_LETTER and d.get('sent_at') and state['brokers'][d['broker']].get('email') and regions.allowed(state, d)
                 and not any(m['ref'] == d['ref'] and m['label'] == 'preuves' for m in state.get('mail', []))
                 and not dossier.une("SELECT 1 FROM envois WHERE ref = ? AND libelle = 'preuves' AND etat != 'pas_parti'", d['ref']))
 
 
 def demander_preuves(state: Any, dossier: Dossier, ref: str) -> dict[str, Any]:
     """Prépare la lettre. Comme toute lettre hors relance, elle attend la confirmation de la personne."""
+    interdit_au_temoin(dossier)
     d = state['requests'].get(ref)
     if not d or not preuves_possibles(state, dossier, d):
         raise Refus('La demande de preuves se fait une fois, quand la société dit avoir répondu à votre demande par e-mail.')
@@ -248,6 +293,7 @@ def historique(dossier: Dossier, d: Any) -> list[tuple[float, str]]:
 
 def recommande(state: Any, dossier: Dossier, ref: str) -> dict[str, Any]:
     """La mise en demeure à poster soi-même. Possible quand une plainte le serait aussi."""
+    interdit_au_temoin(dossier)
     d = state['requests'].get(ref)
     if not d or not plainte_possible(state, dossier, d) or d['law'] not in laws.EU_LETTER:
         raise Refus('Il est trop tôt : la société a un mois pour répondre, à compter de la réception.')
@@ -259,6 +305,7 @@ def recommande(state: Any, dossier: Dossier, ref: str) -> dict[str, Any]:
 
 
 def plainte(state: Any, dossier: Dossier, ref: str) -> dict[str, Any]:
+    interdit_au_temoin(dossier)
     if ref not in state['requests']:
         raise Refus('Demande inconnue.')
     d = state['requests'][ref]
@@ -276,6 +323,8 @@ def envoyer(state: Any, dossier: Dossier, plafond: int) -> dict[str, Any]:
     person.need_profile(state)
     solder(state, dossier)
     plafond = min(plafond, dossier.reglage('plafond', 20))
+    if est_temoin(dossier):
+        plafond = min(plafond, TEMOIN_PAR_JOUR)
     ouverts: dict[tuple[str, str], int] = {}
     issues: dict[str, Any] = {'parties': 0, 'refusees': 0, 'plafond_atteint': False, 'arret': ''}
     envoyer_smtp = outbound.smtp_send
@@ -283,7 +332,10 @@ def envoyer(state: Any, dossier: Dossier, plafond: int) -> dict[str, Any]:
     def choisis(*_: Any, **__: Any) -> list[dict[str, Any]]:
         file = [i for i in file_attente(state, dossier) if i['autorise'] and not i['bloque']]
         file.sort(key=lambda i: (bool(state['requests'][i['ref']].get('send_refused')), i['label'] == 'request'))
-        return [{c: i[c] for c in ('ref', 'label', 'subject', 'body', 'to', 'broker')} for i in file[:max(0, plafond - dossier.envoyes_24h())]]
+        place = plafond - dossier.envoyes_24h()
+        if est_temoin(dossier):
+            place = min(place, TEMOIN_EN_TOUT - parties(dossier))
+        return [{c: i[c] for c in ('ref', 'label', 'subject', 'body', 'to', 'broker')} for i in file[:max(0, place)]]
 
     def smtp(profile: Any, items: Any, password: Any = None, sent: Any = None) -> None:
         def suivis() -> Any:
@@ -339,6 +391,11 @@ def trancher(state: Any, dossier: Dossier, envoi: int, parti: bool) -> dict[str,
 def marquer_envoye(state: Any, dossier: Dossier, ref: str, libelle: str = 'request') -> dict[str, Any]:
     """La personne a rempli le formulaire ou envoyé la lettre elle-même."""
     item = next((i for i in file_attente(state, dossier) if i['ref'] == ref and i['label'] == libelle), None)
+    if est_temoin(dossier):
+        if libelle != 'request' or state['requests'].get(ref, {}).get('sent_at'):
+            raise Refus(TEMOIN_REFUS)
+        if dossier.envoyes_24h() >= TEMOIN_PAR_JOUR or parties(dossier) >= TEMOIN_EN_TOUT:
+            raise Refus(f'Un témoin écrit à {TEMOIN_PAR_JOUR} sociétés par jour et {TEMOIN_EN_TOUT} en tout, au plus.')
     fait = tracker.record_sent(state, [ref + (':' + libelle if libelle != 'request' else '')])
     if not fait:
         raise Refus('Rien n’attend pour cette demande.')
@@ -351,11 +408,39 @@ def marquer_envoye(state: Any, dossier: Dossier, ref: str, libelle: str = 'reque
 def lire_boite(state: Any, dossier: Dossier) -> dict[str, Any]:
     person.need_profile(state)
     trouve = inbound.inbox(state)
+    if est_temoin(dossier):
+        sans_suite(state)
     with dossier.ecriture() as base:
         for r in trouve:
             base.execute('INSERT INTO reponses (ref, courtier, genre, objet, recu) VALUES (?, ?, ?, ?, ?)',
                          (r['ref'], r['broker'], r['kind'], addresses.printable(r.get('subject') or '')[:200], clock.now()))
     return {'lues': len(trouve)}
+
+
+def sans_suite(state: Any) -> None:
+    """Le moteur prépare parfois une réponse au courtier : pour un témoin, elle est écartée, pas seulement cachée."""
+    records.clear_mail(state, lambda m: m['label'] != 'request', sent=False)
+    for demande in state['requests'].values():
+        if demande.get('sent_at') and demande['state'] in ('form', 'form_followup'):  # « passez par notre formulaire » est aussi une suite
+            demande['body'] = demande.pop('email_body', demande['body'])
+            demande['state'] = 'answered'
+            demande.pop('via', None)
+
+
+def devenir_temoin(state: Any, dossier: Dossier) -> dict[str, Any]:
+    """Sans retour. Seulement avant tout envoi ; ce qui était préparé sous le vrai nom est effacé."""
+    if est_temoin(dossier):
+        raise Refus('Cet espace est déjà un témoin.')
+    if any(d.get('sent_at') for d in state['requests'].values()) or dossier.une("SELECT 1 FROM envois WHERE etat != 'pas_parti'"):
+        raise Refus('Des lettres sont déjà parties d’ici : les vraies demandes se mélangeraient au test. Ouvrez un autre compte pour le témoin.')
+    state['requests'], state['mail'], state['profile'] = {}, [], {}
+    with dossier.ecriture() as base:
+        dossier.regler('temoin', clock.now())
+        dossier.regler('relances_auto', False)
+        base.execute("DELETE FROM reglages WHERE cle = 'messagerie'")
+        for table in ('confirmations', 'constats', 'surveilles'):
+            base.execute('DELETE FROM ' + table)
+    return {}
 
 
 def classer(state: Any, dossier: Dossier, ref: str, issue: str) -> dict[str, Any]:
@@ -375,6 +460,7 @@ def ecarter_courrier(state: Any, dossier: Dossier, ref: str, libelle: str) -> di
 
 
 def relancer(state: Any, dossier: Dossier) -> dict[str, Any]:
+    interdit_au_temoin(dossier)
     person.need_profile(state)
     charger_liste(state)
     return {'relances': len(tracker.chase(state)['reminders'])}
@@ -420,16 +506,19 @@ def lire_fiche(state: Any, dossier: Dossier, cle: str) -> dict[str, Any]:
 
 LECTURES = {'fiche': lire_fiche, 'courtier_du_site': courtier_du_site, 'vue': vue, 'demande': demande, 'plainte': plainte, 'recommande': recommande, 'tester_messagerie': tester_messagerie}
 ECRITURES = {'profil': profil, 'preparer': preparer, 'chercher': chercher, 'ecarter': ecarter, 'envoyer': envoyer, 'trancher': trancher, 'marquer_envoye': marquer_envoye,
-             'lire_boite': lire_boite, 'classer': classer, 'ecarter_courrier': ecarter_courrier, 'relancer': relancer, 'demander_preuves': demander_preuves}
+             'lire_boite': lire_boite, 'classer': classer, 'ecarter_courrier': ecarter_courrier, 'relancer': relancer, 'demander_preuves': demander_preuves,
+             'devenir_temoin': devenir_temoin}
 
 
 def executer(action: str, args: dict[str, Any]) -> Any:
     chemin = Path(os.environ['FDB_HOME']).parent
     if action in LECTURES:  # l'état est remplacé d'un coup à chaque enregistrement : une lecture n'attend pas la fin d'un envoi
         with Dossier(chemin) as dossier:
+            adaptateur.TEMOIN = est_temoin(dossier)
             return LECTURES[action](storage.load(), dossier, **args)
     with storage.one_at_a_time(60), Dossier(chemin) as dossier:
         state = storage.load()
+        adaptateur.TEMOIN = est_temoin(dossier)
         try:
             resultat = ECRITURES[action](state, dossier, **args)
         except errors.Oops:

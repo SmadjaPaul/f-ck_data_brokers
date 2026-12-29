@@ -12,4 +12,5 @@
 <dl><dt>De</dt><dd>{{ i.de }}</dd><dt>À</dt><dd>{{ i.to }}</dd><dt>Objet</dt><dd>{{ i.subject }}</dd></dl>
 <pre>{{ i.body }}</pre></details>
 {% endmacro %}
+{% macro verdict(cle) %}<span class="pastille p-{{ VERDICTS[cle][1] }}"><img src="/statique/f-{{ VERDICTS[cle][1] }}.svg" alt="" width="24" height="24">{{ VERDICTS[cle][0] }}</span>{% endmacro %}
 {% macro pastille(cle) %}<span class="pastille p-{{ cle }}"><img src="/statique/f-{{ cle }}.svg" alt="" width="24" height="24">{{ MOTS[cle] }}</span>{% endmacro %}

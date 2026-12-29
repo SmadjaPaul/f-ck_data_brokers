@@ -36,6 +36,7 @@ FRANCOPHONES = frozenset('''assurland.com capency.com cleverbigdata.com habitatp
 mkdgroupe.com notebleue.com zecible.fr prismamedia.com tagadamedia.com thewave.digital webrivage.com weendeal.com'''.split())
 
 _installe = False
+TEMOIN = False  # posé par le sous-processus d'après le dossier de la personne
 
 
 def francophone(courtier: dict[str, Any]) -> bool:
@@ -91,6 +92,8 @@ def installer() -> None:
         return laws.PLACES.get(profile.get('place'), ('', ''))[1] in laws.EU_LETTER and francophone(broker)
 
     def first_letter(profile: Any, broker: Any, law: str, ref: str, everything: Any = None) -> tuple[str, str]:
+        if TEMOIN:
+            return (lettres_fr.temoin if en_francais(profile, broker) else lettres_fr.temoin_en)(profile, broker, ref)
         if everything is None and en_francais(profile, broker):
             return lettres_fr.premiere(profile, broker, law, ref)
         return origine['first_letter'](profile, broker, law, ref, everything)
@@ -113,6 +116,8 @@ def installer() -> None:
     fiches = registry.read_more()
 
     def form_text(profile: Any, law: str, ref: str, key: str = '') -> str:
+        if TEMOIN:
+            return lettres_fr.formulaire_temoin(profile, ref)
         if en_francais(profile, fiches.get(key, {})):
             return lettres_fr.formulaire(profile, law, ref, key)
         return origine['form_text'](profile, law, ref, key)

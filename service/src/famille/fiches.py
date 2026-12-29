@@ -34,12 +34,14 @@ OBSTACLES = {
     'hors_europe': ('Société hors d’Europe', 'Le droit européen peut s’appliquer si elle vous cible ou vous suit, mais le faire respecter est incertain. Faites aussi retirer les résultats des moteurs de recherche.'),
     'page_cachee': ('Page introuvable', 'Cherchez « vie privée » ou « données personnelles » en bas du site, ou écrivez à leur délégué à la protection des données.'),
     'paiement': ('On vous demande de payer', 'En principe, c’est gratuit. Ne payez pas : rappelez-le par écrit.'),
+    'reponse_automatique': ('Réponse déjà vue comme automatique', 'C’est un signal, pas une preuve : un modèle de réponse suffit à l’expliquer. Demandez des preuves, puis faites une nouvelle demande d’accès.'),
     'autre': ('Autre difficulté', 'Gardez une trace écrite et demandez une réponse claire, avec ses raisons.'),
 }
 ARTICLES = {
     'piece_identite': 'RGPD, article 12, paragraphe 6.', 'formulaire_oblige': 'RGPD, article 12, paragraphes 2 et 3.', 'compte_oblige': 'RGPD, article 12, paragraphe 2.',
     'donnees_publiques': 'RGPD, articles 4 et 21.', 'pas_responsable': 'RGPD, articles 15 et 26.', 'identifiant_publicitaire': 'RGPD, articles 11 et 21.', 'reapparition': 'RGPD, articles 14, 15 et 21.',
-    'silence': 'RGPD, articles 12, paragraphe 3, et 77.', 'refus': 'RGPD, articles 12, paragraphe 4, 21 et 77.', 'hors_europe': 'RGPD, article 3.', 'paiement': 'RGPD, article 12, paragraphe 5.'}
+    'silence': 'RGPD, articles 12, paragraphe 3, et 77.', 'refus': 'RGPD, articles 12, paragraphe 4, 21 et 77.', 'hors_europe': 'RGPD, article 3.', 'paiement': 'RGPD, article 12, paragraphe 5.',
+    'reponse_automatique': 'RGPD, articles 12, paragraphe 3, et 15.'}
 # Les genres de réponse du moteur qui disent déjà où ça coince.
 DU_GENRE = {'wants_id': 'piece_identite', 'use_form': 'formulaire_oblige', 'click_link': 'lien_a_confirmer', 'refused': 'refus'}
 GENRES_SOURCE = ('officiel', 'presse', 'guide', 'forum', 'autorite')

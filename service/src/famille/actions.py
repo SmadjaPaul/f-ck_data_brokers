@@ -18,12 +18,14 @@ from urllib.parse import urlsplit
 
 from . import fiches, lettres_fr, moteur
 from .comptes import Compte, Comptes
-from .dossier import Dossier
+from .dossier import TEMOIN_PAR_JOUR, Dossier
 from .erreurs import Interdit, Souci
 from .radar import service as radar
 
 Genre = Literal['personne', 'agent', 'tache']
 F = TypeVar('F', bound=Callable[..., Any])
+SIGNAL = ('Signal, pas une preuve : à une simple question d’accès sur une adresse inconnue, la société a répondu comme si elle avait des données à traiter. '
+          'La réponse est peut-être automatique.')
 PORTS = {'smtp': {465, 587}, 'imap': {993, 143}}
 
 
@@ -33,6 +35,15 @@ def reserve_a_la_personne(fonction: F) -> F:
         if self.genre != 'personne':
             raise Interdit('Cette action se fait par la personne elle-même, dans l’interface web : ' + self.comptes.config.url)
         return fonction(self, *args, **kwargs)
+    return garde  # type: ignore[return-value]
+
+
+def pas_pour_un_temoin(fonction: F) -> F:
+    @functools.wraps(fonction)
+    def garde(self: Actions, *args: Any, **kwargs: Any) -> Any:
+        self.refuser_au_temoin()
+        return fonction(self, *args, **kwargs)
+    del garde.__dict__['__wrapped__']  # pas une réserve à la personne : le test des actions réservées doit continuer à la voir
     return garde  # type: ignore[return-value]
 
 
@@ -63,6 +74,15 @@ class Actions:
         with self._dossier() as d:
             d.noter(self.acteur, action, detail)
 
+    def temoin(self) -> bool:
+        with self._dossier() as d:
+            return bool(d.reglage('temoin'))
+
+    def refuser_au_temoin(self) -> None:
+        """On ne saisit personne et on ne cherche rien au nom d'une personne inventée."""
+        if self.temoin():
+            raise Interdit('Espace témoin : pas de relance, de preuves, de mise en demeure, de plainte, de nouveau tour ni de recherche de traces.')
+
     # Lecture
     def etat(self) -> dict[str, Any]:
         vue = self._moteur('vue')
@@ -75,9 +95,11 @@ class Actions:
     def demande(self, ref: str) -> dict[str, Any]:
         return self._moteur('demande', ref=ref)
 
+    @pas_pour_un_temoin
     def plainte(self, ref: str) -> dict[str, Any]:
         return self._moteur('plainte', ref=ref)
 
+    @pas_pour_un_temoin
     def recommande(self, ref: str) -> dict[str, Any]:
         return self._moteur('recommande', ref=ref)
 
@@ -105,6 +127,8 @@ class Actions:
 
     # Préparation : permise à un agent, ne fait rien partir
     def definir_profil(self, **champs: Any) -> dict[str, Any]:
+        if self.temoin():
+            self._verifier_temoin(champs)
         with self._dossier() as d:
             boite = d.reglage('messagerie')
         if boite and boite['adresse'].lower() != str(champs.get('courriel', '')).strip().lower():
@@ -113,7 +137,18 @@ class Actions:
         self.noter('profil enregistré')
         return fait
 
+    def _verifier_temoin(self, champs: dict[str, Any]) -> None:
+        if self.genre != 'personne':
+            raise Interdit('Le profil d’un témoin se saisit par la personne, dans l’interface web.')
+        if str(champs.get('autres') or '').strip() or champs.get('reponse_seule'):
+            raise Souci('Un témoin n’a qu’une adresse : sa boîte neuve.')
+        vue = self._moteur('vue')
+        if vue['envois_faits'] and vue['profil']['email'].lower() != str(champs.get('courriel', '')).strip().lower():
+            raise Souci('L’adresse témoin ne change plus après le premier envoi.')
+
     def preparer(self, professionnels: bool | None = None, cles: list[str] | None = None) -> dict[str, Any]:
+        if self.genre == 'tache':
+            self.refuser_au_temoin()
         fait = self._moteur('preparer', professionnels=professionnels, cles=cles)
         self.noter('demandes préparées', str(len(fait['preparees'])))
         return fait
@@ -141,9 +176,11 @@ class Actions:
         self.noter('courtier rétabli' if retablir else 'courtier écarté', fait['nom'])
         return fait
 
+    @pas_pour_un_temoin
     def relancer(self) -> dict[str, Any]:
         return self._moteur('relancer')
 
+    @pas_pour_un_temoin
     def demander_preuves(self, ref: str) -> dict[str, Any]:
         fait = self._moteur('demander_preuves', ref=ref)
         self.noter('demande de preuves préparée', fait['nom'])
@@ -214,6 +251,7 @@ class Actions:
             d.base.execute('UPDATE reponses SET lu = 1 WHERE id = ?', (reponse,))
 
     @reserve_a_la_personne
+    @pas_pour_un_temoin
     def recommande_poste(self, ref: str, jour: str, numero: str = '') -> None:
         self._moteur('recommande', ref=ref)  # refuse une demande inconnue ou trop récente
         try:
@@ -228,6 +266,7 @@ class Actions:
             d.noter(self.acteur, 'recommandé posté', ref)
 
     @reserve_a_la_personne
+    @pas_pour_un_temoin
     def plainte_deposee(self, ref: str) -> None:
         self._moteur('plainte', ref=ref)  # refuse une demande inconnue ou trop récente
         with self._dossier() as d:
@@ -266,7 +305,22 @@ class Actions:
 
     # Réglages : la personne seule
     def plafond(self, d: Dossier) -> int:
-        return min(int(d.reglage('plafond', 20)), self.comptes.config.plafond_max)
+        voulu = min(int(d.reglage('plafond', 20)), self.comptes.config.plafond_max)
+        return min(voulu, TEMOIN_PAR_JOUR) if d.reglage('temoin') else voulu
+
+    @reserve_a_la_personne
+    def devenir_temoin(self) -> None:
+        self._moteur('devenir_temoin')
+        self.noter('espace devenu témoin')
+
+    @reserve_a_la_personne
+    def noter_signal(self, ref: str) -> str:
+        """Range le verdict suspect en note privée, au texte fixe. La partager reste un autre geste. Rend la clé de la société."""
+        d = self.demande(ref)
+        if d['verdict'] != 'suspecte':
+            raise Souci('Aucun signal à noter pour cette demande.')
+        self.noter_obstacle(d['cle'], 'reponse_automatique', SIGNAL)
+        return str(d['cle'])
 
     @reserve_a_la_personne
     def regler(self, plafond: int, relances_auto: bool, pause: bool) -> None:
@@ -331,25 +385,30 @@ class Actions:
         with self._dossier() as d:
             return radar.tableau(d, self.comptes.config, profil.get('city', ''))
 
+    @pas_pour_un_temoin
     def analyser(self) -> dict[str, Any]:
         with self._verrou(), self._dossier() as d:
             return radar.analyser(d, self.comptes.config)
 
+    @pas_pour_un_temoin
     def signaler(self, url: str, titre: str, contenus: list[str], a_moi: bool = False) -> None:
         with self._dossier() as d:
             radar.signaler(d, url, titre, contenus, a_moi and self.genre == 'personne', '' if self.genre == 'personne' else 'Signalée par votre ' + self.acteur)
             d.noter(self.acteur, 'page signalée au radar')
 
+    @pas_pour_un_temoin
     def conseiller(self, constat: int, choix: str, motif: str) -> None:
         with self._dossier() as d:
             radar.conseiller(d, constat, choix, motif)
 
     @reserve_a_la_personne
+    @pas_pour_un_temoin
     def trier(self, constat: int, moi: bool | None) -> None:
         with self._dossier() as d:
             radar.trier(d, constat, moi)
 
     @reserve_a_la_personne
+    @pas_pour_un_temoin
     def decider(self, constat: int, choix: str) -> str:
         """Rend la suite : le nom du courtier dont la lettre vient d'être préparée, ou vide."""
         with self._dossier() as d:
@@ -361,6 +420,7 @@ class Actions:
             self.preparer(cles=[courtier['cle']])
         return str(courtier.get('nom', ''))
 
+    @pas_pour_un_temoin
     def lettre_page(self, constat: int) -> str:
         """Le texte à envoyer soi-même au site."""
         c = next((c for c in self.radar()['constats'] if c['id'] == constat), None)
@@ -370,33 +430,39 @@ class Actions:
         return lettres_fr.page(profil.get('name') or self.compte.nom, c['lien'], c['donnees'])
 
     @reserve_a_la_personne
+    @pas_pour_un_temoin
     def supprimer_page(self, constat: int) -> None:
         with self._dossier() as d:
             radar.supprimer(d, constat)
 
     @reserve_a_la_personne
+    @pas_pour_un_temoin
     def surveiller(self, genre: str, valeur: str = '', naissance: str = '') -> None:
         with self._dossier() as d:
             radar.ajouter(d, self.comptes.config, genre, valeur, naissance)
             d.noter(self.acteur, 'surveillance demandée', genre)
 
     @reserve_a_la_personne
+    @pas_pour_un_temoin
     def prouver(self, surveille: int, code: str = '') -> None:
         with self._verrou(), self._dossier() as d:
             radar.prouver(d, self.comptes.config, surveille, code)
             d.noter(self.acteur, 'possession prouvée')
 
     @reserve_a_la_personne
+    @pas_pour_un_temoin
     def accorder(self, surveille: int, accord: bool) -> None:
         with self._dossier() as d:
             radar.accorder(d, surveille, accord)
 
     @reserve_a_la_personne
+    @pas_pour_un_temoin
     def ne_plus_surveiller(self, surveille: int) -> None:
         with self._dossier() as d:
             radar.retirer(d, surveille)
 
     @reserve_a_la_personne
+    @pas_pour_un_temoin
     def traiter(self, constat: int, traite: bool) -> None:
         with self._dossier() as d:
             radar.traiter(d, constat, traite)

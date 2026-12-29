@@ -24,6 +24,7 @@ from . import fiches
 from .actions import Actions
 from .comptes import SESSION, Comptes, Session
 from .config import Config
+from .dossier import TEMOIN_PAR_JOUR
 from .erreurs import Interdit, Souci
 from .fond import Fond
 from .identite import Identite
@@ -53,6 +54,15 @@ ETAT_MOT = {'draft': 'repere', 'form': 'repere', 'form_blocked': 'repere', 'sent
 GRAVITES = {3: 'Important', 2: 'À regarder', 1: 'Pas pressé'}
 
 
+# Espace témoin : ce que vaut la réponse. Mot court, pastille (classe et fantôme existants), phrase.
+VERDICTS = {'coherente': ('Réponse cohérente', 'attrape', 'Il dit n’avoir rien sur vous. C’est la réponse attendue.'),
+            'suspecte': ('Réponse suspecte', 'coriace', 'Il répond comme s’il avait eu des données. C’est peut-être une réponse automatique : un signal, pas une preuve.'),
+            'silence': ('Silence', 'coriace', 'Un mois a passé sans réponse.'),
+            'attente': ('Pas encore de réponse', 'chasse', 'La lettre est partie. On attend.'),
+            'piece': ('Demande une pièce', 'grands', 'Il réclame une pièce d’identité. Un témoin n’en envoie jamais.'),
+            'lire': ('À lire vous-même', 'reponse', 'Sa réponse ne se classe pas seule. Lisez-la dans votre boîte.')}
+
+
 def pluriel(nombre: int, un: str, plusieurs: str) -> str:
     return f'{nombre} {un if nombre < 2 else plusieurs}'
 
@@ -77,6 +87,10 @@ def a_faire(d: dict[str, Any]) -> str:
     mot = etat_fantome(d)
     if mot == 'grands' or d['etat'].startswith('hors de votre zone'):
         return ''
+    if d.get('verdict') in ('suspecte', 'coherente', 'piece'):
+        return ''
+    if d.get('verdict') == 'lire':
+        return 'reponse'
     if d['attend_confirmation']:
         return 'confirmer'
     if d['code_etat'] == 'form':
@@ -88,6 +102,8 @@ def a_faire(d: dict[str, Any]) -> str:
 
 def phrase(d: dict[str, Any]) -> str:
     mot, code = etat_fantome(d), d['code_etat']
+    if d.get('verdict'):
+        return VERDICTS[d['verdict']][2]
     if d['etat'].startswith('hors de votre zone'):
         return 'Hors de votre zone : la chasse est arrêtée.'
     if mot == 'grands':
@@ -121,6 +137,8 @@ def prochaine_action(etat: dict[str, Any], radar: dict[str, Any]) -> dict[str, s
     def action(cle: str, titre: str, texte: str, lien: str = '', bouton: str = '') -> dict[str, str]:
         return {'cle': cle, 'titre': titre, 'texte': texte, 'lien': lien, 'bouton': bouton}
     if not etat['profil']:
+        if etat['temoin']:
+            return action('profil', 'Donnez un nom au témoin', 'Un nom inventé et une boîte mail neuve.', '/profil', 'Remplir le profil')
         return action('profil', 'Commencez par votre profil', 'Pour chasser les fantômes, il faut votre nom.', '/profil', 'Remplir mon profil')
     if not etat['messagerie_prete']:
         return action('boite', 'Reliez votre boîte mail', 'Vos lettres partiront de votre adresse.', '/messagerie', 'Relier ma boîte')
@@ -162,7 +180,7 @@ class Contexte:
             raise Souci('Un nombre est attendu.') from None
 
     def rendre(self, modele: str, statut: int = 200, **valeurs: Any) -> Response:
-        return self.web.rendre(modele, statut, session=self.session, message=self.web.reprendre_message(self.session), en_cours=self.web.fond.en_cours(self.session.compte.id), **valeurs)
+        return self.web.rendre(modele, statut, temoin=self.actions.temoin(), session=self.session, message=self.web.reprendre_message(self.session), en_cours=self.web.fond.en_cours(self.session.compte.id), **valeurs)
 
 
 # Pages
@@ -245,7 +263,13 @@ def agents(c: Contexte) -> Response:
 
 
 def reglages(c: Contexte) -> Response:
-    return c.rendre('reglages.html', etat=c.actions.etat(), plafond_max=c.web.config.plafond_max)
+    maximum = c.web.config.plafond_max
+    return c.rendre('reglages.html', etat=c.actions.etat(), plafond_max=min(maximum, TEMOIN_PAR_JOUR) if c.actions.temoin() else maximum)
+
+
+def page_temoin(c: Contexte) -> Response:
+    etat = c.actions.etat()
+    return c.rendre('temoin.html', parti=etat['envois_faits'] or bool(etat['incertains']))
 
 
 def radar(c: Contexte) -> Response:
@@ -404,6 +428,19 @@ def f_revoquer(c: Contexte) -> str:
     return 'Accès révoqué. Il ne fonctionne plus.'
 
 
+def f_temoin(c: Contexte) -> str:
+    if c.texte('neuve') != '1' or c.texte('definitif') != '1':
+        raise Souci('Cochez les deux cases pour continuer.')
+    c.actions.devenir_temoin()
+    return 'Cet espace est maintenant un témoin. Remplissez son profil.'
+
+
+def f_signal(c: Contexte) -> Response:
+    cle = c.actions.noter_signal(c.chemin['ref'])
+    c.web.dire(c.session, 'Signal noté. Vous seul·e le voyez, tant que vous ne le partagez pas.')
+    return RedirectResponse('/courtiers/' + quote(cle, safe=''), 303)
+
+
 def f_reglages(c: Contexte) -> str:
     c.actions.regler(c.nombre('plafond'), c.texte('relances_auto') == '1', c.texte('pause') == '1')
     return 'Réglages enregistrés.'
@@ -472,7 +509,7 @@ def f_traiter(c: Contexte) -> str:
 
 PAGES: dict[str, Callable[[Contexte], Response]] = {
     '/': accueil, '/profil': profil, '/courtiers': courtiers, '/courtiers/{cle}': fiche, '/envois': envois, '/demandes': demandes, '/demandes/{ref}': demande, '/demandes/{ref}/plainte': plainte, '/demandes/{ref}/recommande': recommande,
-    '/formulaires': formulaires, '/reponses': reponses, '/messagerie': messagerie, '/agents': agents, '/reglages': reglages, '/radar': radar, '/radar/{constat:int}/lettre': lettre_page,
+    '/formulaires': formulaires, '/reponses': reponses, '/messagerie': messagerie, '/agents': agents, '/reglages': reglages, '/temoin': page_temoin, '/radar': radar, '/radar/{constat:int}/lettre': lettre_page,
     '/plus': lambda c: c.rendre('plus.html')}
 # chemin : (action, page où l'on revient)
 ACTIONS: dict[str, tuple[Callable[[Contexte], str | Response], str]] = {
@@ -482,6 +519,7 @@ ACTIONS: dict[str, tuple[Callable[[Contexte], str | Response], str]] = {
     '/envois/retirer': (f_retirer, '/envois'), '/envois/trancher': (f_trancher, '/envois'), '/envois/abandonner': (f_abandonner, '/envois'),
     '/formulaires/fait': (f_envoye, '/formulaires'), '/demandes/{ref}/classer': (f_classer, '/demandes/{ref}'), '/demandes/{ref}/plainte': (f_plainte, '/demandes/{ref}'),
     '/demandes/{ref}/preuves': (f_preuves, '/demandes/{ref}'), '/demandes/{ref}/recommande': (f_recommande, '/demandes/{ref}'),
+    '/temoin': (f_temoin, '/temoin'), '/demandes/{ref}/signal': (f_signal, '/demandes/{ref}'),
     '/reponses/lu': (f_lu, '/reponses'), '/lancer': (f_lancer, '/'), '/messagerie': (f_messagerie, '/'), '/messagerie/oublier': (f_oublier, '/messagerie'),
     '/agents': (f_jeton, '/agents'), '/agents/revoquer': (f_revoquer, '/agents'), '/reglages': (f_reglages, '/reglages'), '/reglages/supprimer': (f_supprimer, '/reglages'),
     '/radar/ajouter': (f_surveiller, '/radar'), '/radar/prouver': (f_prouver, '/radar'), '/radar/accorder': (f_accorder, '/radar'), '/radar/retirer': (f_retirer_surveille, '/radar'),
@@ -509,14 +547,14 @@ class Web:
         prefixe = '__Host-' if config.securise else ''
         self.cookie, self.cookie_connexion = prefixe + 'session', prefixe + 'connexion'
         self.modeles = Environment(loader=FileSystemLoader(ICI / 'modeles'), autoescape=True, undefined=StrictUndefined, trim_blocks=True, lstrip_blocks=True)
-        self.modeles.globals.update(MOTS=MOTS, GRAVITES=GRAVITES, etat_fantome=etat_fantome, a_faire=a_faire, pluriel=pluriel)
+        self.modeles.globals.update(MOTS=MOTS, VERDICTS=VERDICTS, GRAVITES=GRAVITES, etat_fantome=etat_fantome, a_faire=a_faire, pluriel=pluriel)
         self.modeles.filters.update(jour=date, liens=liens, heure=lambda t: date(t) + time.strftime(' à %H h %M UTC', time.gmtime(t)), dit=lambda g: REPONSES.get(g, A_LIRE), genre=lambda g: GENRES.get(g, g))
         self._messages: dict[str, tuple[str, str]] = {}  # un message à afficher une fois ; perdu à un redémarrage, sans conséquence
         self._verrou = threading.Lock()
 
     # Rendu
     def rendre(self, modele: str, statut: int = 200, **valeurs: Any) -> Response:
-        valeurs = {'session': None, 'message': None, 'en_cours': [], **valeurs}
+        valeurs = {'session': None, 'message': None, 'en_cours': [], 'temoin': False, **valeurs}
         return HTMLResponse(self.modeles.get_template(modele).render(**valeurs), statut)
 
     def dire(self, session: Session, message: str, genre: str = 'bien') -> None:

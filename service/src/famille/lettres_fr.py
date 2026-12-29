@@ -51,6 +51,32 @@ def premiere(profil: dict[str, Any], courtier: dict[str, Any], law: str, ref: st
     ])
 
 
+# Espace témoin : rien n'existe sur cette adresse. La lettre demande seulement, sans rien affirmer, et ne porte pas le nom inventé.
+def temoin(profil: dict[str, Any], courtier: dict[str, Any], ref: str) -> tuple[str, str]:
+    return 'Demande d’accès (RGPD, article 15) [' + ref + ']', '\n\n'.join([
+        'Madame, Monsieur,',
+        'Détenez-vous des données liées à cette adresse e-mail : ' + profil['email'] + ' ? Si oui, lesquelles, et d’où viennent-elles ?',
+        'C’est une demande d’accès (article 15 du RGPD). Merci de me répondre à cette adresse dans le délai d’un mois prévu par l’article 12, et de ne l’utiliser que pour me répondre.',
+        'Cordialement',
+        'Référence : ' + ref,
+    ])
+
+
+def temoin_en(profil: dict[str, Any], courtier: dict[str, Any], ref: str) -> tuple[str, str]:
+    return 'Access request [' + ref + ']', '\n\n'.join([
+        'Hello,',
+        'Do you hold any data linked to this email address: ' + profil['email'] + '? If so, which data, and where does it come from?',
+        'This is an access request under data protection law (Article 15 GDPR). Please reply to this address within one month, and use it only to reply.',
+        'Kind regards',
+        'Reference ' + ref + '.',
+    ])
+
+
+def formulaire_temoin(profil: dict[str, Any], ref: str) -> str:
+    return ('Détenez-vous des données liées à cette adresse e-mail : ' + profil['email'] + ' ? Si oui, lesquelles, et d’où viennent-elles ? '
+            'C’est une demande d’accès (article 15 du RGPD). Référence ' + ref + '.')
+
+
 def _rappel(demande: dict[str, Any]) -> str:
     return 'ma demande du ' + date(demande['sent_at']) + ' (référence ' + demande['ref'] + ')'
 

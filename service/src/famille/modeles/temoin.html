@@ -1,0 +1,27 @@
+{% extends 'base.html' %}{% set onglet = 'plus' %}
+{% import 'outils.html' as o %}
+{% block titre %}Espace témoin{% endblock %}
+{% block contenu %}
+<p class="retour"><a href="/reglages">‹ Réglages</a></p>
+<h1>L’espace témoin</h1>
+{% if temoin %}<p class="message">Cet espace est déjà un témoin.</p><p><a class="bouton" href="/">Revenir à la maison</a></p>
+{% else %}
+<p>Le témoin demande à des sociétés ce qu’elles savent d’une adresse neuve. La bonne réponse : « nous n’avons rien ».</p>
+<ul>
+<li><strong>Une boîte mail neuve</strong>, à vous, jamais donnée ailleurs.</li>
+<li><strong>Un nom inventé</strong> : jamais une vraie personne, ni un homonyme connu.</li>
+<li>5 lettres par jour, 30 en tout.</li>
+<li>Pas de relance, pas de plainte, pas de recherche de traces.</li>
+</ul>
+{% if parti %}<p class="message">Des lettres sont déjà parties d’ici. Ouvrez un autre compte pour le témoin.</p>
+{% else %}
+<div class="vrai"><p><strong>C’est définitif.</strong> Pour revenir en arrière, il faut supprimer l’espace.</p>
+<p>Le profil, la boîte reliée, les lettres préparées et les traces seront effacés.</p>
+<p>Gardez votre espace habituel pour vos vraies demandes : créez le témoin dans un autre compte.</p></div>
+<form method="post" action="/temoin">{{ o.jeton(session) }}
+<label class="case"><input type="checkbox" name="neuve" value="1" required> La boîte sera neuve et à moi, le nom sera inventé</label>
+<label class="case"><input type="checkbox" name="definitif" value="1" required> J’ai compris que c’est définitif</label>
+<button>Faire de cet espace un témoin</button></form>
+{% endif %}
+{% endif %}
+{% endblock %}

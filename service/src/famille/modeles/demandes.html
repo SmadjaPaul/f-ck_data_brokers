@@ -3,11 +3,11 @@
 {% block titre %}Fantômes{% endblock %}
 {% block contenu %}
 <h1>Vos fantômes</h1>
-<p class="aide">Chaque société qui garde vos données.</p>
+<p class="aide">{{ 'Aucune ne devrait connaître le témoin.' if temoin else 'Chaque société qui garde vos données.' }}</p>
 {% if a_confirmer %}<p><a class="bouton" href="/envois">Confirmer la chasse ({{ a_confirmer }})</a></p>{% elif a_partir %}<p><a href="/envois" class="bouton second">Voir les lettres prêtes ({{ a_partir }})</a></p>{% endif %}
 {% if demandes %}<ul class="cartes">
 {% for d in demandes %}{% set action = a_faire(d) %}
-<li class="{{ 'fini' if etat_fantome(d) == 'attrape' else '' }}"><a class="fiche" href="/demandes/{{ d.ref }}"><strong>{{ d.nom }}</strong>{{ o.pastille(etat_fantome(d)) }}
+<li class="{{ 'fini' if etat_fantome(d) == 'attrape' and not temoin else '' }}"><a class="fiche" href="/demandes/{{ d.ref }}"><strong>{{ d.nom }}</strong>{% if d.verdict %}{{ o.verdict(d.verdict) }}{% else %}{{ o.pastille(etat_fantome(d)) }}{% endif %}
 {% if action %}<small>{{ {'plainte': 'Passez aux grands moyens', 'confirmer': 'Une lettre à confirmer', 'formulaire': 'Un formulaire à remplir', 'reponse': 'Lisez sa réponse'}[action] }}</small>{% endif %}</a></li>
 {% endfor %}
 </ul>{% else %}<p>Aucun fantôme repéré pour l’instant.</p><p><a class="bouton" href="/">Revenir à la maison</a></p>{% endif %}

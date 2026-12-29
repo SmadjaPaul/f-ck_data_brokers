@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any
 
 JOUR = 86400
+TEMOIN_PAR_JOUR, TEMOIN_EN_TOUT = 5, 30  # un témoin teste les sociétés : peu de lettres
 SCHEMA = '''
 CREATE TABLE IF NOT EXISTS reglages (cle TEXT PRIMARY KEY, valeur TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS confirmations (
