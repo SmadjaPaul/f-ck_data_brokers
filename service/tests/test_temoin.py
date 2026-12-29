@@ -29,7 +29,7 @@ class Temoin(Essai):
         self.attendre()
 
     def agent(self) -> Agent:
-        return Agent(self.service, re.search(r'fam_[\w-]+', self.n.faire('/agents', {'nom': 'essai'})).group(0))  # type: ignore[union-attr]
+        return Agent(self.service, re.search(r'fam_[\w-]+', self.n.faire('/agents', {'nom': 'essai', 'niveau': 'lire preparer'})).group(0))  # type: ignore[union-attr]
 
     def actions(self, genre: str = 'personne') -> Actions:
         return Actions(self.service.comptes, self.compte('camille'), genre)  # type: ignore[arg-type]
