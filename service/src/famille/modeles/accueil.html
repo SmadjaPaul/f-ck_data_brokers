@@ -1,0 +1,35 @@
+{% extends 'base.html' %}{% set onglet = 'accueil' %}
+{% import 'outils.html' as o %}
+{% block titre %}Accueil{% endblock %}
+{% block contenu %}
+<h1>Accueil</h1>
+{% if not etat.profil %}
+<section class="etape"><h2>Commencez par votre profil</h2><p>Les courtiers en ont besoin pour retrouver vos données. Il reste dans votre espace.</p><a class="bouton" href="/profil">Remplir mon profil</a></section>
+{% elif not etat.demandes %}
+<section class="etape"><h2>Préparez vos demandes</h2><p>Le service écrit les lettres pour les courtiers actifs là où vous vivez. Rien ne part à cette étape.</p>
+<form method="post" action="/preparer">{{ o.jeton(session) }}
+<label class="case"><input type="checkbox" name="professionnels" value="1"> Ajouter les fichiers de contacts professionnels</label>
+<button>Préparer les demandes</button></form></section>
+{% else %}
+<h2>À faire</h2>
+<ul class="faire">
+{% if etat.pause %}<li><a href="/reglages">Les envois sont en pause</a></li>{% endif %}
+{% if not etat.messagerie_prete %}<li><a href="/messagerie">Reliez votre messagerie</a> pour envoyer les lettres et lire les réponses</li>{% endif %}
+{% if etat.incertains %}<li><a href="/envois">{{ etat.incertains|length }} envoi(s) incertain(s)</a> : dites s’ils sont partis</li>{% endif %}
+{% if compte.a_confirmer %}<li><a href="/envois">{{ compte.a_confirmer }} lettre(s) à relire et confirmer</a></li>{% endif %}
+{% if etat.formulaires %}<li><a href="/formulaires">{{ etat.formulaires|length }} formulaire(s) à remplir</a></li>{% endif %}
+{% if compte.reponses %}<li><a href="/reponses">{{ compte.reponses }} nouvelle(s) réponse(s)</a></li>{% endif %}
+{% if compte.plaintes %}<li><a href="/demandes">{{ compte.plaintes }} plainte(s) conseillée(s)</a></li>{% endif %}
+{% if compte.constats %}<li><a href="/radar">{{ compte.constats }} constat(s) du radar</a></li>{% endif %}
+{% if not radar.elements %}<li><a href="/radar">Activez le radar</a> pour voir ce qui est public ou a fuité</li>{% endif %}
+</ul>
+<h2>Où en sont vos demandes</h2>
+<dl class="chiffres"><div><dd>{{ compte.a_partir }}</dd><dt>prêtes à partir</dt></div><div><dd>{{ compte.attente }}</dd><dt>en attente de réponse</dt></div><div><dd>{{ compte.finies }}</dd><dt>terminées</dt></div></dl>
+<p>{{ etat.envoyes_24h }} envoi(s) sur {{ etat.plafond }} permis en 24 heures.</p>
+{% if etat.messagerie_prete %}{{ o.bouton(session, '/lancer', 'Lire mes réponses maintenant', {'operation': 'lecture'}) }}{% endif %}
+{% endif %}
+{% if etat.journal %}
+<h2>Dernières actions</h2>
+<ul class="journal">{% for j in etat.journal[:12] %}<li><time>{{ j.quand|heure }}</time> {{ j.action }}{% if j.detail %} : {{ j.detail }}{% endif %} <small>({{ j.acteur }})</small></li>{% endfor %}</ul>
+{% endif %}
+{% endblock %}

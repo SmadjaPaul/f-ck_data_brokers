@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% set onglet = 'plus' %}
+{% import 'outils.html' as o %}
+{% block titre %}Agents{% endblock %}
+{% block contenu %}
+<h1>Mes agents</h1>
+<p>Un agent peut lire votre espace, préparer des lettres et lancer ce que vous avez confirmé. Il ne peut ni confirmer, ni changer vos réglages, ni voir votre mot de passe.</p>
+{% if secret %}<section class="etape"><h2>Votre jeton, affiché une seule fois</h2><pre class="copier">{{ secret }}</pre><p>Adresse du serveur MCP :</p><pre class="copier">{{ adresse }}</pre></section>{% endif %}
+{% if jetons %}<ul class="cartes">{% for j in jetons %}<li><h2>{{ j.nom }}</h2><p>Valable jusqu’au {{ j.expire|jour }}. {% if j.utilise %}Dernière utilisation le {{ j.utilise|jour }}.{% else %}Jamais utilisé.{% endif %}</p>{{ o.bouton(session, '/agents/revoquer', 'Révoquer', {'jeton': j.id}) }}</li>{% endfor %}</ul>{% endif %}
+<h2>Ajouter un agent</h2>
+<form method="post" action="/agents">{{ o.jeton(session) }}{{ o.champ('nom', 'Nom de l’agent', requis=True, extra='maxlength="40"') }}<button>Créer un jeton</button></form>
+{% endblock %}

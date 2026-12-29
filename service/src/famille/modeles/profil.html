@@ -1,0 +1,18 @@
+{% extends 'base.html' %}{% set onglet = 'plus' %}
+{% import 'outils.html' as o %}
+{% block titre %}Profil{% endblock %}
+{% block contenu %}
+<h1>Mon profil</h1>
+<p>Ces informations figurent dans vos lettres pour que chaque société retrouve vos données. Donnez le minimum utile : ni date de naissance, ni téléphone, ni adresse postale.</p>
+{% if erreur %}<p class="message mal" role="alert">{{ erreur }}</p>{% endif %}
+<form method="post" action="/profil">{{ o.jeton(session) }}
+{{ o.champ('nom', 'Nom complet', profil.name|default(''), requis=True, extra='autocomplete="name"') }}
+{{ o.champ('courriel', 'Adresse e-mail d’envoi', profil.email|default(''), 'email', 'Les réponses arriveront ici.', True, 'autocomplete="email"') }}
+{{ o.champ('autres', 'Autres adresses e-mail à vous', profil.email2|default(''), aide='Séparées par des virgules. Seulement les vôtres : les courtiers chercheront avec.') }}
+<label class="case"><input type="checkbox" name="reponse_seule" value="1"{% if profil.reply_only|default(false) %} checked{% endif %}> L’adresse d’envoi ne sert qu’à ces demandes ; les courtiers ne la connaissent pas</label>
+<label for="c-lieu">Où vivez-vous ?</label>
+<select id="c-lieu" name="lieu" required>{% for cle, nom in lieux.items() %}<option value="{{ cle }}"{% if cle == profil.place|default('france') %} selected{% endif %}>{{ nom }}</option>{% endfor %}</select>
+{{ o.champ('ville', 'Ville', profil.city|default(''), aide='Utile si votre nom est courant.') }}
+{{ o.champ('pays', 'Pays', profil.country|default(''), aide='À remplir si vous avez choisi « autre pays ».') }}
+<button>Enregistrer</button></form>
+{% endblock %}

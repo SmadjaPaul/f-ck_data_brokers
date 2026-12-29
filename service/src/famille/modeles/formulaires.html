@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% set onglet = 'plus' %}
+{% import 'outils.html' as o %}
+{% block titre %}Formulaires{% endblock %}
+{% block contenu %}
+<h1>Formulaires à remplir</h1>
+<p>Ces sociétés n’acceptent que leur propre page. Ouvrez-la, collez le texte, puis notez l’envoi ici. Ne donnez jamais plus que ce que la société a déjà.</p>
+{% if etat.formulaires %}<ul class="cartes">{% for f in etat.formulaires %}<li><h2>{{ f.nom }}</h2>{% if f.page %}<p><a href="{{ f.page }}" rel="noreferrer noopener">Ouvrir leur page</a><br><span class="petit">{{ f.page }}</span></p>{% endif %}
+<details><summary>Texte à coller</summary><pre class="copier">{{ f.texte }}</pre></details>
+{{ o.bouton(session, '/formulaires/fait', 'C’est envoyé', {'ref': f.ref}) }}{{ o.bouton(session, '/courtiers/ecarter', 'Écarter', {'cle': f.cle}) }}</li>{% endfor %}</ul>
+{% else %}<p>Aucun formulaire en attente.</p>{% endif %}
+{% endblock %}

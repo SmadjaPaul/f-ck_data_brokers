@@ -1,0 +1,15 @@
+{% extends 'base.html' %}{% set onglet = 'plus' %}
+{% import 'outils.html' as o %}
+{% block titre %}Réglages{% endblock %}
+{% block contenu %}
+<h1>Réglages</h1>
+<form method="post" action="/reglages">{{ o.jeton(session) }}
+{{ o.champ('plafond', 'Lettres au plus par 24 heures', etat.plafond, 'number', 'Entre 1 et ' ~ plafond_max ~ '. Un petit nombre évite que votre messagerie vous prenne pour un spammeur.', True, 'min="1" max="' ~ plafond_max ~ '"') }}
+<label class="case"><input type="checkbox" name="relances_auto" value="1"{% if etat.relances_auto %} checked{% endif %}> Envoyer seul les relances après un mois, à la même adresse que la lettre que j’ai confirmée</label>
+<label class="case"><input type="checkbox" name="pause" value="1"{% if etat.pause %} checked{% endif %}> Mettre tous les envois en pause</label>
+<button>Enregistrer</button></form>
+{% if etat.taches %}<h2>Tâches automatiques</h2><ul class="journal">{% for t in etat.taches %}<li>{{ {'lecture': 'Lecture des réponses', 'relances': 'Préparation des relances', 'envoi': 'Envoi des lettres confirmées', 'radar': 'Radar'}.get(t.nom, t.nom) }} : {{ t.resultat }}, prochaine le {{ t.prochaine|heure }}</li>{% endfor %}</ul>{% endif %}
+<h2>Supprimer mon espace</h2>
+<p>Efface vos demandes, vos réglages, vos jetons et le radar. Les lettres déjà parties restent dans votre messagerie. C’est définitif.</p>
+<form method="post" action="/reglages/supprimer">{{ o.jeton(session) }}{{ o.champ('mot', 'Écrivez SUPPRIMER', requis=True, extra='autocomplete="off"') }}<button class="danger">Tout supprimer</button></form>
+{% endblock %}

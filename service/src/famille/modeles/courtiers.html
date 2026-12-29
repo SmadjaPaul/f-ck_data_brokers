@@ -1,0 +1,26 @@
+{% extends 'base.html' %}{% set onglet = 'plus' %}
+{% import 'outils.html' as o %}
+{% block titre %}Courtiers{% endblock %}
+{% block contenu %}
+<h1>Courtiers</h1>
+{% if not etat.profil %}<p>Remplissez d’abord <a href="/profil">votre profil</a>.</p>{% else %}
+<form method="get" action="/courtiers" class="recherche"><label for="q">Chercher une société</label><input id="q" name="q" type="search" value="{{ q }}"><button class="second">Chercher</button></form>
+{% if not q %}
+<p>Voici la sélection conseillée : des sociétés dont une source montre qu’elles traitent des données là où vous vivez.</p>
+<form method="post" action="/preparer">{{ o.jeton(session) }}
+<label class="case"><input type="checkbox" name="professionnels" value="1"{% if etat.professionnels %} checked{% endif %}> Ajouter les fichiers de contacts professionnels</label>
+<button>Préparer toute la sélection</button></form>
+{% endif %}
+<ul class="cartes">
+{% for c in courtiers %}
+<li><h2>{{ c.nom }}</h2>
+<p>{{ c.genre|genre }}{% if c.professionnel %} · professionnel{% endif %}{% if not c.conseille %} · hors sélection : vérifiez qu’elle a vos données{% endif %}</p>
+{% if c.site %}<p class="petit">{{ c.site }}</p>{% endif %}
+{% if c.source %}<p class="petit">Source : <a href="{{ c.source }}" rel="noreferrer noopener">page officielle</a>, lue le {{ c.verifie_le }}</p>{% endif %}
+{% if c.ecarte %}{{ o.bouton(session, '/courtiers/ecarter', 'Rétablir', {'cle': c.cle, 'retablir': '1'}) }}
+{% elif c.deja_demande %}<p>Demande déjà préparée.</p>
+{% else %}{{ o.bouton(session, '/preparer', 'Préparer', {'cle': c.cle}) }}{{ o.bouton(session, '/courtiers/ecarter', 'Écarter', {'cle': c.cle}) }}{% endif %}</li>
+{% else %}<li>Aucune société trouvée.</li>{% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

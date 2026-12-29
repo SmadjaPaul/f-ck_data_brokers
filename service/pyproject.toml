@@ -1,0 +1,22 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "famille"
+version = "0.1.0"
+description = "Service familial auto-hébergé autour de fuck_data_brokers"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = [
+    "fuck-data-brokers",
+    "starlette>=1.0,<2",
+    "uvicorn>=0.50,<1",
+    "jinja2>=3.1,<4",
+    "pyjwt[crypto]>=2.10,<3",
+    "python-multipart>=0.0.20",
+    "httpx>=0.28,<1",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/famille"]

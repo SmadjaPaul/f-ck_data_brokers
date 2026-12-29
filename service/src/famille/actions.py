@@ -1,0 +1,268 @@
+"""Ce qu'une personne, son agent ou une tâche peut faire. Le web et le MCP passent tous les deux par ici.
+
+Une instance ne vaut que pour un compte. Les actions décorées par reserve_a_la_personne refusent tout autre acteur."""
+
+from __future__ import annotations
+
+import contextlib
+import functools
+import ipaddress
+import json
+import re
+import socket
+import time
+from collections.abc import Callable
+from typing import Any, Literal, TypeVar
+
+from . import moteur
+from .comptes import Compte, Comptes
+from .dossier import Dossier
+from .erreurs import Interdit, Souci
+from .radar import service as radar
+
+Genre = Literal['personne', 'agent', 'tache']
+F = TypeVar('F', bound=Callable[..., Any])
+PORTS = {'smtp': {465, 587}, 'imap': {993, 143}}
+
+
+def reserve_a_la_personne(fonction: F) -> F:
+    @functools.wraps(fonction)
+    def garde(self: Actions, *args: Any, **kwargs: Any) -> Any:
+        if self.genre != 'personne':
+            raise Interdit('Cette action se fait par la personne elle-même, dans l’interface web : ' + self.comptes.config.url)
+        return fonction(self, *args, **kwargs)
+    return garde  # type: ignore[return-value]
+
+
+def adresses_publiques(hote: str, port: int) -> bool:
+    try:
+        trouvees = {r[4][0] for r in socket.getaddrinfo(hote, port, type=socket.SOCK_STREAM)}
+    except OSError:
+        raise Souci('Serveur introuvable : ' + hote) from None
+    return bool(trouvees) and all(ipaddress.ip_address(str(a).split('%')[0]).is_global for a in trouvees)
+
+
+class Actions:
+    def __init__(self, comptes: Comptes, compte: Compte, genre: Genre, agent: str = '') -> None:
+        self.comptes, self.compte, self.genre = comptes, compte, genre
+        self.acteur = {'personne': 'vous', 'tache': 'tâche planifiée', 'agent': 'agent ' + agent}[genre]
+
+    def _dossier(self) -> Dossier:
+        return self.comptes.dossier(self.compte.id)
+
+    def _moteur(self, action: str, messagerie: bool = False, delai: int = 120, **args: Any) -> Any:
+        with contextlib.nullcontext() if action in moteur.LECTURES else self.comptes.verrou(self.compte.id):
+            return moteur.appeler(self.comptes.dossier_de(self.compte.id), action, args, self._messagerie() if messagerie else None, delai)
+
+    def noter(self, action: str, detail: str = '') -> None:
+        with self._dossier() as d:
+            d.noter(self.acteur, action, detail)
+
+    # Lecture
+    def etat(self) -> dict[str, Any]:
+        vue = self._moteur('vue')
+        with self._dossier() as d:
+            vue.update(messagerie_prete=d.reglage('messagerie') is not None, plafond=self.plafond(d), relances_auto=d.reglage('relances_auto', True), pause=d.reglage('pause', False),
+                       reponses=d.lignes('SELECT * FROM reponses ORDER BY recu DESC, id DESC LIMIT 100'), journal=d.lignes('SELECT * FROM journal ORDER BY id DESC LIMIT 30'),
+                       taches=d.lignes('SELECT * FROM taches ORDER BY nom'))
+        return vue
+
+    def demande(self, ref: str) -> dict[str, Any]:
+        return self._moteur('demande', ref=ref)
+
+    def plainte(self, ref: str) -> dict[str, Any]:
+        return self._moteur('plainte', ref=ref)
+
+    def chercher(self, texte: str = '') -> dict[str, Any]:
+        return self._moteur('chercher', texte=texte)
+
+    # Préparation : permise à un agent, ne fait rien partir
+    def definir_profil(self, **champs: Any) -> dict[str, Any]:
+        with self._dossier() as d:
+            boite = d.reglage('messagerie')
+        if boite and boite['adresse'].lower() != str(champs.get('courriel', '')).strip().lower():
+            raise Souci('Votre messagerie est reliée à une autre adresse. Changez-la d’abord dans « Messagerie ».')
+        fait = self._moteur('profil', **champs)
+        self.noter('profil enregistré')
+        return fait
+
+    def preparer(self, professionnels: bool | None = None, cles: list[str] | None = None) -> dict[str, Any]:
+        fait = self._moteur('preparer', professionnels=professionnels, cles=cles)
+        self.noter('demandes préparées', str(len(fait['preparees'])))
+        return fait
+
+    def ecarter(self, cle: str, retablir: bool = False) -> dict[str, Any]:
+        fait = self._moteur('ecarter', cle=cle, retablir=retablir)
+        self.noter('courtier rétabli' if retablir else 'courtier écarté', fait['nom'])
+        return fait
+
+    def relancer(self) -> dict[str, Any]:
+        return self._moteur('relancer')
+
+    def lire_boite(self) -> dict[str, Any]:
+        fait = self._moteur('lire_boite', messagerie=True, delai=600)
+        if fait['lues']:
+            self.noter('réponses lues', str(fait['lues']))
+        return fait
+
+    def envoyer(self) -> dict[str, Any]:
+        """Fait partir ce que la personne a déjà confirmé. Le sous-processus revérifie chaque lettre."""
+        with self._dossier() as d:
+            if d.reglage('pause', False):
+                raise Souci('Les envois sont en pause.')
+            plafond = self.plafond(d)
+        fait = self._moteur('envoyer', messagerie=True, delai=900, plafond=plafond)
+        if fait['parties'] or fait['refusees']:
+            self.noter('lettres envoyées', f"{fait['parties']} parties, {fait['refusees']} refusées")
+        if fait['arret']:
+            raise Souci(f"{fait['parties']} lettre(s) parties, puis arrêt. {fait['arret']}")
+        return fait
+
+    # Décision : la personne seule
+    @reserve_a_la_personne
+    def confirmer(self, choix: list[tuple[str, str, str]]) -> int:
+        """Chaque choix porte l'empreinte affichée. Si la lettre a changé entre-temps, rien n'est confirmé pour elle."""
+        file = {(i['ref'], i['label']): i for i in self._moteur('vue')['file']}
+        bons = [(r, l, e) for r, l, e in choix if (r, l) in file and file[r, l]['empreinte'] == e]
+        with self._dossier() as d:
+            for ref, libelle, trace in bons:
+                d.confirmer(ref, libelle, trace)
+            d.noter(self.acteur, 'envoi confirmé', f'{len(bons)} lettre(s)')
+        if len(bons) < len(choix):
+            raise Souci(f'{len(choix) - len(bons)} lettre(s) ont changé depuis l’affichage et restent à confirmer. Les autres sont confirmées.')
+        return len(bons)
+
+    @reserve_a_la_personne
+    def retirer_confirmation(self, ref: str, libelle: str) -> None:
+        with self._dossier() as d:
+            d.retirer_confirmation(ref, libelle)
+            d.noter(self.acteur, 'confirmation retirée', ref)
+
+    @reserve_a_la_personne
+    def ecarter_courrier(self, ref: str, libelle: str) -> None:
+        self._moteur('ecarter_courrier', ref=ref, libelle=libelle)
+        self.noter('courrier abandonné', ref)
+
+    @reserve_a_la_personne
+    def marquer_envoye(self, ref: str, libelle: str = 'request') -> None:
+        self._moteur('marquer_envoye', ref=ref, libelle=libelle)
+        self.noter('envoi fait par vous-même', ref)
+
+    @reserve_a_la_personne
+    def trancher(self, envoi: int, parti: bool) -> None:
+        self._moteur('trancher', envoi=envoi, parti=parti)
+        self.noter('envoi incertain réglé', 'parti' if parti else 'pas parti')
+
+    @reserve_a_la_personne
+    def classer(self, ref: str, issue: str) -> None:
+        self._moteur('classer', ref=ref, issue=issue)
+        self.noter('réponse classée', ref)
+
+    @reserve_a_la_personne
+    def marquer_lu(self, reponse: int) -> None:
+        with self._dossier() as d:
+            d.base.execute('UPDATE reponses SET lu = 1 WHERE id = ?', (reponse,))
+
+    @reserve_a_la_personne
+    def plainte_deposee(self, ref: str) -> None:
+        self._moteur('plainte', ref=ref)  # refuse une demande inconnue ou trop récente
+        with self._dossier() as d:
+            d.base.execute('INSERT OR IGNORE INTO plaintes VALUES (?, ?)', (ref, int(time.time())))
+            d.noter(self.acteur, 'plainte déposée', ref)
+
+    # Réglages : la personne seule
+    def plafond(self, d: Dossier) -> int:
+        return min(int(d.reglage('plafond', 20)), self.comptes.config.plafond_max)
+
+    @reserve_a_la_personne
+    def regler(self, plafond: int, relances_auto: bool, pause: bool) -> None:
+        if not 1 <= plafond <= self.comptes.config.plafond_max:
+            raise Souci(f'Le plafond va de 1 à {self.comptes.config.plafond_max} lettres par jour.')
+        with self._dossier() as d:
+            d.regler('plafond', plafond)
+            d.regler('relances_auto', relances_auto)
+            d.regler('pause', pause)
+            d.noter(self.acteur, 'réglages changés')
+
+    def _messagerie(self) -> dict[str, Any]:
+        with self._dossier() as d:
+            boite = d.reglage('messagerie')
+        if not boite:
+            raise Souci('Reliez d’abord votre messagerie.')
+        secret = json.loads(self.comptes.config.coffre.decrypt(boite['secret'].encode()))
+        if secret['compte'] != self.compte.id:  # un secret copié d'un dossier à l'autre ne s'ouvre pas
+            raise Souci('Ces réglages de messagerie ne sont pas les vôtres. Saisissez-les de nouveau.')
+        self._verifier_serveurs(boite)
+        return {**{c: boite[c] for c in ('smtp_hote', 'smtp_port', 'smtp_securite', 'imap_hote', 'imap_port', 'imap_securite', 'utilisateur')},
+                'mot_de_passe': secret['mot_de_passe'], 'ca': self.comptes.config.ca_messagerie}
+
+    def _verifier_serveurs(self, boite: dict[str, Any]) -> None:
+        for protocole in ('smtp', 'imap'):
+            hote, port = boite[protocole + '_hote'], int(boite[protocole + '_port'])
+            if not re.fullmatch(r'[a-z0-9-]+(?:\.[a-z0-9-]+)*', hote):
+                raise Souci('Nom de serveur invalide.')
+            if not self.comptes.config.messagerie_privee and (port not in PORTS[protocole] or not adresses_publiques(hote, port)):
+                raise Souci('Ce serveur n’est pas une messagerie publique sur un port habituel (465 ou 587, 993 ou 143).')
+
+    @reserve_a_la_personne
+    def relier_messagerie(self, smtp_hote: str, smtp_port: int, imap_hote: str, imap_port: int, utilisateur: str, mot_de_passe: str) -> None:
+        profil = self._moteur('vue')['profil']
+        if not profil:
+            raise Souci('Remplissez d’abord votre profil.')
+        if not mot_de_passe:
+            raise Souci('Saisissez le mot de passe d’application.')
+        boite = {'adresse': profil['email'], 'smtp_hote': smtp_hote.strip().lower(), 'smtp_port': smtp_port, 'smtp_securite': 'ssl' if smtp_port == 465 else 'starttls',
+                 'imap_hote': imap_hote.strip().lower(), 'imap_port': imap_port, 'imap_securite': 'starttls' if imap_port == 143 else 'ssl', 'utilisateur': utilisateur.strip() or profil['email']}
+        self._verifier_serveurs(boite)
+        essai = {**boite, 'mot_de_passe': mot_de_passe, 'ca': self.comptes.config.ca_messagerie}
+        moteur.appeler(self.comptes.dossier_de(self.compte.id), 'tester_messagerie', {}, essai, 90)
+        boite['secret'] = self.comptes.config.coffre.encrypt(json.dumps({'compte': self.compte.id, 'mot_de_passe': mot_de_passe}).encode()).decode()
+        with self._dossier() as d:
+            d.regler('messagerie', boite)
+            d.noter(self.acteur, 'messagerie reliée')
+
+    @reserve_a_la_personne
+    def oublier_messagerie(self) -> None:
+        with self._dossier() as d:
+            d.base.execute("DELETE FROM reglages WHERE cle = 'messagerie'")
+            d.noter(self.acteur, 'messagerie oubliée')
+
+    @reserve_a_la_personne
+    def tout_supprimer(self) -> None:
+        self.comptes.supprimer(self.compte.id)
+
+    # Radar
+    def radar(self) -> dict[str, Any]:
+        with self._dossier() as d:
+            return radar.tableau(d, self.comptes.config)
+
+    def analyser(self) -> dict[str, Any]:
+        with self.comptes.verrou(self.compte.id), self._dossier() as d:
+            return radar.analyser(d, self.comptes.config)
+
+    @reserve_a_la_personne
+    def surveiller(self, genre: str, valeur: str) -> None:
+        with self._dossier() as d:
+            radar.ajouter(d, self.comptes.config, genre, valeur)
+            d.noter(self.acteur, 'surveillance demandée', genre)
+
+    @reserve_a_la_personne
+    def prouver(self, surveille: int, code: str = '') -> None:
+        with self.comptes.verrou(self.compte.id), self._dossier() as d:
+            radar.prouver(d, self.comptes.config, surveille, code)
+            d.noter(self.acteur, 'possession prouvée')
+
+    @reserve_a_la_personne
+    def accorder(self, surveille: int, accord: bool) -> None:
+        with self._dossier() as d:
+            radar.accorder(d, surveille, accord)
+
+    @reserve_a_la_personne
+    def ne_plus_surveiller(self, surveille: int) -> None:
+        with self._dossier() as d:
+            radar.retirer(d, surveille)
+
+    @reserve_a_la_personne
+    def traiter(self, constat: int, traite: bool) -> None:
+        with self._dossier() as d:
+            radar.traiter(d, constat, traite)

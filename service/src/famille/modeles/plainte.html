@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% set onglet = 'demandes' %}
+{% import 'outils.html' as o %}
+{% block titre %}Plainte{% endblock %}
+{% block contenu %}
+<h1>Plainte contre {{ p.nom }}</h1>
+{% if p.cnil %}<ol><li>Relisez et complétez le texte ci-dessous.</li><li>Réunissez la demande, les relances et les réponses depuis votre messagerie.</li><li>Déposez le tout sur le <a href="https://www.cnil.fr/fr/plaintes" rel="noreferrer noopener">site de la CNIL</a>. C’est gratuit.</li></ol>
+{% else %}<p>Autorité compétente : {{ p.autorite }}. {{ p.comment }}</p>{% endif %}
+<p>Le service n’envoie rien lui-même.</p>
+<pre class="copier">{{ p.texte }}</pre>
+{{ o.bouton(session, '/demandes/' ~ p.ref ~ '/plainte', 'J’ai déposé la plainte') }}
+{% endblock %}

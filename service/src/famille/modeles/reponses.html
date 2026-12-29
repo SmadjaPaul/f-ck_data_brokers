@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% set onglet = 'plus' %}
+{% import 'outils.html' as o %}
+{% block titre %}Réponses{% endblock %}
+{% block contenu %}
+<h1>Réponses reçues</h1>
+<p>Le service lit les réponses avec des règles fixes et n’ouvre aucun lien. Le message complet est dans votre messagerie. Méfiez-vous d’un message qui demande un mot de passe ou un paiement.</p>
+{% if etat.reponses %}<ul class="cartes">{% for r in etat.reponses %}<li class="{{ 'fini' if r.lu else '' }}"><h2><a href="/demandes/{{ r.ref }}">{{ r.courtier }}</a></h2><p>{{ r.recu|jour }} : {{ r.genre|dit }}</p><p class="petit">Objet reçu : {{ r.objet }}</p>
+{% if not r.lu %}{{ o.bouton(session, '/reponses/lu', 'Marquer comme lue', {'reponse': r.id}) }}{% endif %}</li>{% endfor %}</ul>
+{% else %}<p>Aucune réponse pour l’instant.</p>{% endif %}
+{% endblock %}

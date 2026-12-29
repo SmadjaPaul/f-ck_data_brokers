@@ -1,0 +1,14 @@
+{% macro jeton(session) %}<input type="hidden" name="csrf" value="{{ session.csrf }}">{% endmacro %}
+{% macro bouton(session, chemin, texte, champs={}, classe='second') %}
+<form method="post" action="{{ chemin }}" class="ligne">{{ jeton(session) }}{% for nom, valeur in champs.items() %}<input type="hidden" name="{{ nom }}" value="{{ valeur }}">{% endfor %}<button class="{{ classe }}">{{ texte }}</button></form>
+{% endmacro %}
+{% macro champ(nom, texte, valeur='', type='text', aide='', requis=False, extra='') %}
+<label for="c-{{ nom }}">{{ texte }}{% if not requis %} <small>(facultatif)</small>{% endif %}</label>
+<input id="c-{{ nom }}" name="{{ nom }}" type="{{ type }}" value="{{ valeur }}"{% if requis %} required{% endif %}{% if aide %} aria-describedby="a-{{ nom }}"{% endif %} {{ extra|safe }}>
+{% if aide %}<p class="aide" id="a-{{ nom }}">{{ aide }}</p>{% endif %}
+{% endmacro %}
+{% macro lettre(i) %}
+<details><summary>Lire la lettre</summary>
+<dl><dt>De</dt><dd>{{ i.de }}</dd><dt>À</dt><dd>{{ i.to }}</dd><dt>Objet</dt><dd>{{ i.subject }}</dd></dl>
+<pre>{{ i.body }}</pre></details>
+{% endmacro %}

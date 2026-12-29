@@ -1,0 +1,21 @@
+{% extends 'base.html' %}{% set onglet = 'demandes' %}
+{% import 'outils.html' as o %}
+{% block titre %}{{ d.nom }}{% endblock %}
+{% block contenu %}
+<h1>{{ d.nom }}</h1>
+<p><strong>{{ d.etat }}</strong>{% if d.en_retard %} · délai dépassé{% endif %}</p>
+{% if d.envoyee_le %}<p>Envoyée le {{ d.envoyee_le|jour }}. {% if not d.clos and d.echeance %}Réponse attendue avant le {{ d.echeance|jour }}.{% endif %}</p>{% endif %}
+{% if d.reference_courtier %}<p>Leur référence : {{ d.reference_courtier }}</p>{% endif %}
+{% if d.plainte_deposee_le %}<p>Plainte déposée le {{ d.plainte_deposee_le|jour }}.</p>
+{% elif d.plainte %}<p><a class="bouton" href="/demandes/{{ d.ref }}/plainte">Préparer une plainte</a></p>{% if d.plainte == 'possible' %}<p class="aide">Mieux vaut envoyer d’abord une relance.</p>{% endif %}{% endif %}
+{% if d.file %}<h2>Courriers en attente</h2><ul class="cartes">{% for i in d.file %}<li>{{ i.libelle_fr }} : {{ 'prête à partir' if i.autorise else 'à confirmer' }} {{ o.lettre(i) }}</li>{% endfor %}</ul><p><a href="/envois">Voir les envois</a></p>{% endif %}
+{% if d.reponses %}<h2>Réponses</h2><ul class="journal">{% for r in d.reponses %}<li><time>{{ r.recu|jour }}</time> {{ r.genre|dit }}<br><span class="petit">Objet reçu : {{ r.objet }}</span></li>{% endfor %}</ul>{% endif %}
+{% if d.envois %}<h2>Envois</h2><ul class="journal">{% for e in d.envois %}<li><time>{{ e.debut|heure }}</time> à {{ e.destinataire }} : {{ {'parti': 'parti', 'refuse': 'refusé par le serveur', 'incertain': 'incertain', 'pas_parti': 'pas parti', 'en_cours': 'en cours'}[e.etat] }}</li>{% endfor %}</ul>{% endif %}
+<h2>Texte de la demande</h2>
+<details><summary>{{ d.objet }}</summary><pre>{{ d.corps }}</pre></details>
+{% if d.envoyee_le and not d.clos %}
+<h2>Vous avez lu leur réponse ?</h2>
+<p>Si le service ne l’a pas comprise, dites ce qu’elle vaut.</p>
+<form method="post" action="/demandes/{{ d.ref }}/classer">{{ o.jeton(session) }}<label for="issue">La société</label><select id="issue" name="issue"><option value="done">a supprimé mes données</option><option value="no_record">n’a rien sur moi</option><option value="suppressed">a enregistré mon opposition</option><option value="refused">refuse</option></select><button class="second">Enregistrer</button></form>
+{% endif %}
+{% endblock %}

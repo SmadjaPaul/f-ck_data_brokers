@@ -1,0 +1,19 @@
+{% extends 'base.html' %}{% set onglet = 'plus' %}
+{% import 'outils.html' as o %}
+{% block titre %}Messagerie{% endblock %}
+{% block contenu %}
+<h1>Messagerie</h1>
+{% if not etat.profil %}<p>Remplissez d’abord <a href="/profil">votre profil</a>.</p>{% else %}
+<p>Les lettres partent de {{ etat.profil.email }}. Créez un <strong>mot de passe d’application</strong> chez votre fournisseur ; ne donnez pas votre mot de passe habituel. Il est chiffré ici et vous pouvez le révoquer à tout moment.</p>
+{% if etat.messagerie_prete %}<p class="message bien">Messagerie reliée.</p>{{ o.bouton(session, '/messagerie/oublier', 'Oublier ma messagerie') }}{% endif %}
+{% if erreur %}<p class="message mal" role="alert">{{ erreur }}</p>{% endif %}
+<form method="post" action="/messagerie" autocomplete="off">{{ o.jeton(session) }}
+{{ o.champ('smtp_hote', 'Serveur d’envoi (SMTP)', saisie.smtp_hote|default(''), requis=True, extra='autocapitalize="none" placeholder="smtp.example.com"') }}
+{{ o.champ('smtp_port', 'Port d’envoi', saisie.smtp_port|default('465'), requis=True, extra='inputmode="numeric"') }}
+{{ o.champ('imap_hote', 'Serveur de réception (IMAP)', saisie.imap_hote|default(''), requis=True, extra='autocapitalize="none" placeholder="imap.example.com"') }}
+{{ o.champ('imap_port', 'Port de réception', saisie.imap_port|default('993'), requis=True, extra='inputmode="numeric"') }}
+{{ o.champ('utilisateur', 'Identifiant', saisie.utilisateur|default(''), aide='Vide : votre adresse e-mail.', extra='autocapitalize="none"') }}
+{{ o.champ('mot_de_passe', 'Mot de passe d’application', '', 'password', requis=True, extra='autocomplete="new-password"') }}
+<button>Tester et enregistrer</button></form>
+<p class="aide">Le test se connecte aux deux serveurs. Il n’envoie rien et ne lit rien.</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends 'base.html' %}{% set onglet = 'envois' %}
+{% import 'outils.html' as o %}
+{% block titre %}À confirmer{% endblock %}
+{% block contenu %}
+<h1>Envois</h1>
+{% if etat.incertains %}
+<section class="alerte"><h2>Envois incertains</h2><p>Le service s’est arrêté ou la messagerie s’est coupée pendant ces envois. Regardez dans vos messages envoyés, puis choisissez. Rien ne sera renvoyé avant votre réponse.</p>
+<ul class="cartes">{% for e in etat.incertains %}<li><h3>{{ noms.get(e.ref, e.ref) }}</h3><p>{{ e.debut|heure }}, à {{ e.destinataire }}</p>
+{{ o.bouton(session, '/envois/trancher', 'Elle est partie', {'envoi': e.id, 'parti': '1'}) }}{{ o.bouton(session, '/envois/trancher', 'Elle n’est pas partie', {'envoi': e.id, 'parti': '0'}) }}</li>{% endfor %}</ul></section>
+{% endif %}
+<h2>À relire et confirmer ({{ a_confirmer|length }})</h2>
+{% if a_confirmer %}
+<p>Chaque société cochée recevra votre nom et votre adresse e-mail. Décochez celles à qui vous ne voulez pas écrire.</p>
+<form method="post" action="/envois/confirmer">{{ o.jeton(session) }}
+<ul class="cartes">
+{% for i in a_confirmer %}
+<li><label class="case"><input type="checkbox" name="lettre" value="{{ i.ref }}|{{ i.label }}|{{ i.empreinte }}" checked> <strong>{{ i.fiche.nom }}</strong></label>
+<p>{{ i.libelle_fr }} · {{ i.fiche.genre|genre }}<br><span class="petit">à {{ i.to }}</span></p>{{ o.lettre(i) }}</li>
+{% endfor %}
+</ul>
+<div class="valider"><label class="case"><input type="checkbox" name="relu" value="1" required> J’ai relu la liste</label><button>Confirmer l’envoi</button></div></form>
+{% if a_confirmer|rejectattr('label', 'equalto', 'request')|list %}
+<h3>Ne pas répondre</h3>
+<ul class="cartes">{% for i in a_confirmer if i.label != 'request' %}<li>{{ i.fiche.nom }} : {{ i.libelle_fr }} {{ o.bouton(session, '/envois/abandonner', 'Abandonner ce courrier', {'ref': i.ref, 'libelle': i.label}) }}</li>{% endfor %}</ul>
+{% endif %}
+{% else %}<p>Rien à confirmer. <a href="/courtiers">Voir les courtiers</a></p>{% endif %}
+{% if prets %}
+<h2>Prêtes à partir ({{ prets|length }})</h2>
+<p>{{ etat.envoyes_24h }} envoi(s) sur {{ etat.plafond }} permis en 24 heures. Le reste attendra.</p>
+{% if not etat.messagerie_prete %}<p><a href="/messagerie">Reliez votre messagerie</a> pour les envoyer.</p>{% else %}{{ o.bouton(session, '/lancer', 'Envoyer maintenant', {'operation': 'envoi'}, '') }}{% endif %}
+<ul class="cartes">{% for i in prets %}<li><strong>{{ i.fiche.nom }}</strong><p>{{ i.libelle_fr }}{% if i.relance_auto and not i.confirme %} · automatique, voir <a href="/reglages">Réglages</a>{% endif %}</p>{{ o.lettre(i) }}
+{% if i.confirme %}{{ o.bouton(session, '/envois/retirer', 'Retirer ma confirmation', {'ref': i.ref, 'libelle': i.label}) }}{% else %}{{ o.bouton(session, '/envois/abandonner', 'Abandonner cette relance', {'ref': i.ref, 'libelle': i.label}) }}{% endif %}</li>{% endfor %}</ul>
+{% endif %}
+{% endblock %}

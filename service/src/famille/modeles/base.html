@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block titre %}Mes données{% endblock %} · Service familial</title>
+<link rel="stylesheet" href="/statique/style.css">
+</head>
+<body>
+<a class="saut" href="#contenu">Aller au contenu</a>
+{% if session %}
+<header class="haut"><strong>Mes données</strong><span>{{ session.compte.nom }}</span></header>
+<nav aria-label="Principal">
+{% for cle, chemin, nom in [('accueil', '/', 'Accueil'), ('envois', '/envois', 'À confirmer'), ('demandes', '/demandes', 'Demandes'), ('radar', '/radar', 'Radar'), ('plus', '/plus', 'Plus')] %}
+<a href="{{ chemin }}"{% if (onglet|default('')) == cle %} aria-current="page"{% endif %}>{{ nom }}</a>
+{% endfor %}
+</nav>
+{% endif %}
+<main id="contenu">
+{% if message %}<p class="message {{ message[0] }}" role="status">{{ message[1] }}</p>{% endif %}
+{% if en_cours %}<p class="message" role="status">En cours : {{ en_cours|join(', ') }}. <a href="">Actualiser</a></p>{% endif %}
+{% block contenu %}{% endblock %}
+</main>
+</body>
+</html>
