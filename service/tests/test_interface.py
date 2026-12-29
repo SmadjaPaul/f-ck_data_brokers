@@ -72,3 +72,7 @@ class Interface(Essai):
         n.faire('/radar/signaler', {'url': 'https://forum.example.org/1', 'titre': 'Une page', 'contenu': ['adresse']})
         for chemin in ('/', '/demandes', '/demandes/' + ref, '/radar'):
             self.assertIsNone(SIGLES.search(visible(n.lire(chemin))), chemin)
+
+    def test_le_navigateur_garde_l_origine_des_formulaires(self) -> None:
+        """Avec « no-referrer », un vrai navigateur envoie « Origin: null » et tous les boutons sont refusés."""
+        self.assertEqual(self.navigateur().web.get('/').headers['referrer-policy'], 'same-origin')
