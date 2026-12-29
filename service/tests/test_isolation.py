@@ -55,6 +55,10 @@ class Isolation(Essai):
         self.assertEqual(self.messagerie.recus, [])
         self.assertTrue(self.agents[0].appeler('etat')['profil_rempli'])  # le jeton de Camille marche toujours
 
+    def test_le_navigateur_garde_l_origine_des_formulaires(self) -> None:
+        """Avec « no-referrer », un vrai navigateur envoie « Origin: null » et chaque bouton est refusé."""
+        self.assertEqual(self.a.web.get('/').headers['referrer-policy'], 'same-origin')
+
     def test_un_mot_de_passe_copie_ne_s_ouvre_pas(self) -> None:
         self.relier(self.a)
         with self.service.comptes.dossier(self.compte('camille').id) as d:
