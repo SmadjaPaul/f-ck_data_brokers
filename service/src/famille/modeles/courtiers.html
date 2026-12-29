@@ -23,5 +23,8 @@
 {% else %}{{ o.bouton(session, '/preparer', 'Préparer', {'cle': c.cle}) }}{{ o.bouton(session, '/courtiers/ecarter', 'Écarter', {'cle': c.cle}) }}{% endif %}</li>
 {% else %}<li>Aucune société trouvée.</li>{% endfor %}
 </ul>
+{% if sites %}<h2>À faire vous-même</h2>
+<p>Ces sites n’attendent pas de lettre. Suivez leur démarche, pas à pas.</p>
+<ul class="menu">{% for s in sites %}<li><a href="/courtiers/{{ s.cle|urlencode }}">{{ s.nom }}</a></li>{% endfor %}</ul>{% endif %}
 {% endif %}
 {% endblock %}

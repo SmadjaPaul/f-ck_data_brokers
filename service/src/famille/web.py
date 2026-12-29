@@ -85,8 +85,8 @@ def profil(c: Contexte) -> Response:
 
 def courtiers(c: Contexte) -> Response:
     etat = c.actions.etat()
-    trouves = c.actions.chercher(c.texte('q')[:100])['courtiers'] if etat['profil'] else []
-    return c.rendre('courtiers.html', etat=etat, courtiers=trouves, q=c.texte('q')[:100])
+    trouves = c.actions.chercher(c.texte('q')[:100]) if etat['profil'] else {'courtiers': [], 'a_faire_soi_meme': []}
+    return c.rendre('courtiers.html', etat=etat, courtiers=trouves['courtiers'], sites=trouves['a_faire_soi_meme'], q=c.texte('q')[:100])
 
 
 def _fiche(c: Contexte, statut: int = 200, saisie: dict[str, str] | None = None, erreur: str = '') -> Response:

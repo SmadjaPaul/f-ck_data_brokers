@@ -87,7 +87,7 @@ def _fait(methode: str) -> Callable[..., Any]:
 OUTILS: dict[str, tuple[str, dict[str, Any], list[str], bool, Callable[..., Any]]] = {
     'etat': ('Où en est la personne : demandes, réponses, ce qui attend sa décision.', {}, [], True, etat),
     'lire_demande': ('Le détail d’une demande et de ses lettres.', {'ref': TEXTE}, ['ref'], True, lire_demande),
-    'chercher_courtier': ('Cherche un courtier par son nom. Sans texte : la sélection conseillée pour le lieu de la personne.', {'texte': TEXTE}, [], True, lambda a, f, texte='': a.chercher(texte)),
+    'chercher_courtier': ('Cherche un courtier par son nom. Sans texte : la sélection conseillée pour le lieu de la personne. « a_faire_soi_meme » : des sites sans lettre automatique ; suivez leur fiche avec la personne.', {'texte': TEXTE}, [], True, lambda a, f, texte='': a.chercher(texte)),
     'fiche_courtier': ('Comment s’y prendre avec un courtier : démarche, difficultés et parades, notes apprises. À lire avant de préparer ou de répondre.', {'cle': TEXTE}, ['cle'], True, fiche_courtier),
     'noter_obstacle': ('Note ce qui a été constaté chez un courtier, sans aucune donnée personnelle. La note reste privée : la personne décide seule du partage.',
                        {'cle': TEXTE, 'obstacle': {'type': 'string', 'enum': list(fiches.OBSTACLES)}, 'texte': {**TEXTE, 'description': '300 caractères au plus'}, 'source': {**TEXTE, 'description': 'page publique en https, facultative'}},

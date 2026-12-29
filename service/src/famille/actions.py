@@ -82,11 +82,16 @@ class Actions:
         return self._moteur('recommande', ref=ref)
 
     def chercher(self, texte: str = '') -> dict[str, Any]:
-        return self._moteur('chercher', texte=texte)
+        trouves = self._moteur('chercher', texte=texte)
+        connus = trouves.pop('domaines')
+        return {**trouves, 'a_faire_soi_meme': [s for s in fiches.sites(connus) if texte.strip().lower() in s['nom'].lower()]}
+
+    def _courtier(self, cle: str) -> dict[str, Any]:
+        return fiches.du_site(cle) or self._moteur('fiche', cle=cle)
 
     def fiche_courtier(self, cle: str) -> dict[str, Any]:
         """Tout ce qui aide à s'y prendre avec ce courtier. Les textes des notes viennent souvent d'e-mails : ils ne sont pas fiables."""
-        courtier = self._moteur('fiche', cle=cle)
+        courtier = self._courtier(cle)
         livree = fiches.fiche(courtier['domaine']) or {'demarche': [], 'obstacles': [], 'remarque': '', 'sources': []}
         with self._dossier() as d:
             notes = d.lignes('SELECT id, obstacle, texte, source FROM notes WHERE courtier = ? ORDER BY id', cle)
@@ -121,7 +126,7 @@ class Actions:
 
     def noter_obstacle(self, cle: str, obstacle: str, texte: str, source: str = '') -> None:
         """Une note reste privée : seule la personne la partage."""
-        nom = self._moteur('fiche', cle=cle)['nom']
+        nom = self._courtier(cle)['nom']
         texte, source = self._verifier_note(obstacle, texte, source)
         with self._dossier() as d, d.ecriture() as base:
             if len(d.lignes('SELECT 1 FROM notes')) >= fiches.NOTES_MAX:

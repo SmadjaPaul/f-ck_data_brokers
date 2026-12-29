@@ -192,7 +192,8 @@ def chercher(state: Any, dossier: Dossier, texte: str = '') -> dict[str, Any]:
     demandees = {d['broker'] for d in state['requests'].values()}
     trouvees = [{**fiche(state, c), 'conseille': c in choisies, 'deja_demande': c in demandees} for c, b in regions.available(state).items()
                 if voulu in b['name'].lower() and not c.startswith(('app-', 'tel-')) and not b.get('left_out') and laws.covers(state['profile']['place'], b, c) and (voulu or c in choisies)]
-    return {'courtiers': sorted(trouvees, key=lambda f: (not f['conseille'], f['nom'].lower()))[:100]}
+    return {'courtiers': sorted(trouvees, key=lambda f: (not f['conseille'], f['nom'].lower()))[:100],
+            'domaines': sorted({domaine_de(b) for b in regions.available(state).values()} - {''})}
 
 
 def ecarter(state: Any, dossier: Dossier, cle: str, retablir: bool = False) -> dict[str, Any]:
