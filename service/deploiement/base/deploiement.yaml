@@ -1,0 +1,73 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: famille
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: famille-donnees
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: famille
+spec:
+  # Une seule copie, toujours : les verrous et les tâches planifiées vivent dans un seul processus.
+  replicas: 1
+  strategy:
+    type: Recreate
+  template:
+    spec:
+      serviceAccountName: famille
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: famille
+          image: famille
+          envFrom:
+            - configMapRef: {name: famille}
+            - secretRef: {name: famille}
+          ports:
+            - {name: web, containerPort: 8080}
+            - {name: interne, containerPort: 9090}
+          startupProbe:
+            httpGet: {path: /readyz, port: interne}
+            periodSeconds: 2
+            failureThreshold: 30
+          readinessProbe:
+            httpGet: {path: /readyz, port: interne}
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet: {path: /healthz, port: interne}
+            periodSeconds: 30
+            timeoutSeconds: 3
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {memory: 512Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - {name: donnees, mountPath: /data}
+      volumes:
+        - name: donnees
+          persistentVolumeClaim:
+            claimName: famille-donnees

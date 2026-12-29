@@ -1,0 +1,10 @@
+**
+!pyproject.toml
+!README.md
+!LICENSE
+!src
+!service
+service/tests
+service/deploiement
+**/__pycache__
+**/*.egg-info

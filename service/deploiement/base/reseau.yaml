@@ -1,0 +1,52 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: famille
+spec:
+  ports:
+    - {name: web, port: 80, targetPort: web}
+---
+# Les métriques ont leur propre service, pour ne jamais passer par l'entrée publique.
+apiVersion: v1
+kind: Service
+metadata:
+  name: famille-interne
+  annotations:
+    prometheus.io/scrape: 'true'
+    prometheus.io/port: '9090'
+spec:
+  ports:
+    - {name: interne, port: 9090, targetPort: interne}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: famille
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    # À adapter : l'espace de noms de votre entrée HTTP, puis celui de Prometheus.
+    - from:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: ingress}
+      ports: [{port: web}]
+    - from:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: monitoring}
+      ports: [{port: interne}]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: kube-system}
+      ports: [{port: 53, protocol: UDP}, {port: 53, protocol: TCP}]
+    # Internet seulement, sur les ports de la connexion, du radar et de la messagerie.
+    # Un émetteur OIDC hébergé dans la grappe demande une règle de plus.
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16, 100.64.0.0/10]
+        - ipBlock:
+            cidr: ::/0
+            except: ['fc00::/7', 'fe80::/10']
+      ports: [{port: 443}, {port: 465}, {port: 587}, {port: 993}, {port: 143}]

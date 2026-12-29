@@ -1,0 +1,20 @@
+# Un exemple à copier hors de ce dépôt public : les réglages de la famille n'ont rien à y faire.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: famille
+resources:
+  - espace.yaml
+  - ../base
+  - entree.yaml
+images:
+  - name: famille
+    newName: registre.example.org/famille
+    newTag: 0.1.0
+configMapGenerator:
+  - name: famille
+    literals:
+      - FAMILLE_URL=https://donnees.example.org
+      - OIDC_EMETTEUR=https://connexion.example.org/
+      - OIDC_GROUPES=famille
+# Le Secret « famille » se crée à part, avec FAMILLE_CLE, OIDC_CLIENT_ID et OIDC_CLIENT_SECRET :
+# coffre externe, SOPS ou kubectl create secret. Jamais dans Git en clair.
