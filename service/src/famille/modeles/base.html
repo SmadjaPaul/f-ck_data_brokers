@@ -11,7 +11,7 @@
 {% if session %}
 <header class="haut"><strong>Mes données</strong><span>{{ session.compte.nom }}</span></header>
 <nav aria-label="Principal">
-{% for cle, chemin, nom in [('accueil', '/', 'Accueil'), ('envois', '/envois', 'À confirmer'), ('demandes', '/demandes', 'Demandes'), ('radar', '/radar', 'Radar'), ('plus', '/plus', 'Plus')] %}
+{% for cle, chemin, nom in [('accueil', '/', 'Accueil'), ('envois', '/envois', 'Envois'), ('demandes', '/demandes', 'Demandes'), ('radar', '/radar', 'Radar'), ('plus', '/plus', 'Plus')] %}
 <a href="{{ chemin }}"{% if (onglet|default('')) == cle %} aria-current="page"{% endif %}>{{ nom }}</a>
 {% endfor %}
 </nav>

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import secrets
 import threading
 import time
@@ -11,6 +12,7 @@ from typing import Any
 from urllib.parse import quote
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
+from markupsafe import Markup, escape
 from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import FormData, QueryParams
 from starlette.requests import Request
@@ -26,6 +28,7 @@ from .fond import Fond
 from .identite import Identite
 from .lettres_fr import date
 from .metriques import Metriques
+from .radar.service import CHOIX, CONTENUS
 
 ICI = Path(__file__).parent
 LIEUX = {'france': 'France', 'eu': 'Autre pays de l’Union européenne, Norvège, Islande ou Liechtenstein', 'spain': 'Espagne', 'austria': 'Autriche', 'netherlands': 'Pays-Bas',
@@ -71,7 +74,7 @@ def accueil(c: Contexte) -> Response:
     compte = {'a_confirmer': sum(not i['autorise'] and not i['bloque'] for i in etat['file']), 'a_partir': sum(i['autorise'] and not i['bloque'] for i in etat['file']),
               'attente': sum(not d['clos'] and bool(d['envoyee_le']) for d in etat['demandes']), 'finies': sum(d['clos'] for d in etat['demandes']),
               'plaintes': sum(d['plainte'] == 'conseillee' for d in etat['demandes']), 'reponses': sum(not r['lu'] for r in etat['reponses']),
-              'constats': sum(not k['traite_le'] and not k['disparu_le'] for k in radar['constats'])}
+              'constats': sum(k['etape'] in ('trier', 'decider', 'faire') for k in radar['constats'])}
     return c.rendre('accueil.html', etat=etat, compte=compte, radar=radar)
 
 
@@ -126,7 +129,11 @@ def reglages(c: Contexte) -> Response:
 
 
 def radar(c: Contexte) -> Response:
-    return c.rendre('radar.html', t=c.actions.radar())
+    return c.rendre('radar.html', t=c.actions.radar(), contenus=CONTENUS, choix=CHOIX)
+
+
+def lettre_page(c: Contexte) -> Response:
+    return c.rendre('lettre_page.html', texte=c.actions.lettre_page(c.chemin['constat']), constat=c.chemin['constat'])
 
 
 # Actions. Chacune rend le message à afficher, ou une page.
@@ -254,8 +261,8 @@ def f_supprimer(c: Contexte) -> str | Response:
 
 def f_surveiller(c: Contexte) -> str:
     genre = c.texte('genre')
-    c.actions.surveiller(genre, c.texte('valeur'))
-    return 'Ajouté.' if genre == 'pseudo' else 'Ajouté. Si un code est nécessaire, il vient de partir à cette adresse.'
+    c.actions.surveiller(genre, c.texte('valeur'), c.texte('naissance'))
+    return 'Ajouté. Si un code est nécessaire, il vient de partir à cette adresse.' if genre == 'courriel' else 'Ajouté.'
 
 
 def f_prouver(c: Contexte) -> str:
@@ -276,6 +283,30 @@ def f_retirer_surveille(c: Contexte) -> str:
     return 'Retiré, avec tout ce qui avait été trouvé.'
 
 
+def f_signaler(c: Contexte) -> str:
+    c.actions.signaler(c.texte('url'), c.texte('titre'), [str(v) for v in c.champs.getlist('contenu')], a_moi=True)
+    return 'Page ajoutée. Choisissez maintenant quoi en faire.'
+
+
+def f_trier(c: Contexte) -> str:
+    moi = {'moi': True, 'homonyme': False}.get(c.texte('tri'))
+    c.actions.trier(c.nombre('constat'), moi)
+    return {True: 'C’est noté : il s’agit de vous.', False: 'Homonyme écarté. Il ne reviendra pas.', None: 'Remis à trier.'}[moi]
+
+
+def f_decider(c: Contexte) -> str:
+    choix = c.texte('choix')
+    nom = c.actions.decider(c.nombre('constat'), choix)
+    if nom:
+        return f'{nom} est un courtier connu. Sa lettre est prête dans « Envois », si elle n’était pas déjà partie.'
+    return {'garder': 'Gardé.', 'effacer': 'À effacer par vous-même : suivez les conseils, puis cochez « C’est fait ».', 'demander': 'La lettre au site est prête sous ce constat.'}[choix]
+
+
+def f_supprimer_page(c: Contexte) -> str:
+    c.actions.supprimer_page(c.nombre('constat'))
+    return 'Page retirée de la liste.'
+
+
 def f_traiter(c: Contexte) -> str:
     traite = c.texte('traite') == '1'
     c.actions.traiter(c.nombre('constat'), traite)
@@ -284,7 +315,7 @@ def f_traiter(c: Contexte) -> str:
 
 PAGES: dict[str, Callable[[Contexte], Response]] = {
     '/': accueil, '/profil': profil, '/courtiers': courtiers, '/envois': envois, '/demandes': demandes, '/demandes/{ref}': demande, '/demandes/{ref}/plainte': plainte,
-    '/formulaires': formulaires, '/reponses': reponses, '/messagerie': messagerie, '/agents': agents, '/reglages': reglages, '/radar': radar,
+    '/formulaires': formulaires, '/reponses': reponses, '/messagerie': messagerie, '/agents': agents, '/reglages': reglages, '/radar': radar, '/radar/{constat:int}/lettre': lettre_page,
     '/plus': lambda c: c.rendre('plus.html')}
 # chemin : (action, page où l'on revient)
 ACTIONS: dict[str, tuple[Callable[[Contexte], str | Response], str]] = {
@@ -294,7 +325,22 @@ ACTIONS: dict[str, tuple[Callable[[Contexte], str | Response], str]] = {
     '/reponses/lu': (f_lu, '/reponses'), '/lancer': (f_lancer, '/'), '/messagerie': (f_messagerie, '/'), '/messagerie/oublier': (f_oublier, '/messagerie'),
     '/agents': (f_jeton, '/agents'), '/agents/revoquer': (f_revoquer, '/agents'), '/reglages': (f_reglages, '/reglages'), '/reglages/supprimer': (f_supprimer, '/reglages'),
     '/radar/ajouter': (f_surveiller, '/radar'), '/radar/prouver': (f_prouver, '/radar'), '/radar/accorder': (f_accorder, '/radar'), '/radar/retirer': (f_retirer_surveille, '/radar'),
-    '/radar/traiter': (f_traiter, '/radar')}
+    '/radar/traiter': (f_traiter, '/radar'), '/radar/signaler': (f_signaler, '/radar'), '/radar/trier': (f_trier, '/radar'), '/radar/decider': (f_decider, '/radar'),
+    '/radar/supprimer': (f_supprimer_page, '/radar')}
+
+
+def liens(texte: str) -> Markup:
+    """Rend cliquables les adresses https écrites en entier. Un simple nom de domaine, cité dans une fuite, reste du texte."""
+    return Markup(re.sub(r'https://[\w./?=&;%#-]*[\w/]', lambda m: f'<a href="{m[0]}" rel="noreferrer noopener">{m[0]}</a>', str(escape(texte))))
+
+
+def identite_verifiee(infos: dict[str, Any]) -> dict[str, str] | None:
+    """Prénom et nom selon l'annuaire de connexion. Rien plutôt qu'un découpage hasardeux."""
+    prenom, nom = (' '.join(str(infos.get(c) or '').split())[:80] for c in ('given_name', 'family_name'))
+    if not (prenom and nom):
+        mots = str(infos.get('name') or '').split()
+        prenom, nom = (mots[0][:80], mots[1][:80]) if len(mots) == 2 else ('', '')
+    return {'prenom': prenom, 'nom': nom} if len(prenom) > 1 and len(nom) > 1 else None
 
 
 class Web:
@@ -303,7 +349,7 @@ class Web:
         prefixe = '__Host-' if config.securise else ''
         self.cookie, self.cookie_connexion = prefixe + 'session', prefixe + 'connexion'
         self.modeles = Environment(loader=FileSystemLoader(ICI / 'modeles'), autoescape=True, undefined=StrictUndefined, trim_blocks=True, lstrip_blocks=True)
-        self.modeles.filters.update(jour=date, heure=lambda t: date(t) + time.strftime(' à %H h %M UTC', time.gmtime(t)), dit=lambda g: REPONSES.get(g, A_LIRE), genre=lambda g: GENRES.get(g, g))
+        self.modeles.filters.update(jour=date, liens=liens, heure=lambda t: date(t) + time.strftime(' à %H h %M UTC', time.gmtime(t)), dit=lambda g: REPONSES.get(g, A_LIRE), genre=lambda g: GENRES.get(g, g))
         self._messages: dict[str, tuple[str, str]] = {}  # un message à afficher une fois ; perdu à un redémarrage, sans conséquence
         self._verrou = threading.Lock()
 
@@ -352,6 +398,7 @@ class Web:
         compte = self.comptes.entrer(infos['iss'], str(infos['sub']), str(infos.get('name') or infos.get('preferred_username') or 'Vous'))
         with self.comptes.dossier(compte.id) as d:
             d.regler('courriel_verifie', str(infos['email']).lower() if infos.get('email') and infos.get('email_verified') is True else '')
+            d.regler('identite_verifiee', identite_verifiee(infos))
         self.metriques.compter('famille_connexions_total', issue='succes')
         ancienne = request.cookies.get(self.cookie)
         if ancienne:

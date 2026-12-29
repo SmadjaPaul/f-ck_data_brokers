@@ -29,7 +29,7 @@ def _entier(env: Mapping[str, str], nom: str, defaut: int, bas: int, haut: int) 
     return valeur
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, eq=False)
 class Config:
     url: str
     donnees: Path

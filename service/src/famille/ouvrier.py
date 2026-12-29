@@ -11,6 +11,7 @@ import json
 import os
 import smtplib
 import sys
+import urllib.parse
 from pathlib import Path
 from typing import Any
 
@@ -346,7 +347,19 @@ def tester_messagerie(state: Any, dossier: Dossier) -> dict[str, Any]:
     return {}
 
 
-LECTURES = {'vue': vue, 'demande': demande, 'plainte': plainte, 'tester_messagerie': tester_messagerie}
+def courtier_du_site(state: Any, dossier: Dossier, domaine: str) -> dict[str, Any]:
+    """Le courtier connu qui tient ce site, s'il y en a un à qui le moteur peut écrire depuis ce lieu."""
+    person.need_profile(state)
+    charger_liste(state)
+    voulu = domaine.lower().removeprefix('www.')
+    for cle, courtier in regions.available(state).items():
+        hotes = {(urllib.parse.urlsplit(addresses.web_address(courtier.get(c)) or '').hostname or '').removeprefix('www.') for c in ('website', 'rights_url')} - {''}
+        if any(voulu == h or voulu.endswith('.' + h) for h in hotes) and not courtier.get('left_out') and laws.covers(state['profile']['place'], courtier, cle):
+            return fiche(state, cle)
+    return {}
+
+
+LECTURES = {'courtier_du_site': courtier_du_site, 'vue': vue, 'demande': demande, 'plainte': plainte, 'tester_messagerie': tester_messagerie}
 ECRITURES = {'profil': profil, 'preparer': preparer, 'chercher': chercher, 'ecarter': ecarter, 'envoyer': envoyer, 'trancher': trancher, 'marquer_envoye': marquer_envoye,
              'lire_boite': lire_boite, 'classer': classer, 'ecarter_courrier': ecarter_courrier, 'relancer': relancer}
 

@@ -130,3 +130,12 @@ def plainte(profil: dict[str, Any], courtier: dict[str, Any], demande: dict[str,
         'Pièces à joindre : la demande initiale, les relances et toutes les réponses reçues.',
         profil['name'] + '\n' + profil['email'],
     ])
+
+
+def page(nom: str, url: str, montre: list[str]) -> str:
+    """Pour un site qui n'est pas un courtier connu : la personne envoie elle-même ce texte au contact indiqué par le site."""
+    return '\n\n'.join([
+        'Objet : demande d’opposition et d’effacement (RGPD, articles 17 et 21)', 'Madame, Monsieur,',
+        'Votre site publie des informations personnelles à mon sujet, à cette adresse :\n' + url + ('\n\nElles comprennent : ' + ', '.join(montre) + '.' if montre else ''),
+        'Je m’oppose à cette publication (article 21), car elle permet à n’importe qui de me retrouver ou de me démarcher. Merci d’effacer ces informations (article 17) et de demander aux moteurs de recherche de mettre à jour leurs résultats.',
+        'L’article 12 vous donne un mois pour me répondre. En cas de refus, merci de m’en donner le motif précis.', 'Cordialement,\n' + nom])

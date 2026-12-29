@@ -32,14 +32,15 @@ CREATE TABLE IF NOT EXISTS plaintes (ref TEXT PRIMARY KEY, deposee_le INTEGER NO
 CREATE TABLE IF NOT EXISTS journal (id INTEGER PRIMARY KEY, quand INTEGER NOT NULL, acteur TEXT NOT NULL, action TEXT NOT NULL, detail TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS taches (nom TEXT PRIMARY KEY, prochaine INTEGER NOT NULL, derniere INTEGER, resultat TEXT NOT NULL DEFAULT '');
 CREATE TABLE IF NOT EXISTS surveilles (
-    id INTEGER PRIMARY KEY, genre TEXT NOT NULL, valeur TEXT NOT NULL, prouve_le INTEGER, preuve TEXT NOT NULL DEFAULT '',
+    id INTEGER PRIMARY KEY, genre TEXT NOT NULL, valeur TEXT NOT NULL, naissance TEXT NOT NULL DEFAULT '', prouve_le INTEGER, preuve TEXT NOT NULL DEFAULT '',
     code TEXT NOT NULL DEFAULT '', code_expire INTEGER NOT NULL DEFAULT 0, essais INTEGER NOT NULL DEFAULT 0, accord_le INTEGER,
     UNIQUE (genre, valeur));
 CREATE TABLE IF NOT EXISTS constats (
-    id INTEGER PRIMARY KEY, surveille INTEGER NOT NULL REFERENCES surveilles(id) ON DELETE CASCADE, source TEXT NOT NULL,
+    id INTEGER PRIMARY KEY, surveille INTEGER REFERENCES surveilles(id) ON DELETE CASCADE, source TEXT NOT NULL,
     cle TEXT NOT NULL, genre TEXT NOT NULL, titre TEXT NOT NULL, date_fait TEXT NOT NULL, donnees TEXT NOT NULL, gravite INTEGER NOT NULL,
-    conseils TEXT NOT NULL, lien TEXT NOT NULL DEFAULT '', premiere INTEGER NOT NULL, derniere INTEGER NOT NULL,
-    disparu_le INTEGER, traite_le INTEGER, UNIQUE (surveille, source, cle));
+    conseils TEXT NOT NULL, lien TEXT NOT NULL DEFAULT '', detail TEXT NOT NULL DEFAULT '', choix TEXT NOT NULL DEFAULT '',
+    tri TEXT NOT NULL DEFAULT '', avis TEXT NOT NULL DEFAULT '', motif TEXT NOT NULL DEFAULT '', decision TEXT NOT NULL DEFAULT '',
+    premiere INTEGER NOT NULL, derniere INTEGER NOT NULL, disparu_le INTEGER, traite_le INTEGER, UNIQUE (surveille, source, cle));
 CREATE TABLE IF NOT EXISTS analyses (surveille INTEGER NOT NULL REFERENCES surveilles(id) ON DELETE CASCADE, source TEXT NOT NULL,
     quand INTEGER NOT NULL, etat TEXT NOT NULL, detail TEXT NOT NULL DEFAULT '', PRIMARY KEY (surveille, source));
 '''

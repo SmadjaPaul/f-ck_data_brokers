@@ -13,8 +13,9 @@ import socket
 import time
 from collections.abc import Callable
 from typing import Any, Literal, TypeVar
+from urllib.parse import urlsplit
 
-from . import moteur
+from . import lettres_fr, moteur
 from .comptes import Compte, Comptes
 from .dossier import Dossier
 from .erreurs import Interdit, Souci
@@ -231,19 +232,59 @@ class Actions:
     def tout_supprimer(self) -> None:
         self.comptes.supprimer(self.compte.id)
 
-    # Radar
+    # Radar : l'agent peut lire, signaler une page et conseiller ; la personne prouve, trie et décide
     def radar(self) -> dict[str, Any]:
+        profil = self._moteur('vue')['profil'] or {}
         with self._dossier() as d:
-            return radar.tableau(d, self.comptes.config)
+            return radar.tableau(d, self.comptes.config, profil.get('city', ''))
 
     def analyser(self) -> dict[str, Any]:
         with self.comptes.verrou(self.compte.id), self._dossier() as d:
             return radar.analyser(d, self.comptes.config)
 
-    @reserve_a_la_personne
-    def surveiller(self, genre: str, valeur: str) -> None:
+    def signaler(self, url: str, titre: str, contenus: list[str], a_moi: bool = False) -> None:
         with self._dossier() as d:
-            radar.ajouter(d, self.comptes.config, genre, valeur)
+            radar.signaler(d, url, titre, contenus, a_moi and self.genre == 'personne')
+            d.noter(self.acteur, 'page signalée au radar')
+
+    def conseiller(self, constat: int, choix: str, motif: str) -> None:
+        with self._dossier() as d:
+            radar.conseiller(d, constat, choix, motif)
+
+    @reserve_a_la_personne
+    def trier(self, constat: int, moi: bool | None) -> None:
+        with self._dossier() as d:
+            radar.trier(d, constat, moi)
+
+    @reserve_a_la_personne
+    def decider(self, constat: int, choix: str) -> str:
+        """Rend la suite : le nom du courtier dont la lettre vient d'être préparée, ou vide."""
+        with self._dossier() as d:
+            ligne = radar.decider(d, constat, choix)
+        if choix != 'demander' or not ligne['lien'] or ligne['source'] != radar.A_LA_MAIN or not self._moteur('vue')['profil']:
+            return ''
+        courtier = self._moteur('courtier_du_site', domaine=urlsplit(ligne['lien']).hostname or '')
+        if courtier:
+            self.preparer(cles=[courtier['cle']])
+        return str(courtier.get('nom', ''))
+
+    def lettre_page(self, constat: int) -> str:
+        """Le texte à envoyer soi-même au site."""
+        c = next((c for c in self.radar()['constats'] if c['id'] == constat), None)
+        if not c or not c['lien'] or c['tri'] != 'moi':
+            raise Souci('Aucune lettre pour ce constat.')
+        profil = self._moteur('vue')['profil'] or {}
+        return lettres_fr.page(profil.get('name') or self.compte.nom, c['lien'], c['donnees'])
+
+    @reserve_a_la_personne
+    def supprimer_page(self, constat: int) -> None:
+        with self._dossier() as d:
+            radar.supprimer(d, constat)
+
+    @reserve_a_la_personne
+    def surveiller(self, genre: str, valeur: str = '', naissance: str = '') -> None:
+        with self._dossier() as d:
+            radar.ajouter(d, self.comptes.config, genre, valeur, naissance)
             d.noter(self.acteur, 'surveillance demandée', genre)
 
     @reserve_a_la_personne

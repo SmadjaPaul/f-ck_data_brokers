@@ -32,7 +32,7 @@ class Isolation(Essai):
         self.relier(self.a)
         for chemin in web.PAGES:
             for ref in (self.ref_a, self.ref_b):
-                page = self.b.lire(chemin.replace('{ref}', ref))
+                page = self.b.lire(chemin.replace('{ref}', ref).replace('{constat:int}', '1'))
                 for secret in ('Camille', 'camille@example.com', PASSE):
                     self.assertNotIn(secret, page, chemin)
         self.assertEqual(self.b.web.get('/demandes/' + self.ref_a).status_code, 400)
@@ -42,11 +42,12 @@ class Isolation(Essai):
         """Dominique rejoue chaque action avec les identifiants de Camille : l'espace de Camille reste identique."""
         self.relier(self.a)
         self.a.faire('/radar/ajouter', {'genre': 'courriel', 'valeur': 'camille@example.com'})
+        self.a.faire('/radar/signaler', {'url': 'https://forum.example.org/camille', 'titre': 'Une page', 'contenu': 'photo'})
         jeton_a = re.search(r'name="jeton" value="([^"]+)"', self.a.lire('/agents')).group(1)  # type: ignore[union-attr]
         lettre_a = self.lettres(self.a)[0]
         avant = self.photo('camille')
         champs = {'ref': self.ref_a, 'lettre': lettre_a, 'relu': '1', 'libelle': 'request', 'jeton': jeton_a, 'envoi': '1', 'parti': '1', 'reponse': '1', 'surveille': '1', 'accord': '0', 'constat': '1',
-                  'traite': '1', 'issue': 'done', 'operation': 'envoi', 'nom': 'Dominique Modele', 'courriel': 'dominique@example.com', 'lieu': 'france', 'plafond': '3', 'genre': 'courriel', 'valeur': 'x@example.com'}
+                  'traite': '1', 'issue': 'done', 'operation': 'envoi', 'nom': 'Dominique Modele', 'courriel': 'dominique@example.com', 'lieu': 'france', 'plafond': '3', 'genre': 'courriel', 'valeur': 'x@example.com', 'choix': 'garder', 'tri': 'homonyme', 'url': 'https://forum.example.org/x', 'titre': 'x'}
         for chemin in web.ACTIONS:
             self.b.poster(chemin.replace('{ref}', self.ref_a), champs)
         self.attendre()
@@ -84,7 +85,7 @@ class Isolation(Essai):
         actions = Actions(self.service.comptes, self.compte('camille'), 'agent', 'essai')
         for nom, args in {'confirmer': [[]], 'retirer_confirmation': ['x', 'y'], 'ecarter_courrier': ['x', 'y'], 'marquer_envoye': ['x'], 'trancher': [1, True], 'classer': ['x', 'done'], 'marquer_lu': [1],
                           'plainte_deposee': ['x'], 'regler': [1, True, False], 'relier_messagerie': ['h', 1, 'h', 1, 'u', 'p'], 'oublier_messagerie': [], 'tout_supprimer': [], 'surveiller': ['courriel', 'x@example.com'],
-                          'prouver': [1], 'accorder': [1, True], 'ne_plus_surveiller': [1], 'traiter': [1, True]}.items():
+                          'prouver': [1], 'accorder': [1, True], 'ne_plus_surveiller': [1], 'traiter': [1, True], 'trier': [1, True], 'decider': [1, 'garder'], 'supprimer_page': [1]}.items():
             with self.subTest(nom), self.assertRaises(Interdit):
                 getattr(actions, nom)(*args)
 
