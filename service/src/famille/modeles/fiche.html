@@ -1,0 +1,33 @@
+{% extends 'base.html' %}{% set onglet = 'plus' %}
+{% import 'outils.html' as o %}
+{% block titre %}{{ f.nom }}{% endblock %}
+{% block contenu %}
+<h1>{{ f.nom }} : comment s’y prendre</h1>
+{% if f.sanction %}<p class="message">Déjà sanctionnée ({{ f.sanction.autorite }}, {{ f.sanction.date[:4] }}) : {{ f.sanction.motif }}. <a href="{{ f.sanction.source }}" rel="noreferrer noopener">Source</a>.</p>{% endif %}
+<h2>La démarche</h2>
+{% if f.demarche %}<ol>{% for etape in f.demarche %}<li>{{ etape }}</li>{% endfor %}</ol>
+{% else %}<p>Pas encore de fiche pour cette société. La démarche habituelle : préparez la demande, relisez-la, confirmez-la, puis attendez un mois.</p>{% endif %}
+{% if f.remarque %}<p>{{ f.remarque }}</p>{% endif %}
+{% if f.obstacles %}
+<h2>Ce qui peut coincer</h2>
+<ul class="cartes">{% for b in f.obstacles %}<li><h3>{{ b.nom }}</h3>{% if b.vecu %}<p><strong>Cela vous est arrivé.</strong></p>{% endif %}<p>{{ b.parade }}</p>
+{% if b.texte_de_loi %}<details><summary>La règle</summary><p>{{ b.texte_de_loi }}</p></details>{% endif %}</li>{% endfor %}</ul>
+{% endif %}
+{% if f.vecu %}<h2>Ce qu’ils vous ont répondu</h2><ul class="journal">{% for r in f.vecu %}<li><time>{{ r.recu|jour }}</time> {{ r.genre|dit }}</li>{% endfor %}</ul>{% endif %}
+<h2>Mes notes</h2>
+{% if f.notes %}<ul class="cartes">{% for n in f.notes %}<li><h3>{{ obstacles[n.obstacle][0] }}</h3><p>{{ n.texte }}</p>{% if n.source %}<p class="petit">Source : {{ n.source }}</p>{% endif %}
+<p class="petit">{{ 'Partagée avec la famille, sans votre nom.' if n.partagee else 'Vous seul·e la voyez.' }}</p>
+{% if n.partagee %}{{ o.bouton(session, '/courtiers/' ~ (f.cle|urlencode) ~ '/reprendre', 'Reprendre le partage', {'note': n.id}) }}{% else %}{{ o.bouton(session, '/courtiers/' ~ (f.cle|urlencode) ~ '/partager', 'Partager avec la famille', {'note': n.id}) }}{% endif %}
+{{ o.bouton(session, '/courtiers/' ~ (f.cle|urlencode) ~ '/oublier', 'Supprimer', {'note': n.id}) }}</li>{% endfor %}</ul>{% endif %}
+<p>Vous avez remarqué quelque chose ? Notez-le, sans nom, adresse ni numéro.</p>
+{% if erreur %}<p class="message mal" role="alert">{{ erreur }}</p>{% endif %}
+<form method="post" action="/courtiers/{{ f.cle|urlencode }}/noter">{{ o.jeton(session) }}
+<label for="obstacle">La difficulté</label><select id="obstacle" name="obstacle">{% for cle, valeur in obstacles.items() %}<option value="{{ cle }}"{% if saisie.get('obstacle') == cle %} selected{% endif %}>{{ valeur[0] }}</option>{% endfor %}</select>
+{{ o.champ('texte', 'Ce qui s’est passé', saisie.get('texte', ''), requis=True, extra='maxlength="300"') }}
+{{ o.champ('source', 'Page qui en parle (https)', saisie.get('source', ''), 'url', extra='maxlength="300"') }}
+<button class="second">Enregistrer la note</button></form>
+{% if f.notes_famille %}<h2>Notes de la famille</h2>
+<ul class="cartes">{% for n in f.notes_famille %}<li><h3>{{ obstacles[n.obstacle][0] }}</h3><p>{{ n.texte }}</p>{% if n.source %}<p class="petit">Source : {{ n.source }}</p>{% endif %}<p class="petit">Par {{ n.auteur }}.</p></li>{% endfor %}</ul>{% endif %}
+{% if f.sources %}<h2>Sources</h2>
+<ul class="journal">{% for s in f.sources %}<li><a href="{{ s.url }}" rel="noreferrer noopener">{{ s.url }}</a><br><span class="petit">{{ {'officiel': 'page officielle', 'presse': 'presse', 'guide': 'guide', 'forum': 'forum', 'autorite': 'autorité'}[s.genre] }}, lue le {{ s.lu_le }}</span></li>{% endfor %}</ul>{% endif %}
+{% endblock %}

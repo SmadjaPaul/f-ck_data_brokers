@@ -98,8 +98,12 @@ def selection(state: Any) -> set[str]:
     return {c for c in cles if c in state['brokers'] and not c.startswith(('app-', 'tel-'))}
 
 
+def domaine_de(courtier: Any) -> str:
+    return (urllib.parse.urlsplit(addresses.web_address(courtier.get('website')) or '').hostname or '').removeprefix('www.')
+
+
 def sanction_de(courtier: Any) -> dict[str, str] | None:
-    return courtiers.sanction(urllib.parse.urlsplit(addresses.web_address(courtier.get('website')) or '').hostname or '')
+    return courtiers.sanction(domaine_de(courtier))
 
 
 def fiche(state: Any, cle: str) -> dict[str, Any]:
@@ -248,8 +252,9 @@ def recommande(state: Any, dossier: Dossier, ref: str) -> dict[str, Any]:
         raise Refus('Il est trop tôt : la société a un mois pour répondre, à compter de la réception.')
     courtier = state['brokers'][d['broker']]
     etat = 'preuves' if d['state'] in REPONDUES else 'refus' if d['state'] in ('refused', 'id_wall') else 'silence'
-    return {'ref': ref, 'nom': courtier['name'], 'site': addresses.web_address(courtier.get('website')), 'francophone': adaptateur.francophone(courtier),
-            'texte': lettres_fr.mise_en_demeure(state['profile'], courtier, d, historique(dossier, d), etat)}
+    siege = courtiers.adresse_postale(domaine_de(courtier))
+    return {'ref': ref, 'nom': courtier['name'], 'site': addresses.web_address(courtier.get('website')), 'francophone': adaptateur.francophone(courtier), 'siege': siege,
+            'texte': lettres_fr.mise_en_demeure(state['profile'], courtier, d, historique(dossier, d), etat, siege)}
 
 
 def plainte(state: Any, dossier: Dossier, ref: str) -> dict[str, Any]:
@@ -403,7 +408,16 @@ def courtier_du_site(state: Any, dossier: Dossier, domaine: str) -> dict[str, An
     return {}
 
 
-LECTURES = {'courtier_du_site': courtier_du_site, 'vue': vue, 'demande': demande, 'plainte': plainte, 'recommande': recommande, 'tester_messagerie': tester_messagerie}
+def lire_fiche(state: Any, dossier: Dossier, cle: str) -> dict[str, Any]:
+    """Le courtier, sous un nom et un domaine sûrs, et ce que la personne a déjà vécu avec lui."""
+    charger_liste(state)
+    if cle not in state['brokers']:
+        raise Refus('Ce courtier n’est pas dans la liste.')
+    return {**fiche(state, cle), 'domaine': domaine_de(state['brokers'][cle]),
+            'vecu': dossier.lignes('SELECT genre, recu FROM reponses WHERE courtier = ? ORDER BY recu DESC, id DESC LIMIT 20', cle)}
+
+
+LECTURES = {'fiche': lire_fiche, 'courtier_du_site': courtier_du_site, 'vue': vue, 'demande': demande, 'plainte': plainte, 'recommande': recommande, 'tester_messagerie': tester_messagerie}
 ECRITURES = {'profil': profil, 'preparer': preparer, 'chercher': chercher, 'ecarter': ecarter, 'envoyer': envoyer, 'trancher': trancher, 'marquer_envoye': marquer_envoye,
              'lire_boite': lire_boite, 'classer': classer, 'ecarter_courrier': ecarter_courrier, 'relancer': relancer, 'demander_preuves': demander_preuves}
 

@@ -18,7 +18,8 @@ class Isolation(Essai):
         self.a, self.b = self.navigateur('camille', 'Camille Exemple'), self.navigateur('dominique', 'Dominique Modele')
         for n in (self.a, self.b):
             n.remplir_profil()
-            n.faire('/preparer', {'cle': self.cle_courtier(n)})
+            self.cle = self.cle_courtier(n)  # le même pour les deux ; le bouton disparaît une fois la demande préparée
+            n.faire('/preparer', {'cle': self.cle})
         self.ref_a, self.ref_b = (self.lettres(n)[0].split('|')[0] for n in (self.a, self.b))
         self.agents = [Agent(self.service, self.jeton(n)) for n in (self.a, self.b)]
 
@@ -32,7 +33,7 @@ class Isolation(Essai):
         self.relier(self.a)
         for chemin in web.PAGES:
             for ref in (self.ref_a, self.ref_b):
-                page = self.b.lire(chemin.replace('{ref}', ref).replace('{constat:int}', '1'))
+                page = self.b.lire(chemin.replace('{ref}', ref).replace('{constat:int}', '1').replace('{cle}', self.cle))
                 for secret in ('Camille', 'camille@example.com', PASSE):
                     self.assertNotIn(secret, page, chemin)
         self.assertEqual(self.b.web.get('/demandes/' + self.ref_a).status_code, 400)
@@ -46,10 +47,10 @@ class Isolation(Essai):
         jeton_a = re.search(r'name="jeton" value="([^"]+)"', self.a.lire('/agents')).group(1)  # type: ignore[union-attr]
         lettre_a = self.lettres(self.a)[0]
         avant = self.photo('camille')
-        champs = {'ref': self.ref_a, 'lettre': lettre_a, 'relu': '1', 'libelle': 'request', 'jeton': jeton_a, 'envoi': '1', 'parti': '1', 'reponse': '1', 'surveille': '1', 'accord': '0', 'constat': '1',
+        champs = {'ref': self.ref_a, 'lettre': lettre_a, 'relu': '1', 'libelle': 'request', 'jeton': jeton_a, 'envoi': '1', 'parti': '1', 'reponse': '1', 'surveille': '1', 'accord': '0', 'constat': '1', 'note': '1',
                   'traite': '1', 'issue': 'done', 'operation': 'envoi', 'nom': 'Dominique Modele', 'courriel': 'dominique@example.com', 'lieu': 'france', 'plafond': '3', 'genre': 'courriel', 'valeur': 'x@example.com', 'choix': 'garder', 'tri': 'homonyme', 'url': 'https://forum.example.org/x', 'titre': 'x', 'jour': '2026-12-01', 'numero': '1A'}
         for chemin in web.ACTIONS:
-            self.b.poster(chemin.replace('{ref}', self.ref_a), champs)
+            self.b.poster(chemin.replace('{ref}', self.ref_a).replace('{cle}', self.cle), champs)
         self.attendre()
         self.assertEqual(self.photo('camille'), avant)
         self.assertEqual(self.messagerie.recus, [])
@@ -90,11 +91,12 @@ class Isolation(Essai):
 
     def test_un_agent_ne_decide_rien(self) -> None:
         noms = set(OUTILS)
-        self.assertFalse([n for n in noms if 'confirmer' in n or 'messagerie' in n or 'jeton' in n or 'supprimer' in n])
+        self.assertFalse([n for n in noms if 'confirmer' in n or 'messagerie' in n or 'jeton' in n or 'supprimer' in n or 'partag' in n])
         actions = Actions(self.service.comptes, self.compte('camille'), 'agent', 'essai')
         for nom, args in {'confirmer': [[]], 'retirer_confirmation': ['x', 'y'], 'ecarter_courrier': ['x', 'y'], 'marquer_envoye': ['x'], 'trancher': [1, True], 'classer': ['x', 'done'], 'marquer_lu': [1],
                           'plainte_deposee': ['x'], 'regler': [1, True, False], 'relier_messagerie': ['h', 1, 'h', 1, 'u', 'p'], 'oublier_messagerie': [], 'tout_supprimer': [], 'surveiller': ['courriel', 'x@example.com'],
-                          'prouver': [1], 'accorder': [1, True], 'ne_plus_surveiller': [1], 'traiter': [1, True], 'trier': [1, True], 'decider': [1, 'garder'], 'supprimer_page': [1], 'recommande_poste': ['x', '2026-12-01']}.items():
+                          'prouver': [1], 'accorder': [1, True], 'ne_plus_surveiller': [1], 'traiter': [1, True], 'trier': [1, True], 'decider': [1, 'garder'], 'supprimer_page': [1], 'recommande_poste': ['x', '2026-12-01'],
+                          'partager_note': ['x', 1], 'reprendre_note': ['x', 1], 'supprimer_note': ['x', 1]}.items():
             with self.subTest(nom), self.assertRaises(Interdit):
                 getattr(actions, nom)(*args)
 

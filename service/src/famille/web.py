@@ -20,6 +20,7 @@ from starlette.responses import HTMLResponse, RedirectResponse, Response
 from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
+from . import fiches
 from .actions import Actions
 from .comptes import SESSION, Comptes, Session
 from .config import Config
@@ -88,6 +89,14 @@ def courtiers(c: Contexte) -> Response:
     return c.rendre('courtiers.html', etat=etat, courtiers=trouves, q=c.texte('q')[:100])
 
 
+def _fiche(c: Contexte, statut: int = 200, saisie: dict[str, str] | None = None, erreur: str = '') -> Response:
+    return c.rendre('fiche.html', statut, f=c.actions.fiche_courtier(c.chemin['cle']), obstacles=fiches.OBSTACLES, saisie=saisie or {}, erreur=erreur)
+
+
+def fiche(c: Contexte) -> Response:
+    return _fiche(c)
+
+
 def envois(c: Contexte) -> Response:
     etat = c.actions.etat()
     noms = {d['ref']: d['nom'] for d in etat['demandes']}
@@ -100,7 +109,9 @@ def demandes(c: Contexte) -> Response:
 
 
 def demande(c: Contexte) -> Response:
-    return c.rendre('demande.html', d=c.actions.demande(c.chemin['ref']))
+    d = c.actions.demande(c.chemin['ref'])
+    obstacle = next((o for o in (fiches.DU_GENRE.get(r['genre']) for r in reversed(d['reponses'])) if o), '')
+    return c.rendre('demande.html', d=d, parade=fiches.parade(obstacle) if obstacle and not d['clos'] else None)
 
 
 def plainte(c: Contexte) -> Response:
@@ -166,6 +177,30 @@ def f_preparer(c: Contexte) -> str:
 def f_ecarter(c: Contexte) -> str:
     fait = c.actions.ecarter(c.texte('cle'), c.texte('retablir') == '1')
     return fait['nom'] + (' est écarté.' if fait['ecarte'] else ' est de nouveau dans votre liste.')
+
+
+def f_noter(c: Contexte) -> str | Response:
+    saisie = {n: c.texte(n).strip()[:1000] for n in ('obstacle', 'texte', 'source')}
+    try:
+        c.actions.noter_obstacle(c.chemin['cle'], **saisie)
+    except Souci as souci:
+        return _fiche(c, 422, saisie, str(souci))
+    return 'Note enregistrée. Vous seul·e la voyez.'
+
+
+def f_partager(c: Contexte) -> str:
+    c.actions.partager_note(c.chemin['cle'], c.nombre('note'))
+    return 'Note partagée avec la famille, sans votre nom.'
+
+
+def f_reprendre(c: Contexte) -> str:
+    c.actions.reprendre_note(c.chemin['cle'], c.nombre('note'))
+    return 'Partage repris. La famille ne voit plus cette note.'
+
+
+def f_supprimer_note(c: Contexte) -> str:
+    c.actions.supprimer_note(c.chemin['cle'], c.nombre('note'))
+    return 'Note supprimée.'
 
 
 def f_confirmer(c: Contexte) -> str:
@@ -327,12 +362,14 @@ def f_traiter(c: Contexte) -> str:
 
 
 PAGES: dict[str, Callable[[Contexte], Response]] = {
-    '/': accueil, '/profil': profil, '/courtiers': courtiers, '/envois': envois, '/demandes': demandes, '/demandes/{ref}': demande, '/demandes/{ref}/plainte': plainte, '/demandes/{ref}/recommande': recommande,
+    '/': accueil, '/profil': profil, '/courtiers': courtiers, '/courtiers/{cle}': fiche, '/envois': envois, '/demandes': demandes, '/demandes/{ref}': demande, '/demandes/{ref}/plainte': plainte, '/demandes/{ref}/recommande': recommande,
     '/formulaires': formulaires, '/reponses': reponses, '/messagerie': messagerie, '/agents': agents, '/reglages': reglages, '/radar': radar, '/radar/{constat:int}/lettre': lettre_page,
     '/plus': lambda c: c.rendre('plus.html')}
 # chemin : (action, page où l'on revient)
 ACTIONS: dict[str, tuple[Callable[[Contexte], str | Response], str]] = {
-    '/profil': (f_profil, '/'), '/preparer': (f_preparer, '/envois'), '/courtiers/ecarter': (f_ecarter, '/courtiers'), '/envois/confirmer': (f_confirmer, '/envois'),
+    '/profil': (f_profil, '/'), '/preparer': (f_preparer, '/envois'), '/courtiers/ecarter': (f_ecarter, '/courtiers'), '/courtiers/{cle}/noter': (f_noter, '/courtiers/{cle}'),
+    '/courtiers/{cle}/partager': (f_partager, '/courtiers/{cle}'), '/courtiers/{cle}/reprendre': (f_reprendre, '/courtiers/{cle}'), '/courtiers/{cle}/oublier': (f_supprimer_note, '/courtiers/{cle}'),
+    '/envois/confirmer': (f_confirmer, '/envois'),
     '/envois/retirer': (f_retirer, '/envois'), '/envois/trancher': (f_trancher, '/envois'), '/envois/abandonner': (f_abandonner, '/envois'),
     '/formulaires/fait': (f_envoye, '/formulaires'), '/demandes/{ref}/classer': (f_classer, '/demandes/{ref}'), '/demandes/{ref}/plainte': (f_plainte, '/demandes/{ref}'),
     '/demandes/{ref}/preuves': (f_preuves, '/demandes/{ref}'), '/demandes/{ref}/recommande': (f_recommande, '/demandes/{ref}'),
@@ -442,7 +479,7 @@ class Web:
     def _action(self, fonction: Callable[[Contexte], str | Response], retour: str) -> Callable[[Request], Any]:
         def faire(session: Session, champs: FormData, chemin: dict[str, Any]) -> Response:
             contexte = Contexte(self, session, champs, chemin)
-            page = retour.replace('{ref}', quote(str(chemin.get('ref', '')), safe=''))
+            page = retour.replace('{ref}', quote(str(chemin.get('ref', '')), safe='')).replace('{cle}', quote(str(chemin.get('cle', '')), safe=''))
             try:
                 resultat = fonction(contexte)
                 if isinstance(resultat, Response):

@@ -14,6 +14,7 @@ from typing import Any
 
 FICHIER = Path(__file__).with_name('donnees') / 'courtiers_europe.json'
 SANCTIONS = Path(__file__).with_name('donnees') / 'sanctions.json'
+ADRESSES = Path(__file__).with_name('donnees') / 'adresses_postales.json'
 PREFIXE = 'eur-'
 
 
@@ -35,7 +36,22 @@ def _sanctions() -> dict[str, dict[str, str]]:
     return {domaine: s for s in json.loads(SANCTIONS.read_text(encoding='utf-8'))['sanctions'] for domaine in s['domaines']}
 
 
+def du_domaine(table: dict[str, Any], hote: str) -> Any:
+    """L'entrée de ce site, ou d'un de ses domaines parents."""
+    hote = hote.lower()
+    return next((v for domaine, v in table.items() if hote == domaine or hote.endswith('.' + domaine)), None)
+
+
 def sanction(hote: str) -> dict[str, str] | None:
     """La sanction publique d'une autorité contre la société qui tient ce site : une raison de ne pas attendre longtemps."""
-    hote = hote.lower()
-    return next((s for domaine, s in _sanctions().items() if hote == domaine or hote.endswith('.' + domaine)), None)
+    return du_domaine(_sanctions(), hote)
+
+
+@lru_cache(maxsize=1)
+def _adresses() -> dict[str, dict[str, Any]]:
+    return json.loads(ADRESSES.read_text(encoding='utf-8'))['adresses']
+
+
+def adresse_postale(hote: str) -> dict[str, Any] | None:
+    """Jamais devinée : un domaine absent de la liste n'a pas d'adresse."""
+    return du_domaine(_adresses(), hote)
