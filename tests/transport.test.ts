@@ -1,6 +1,7 @@
 import PostalMime from 'postal-mime';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Envoi, Verdict } from '../src/coeur/types.js';
+import { Souci } from '../src/erreurs.js';
 import { Coffre } from '../src/transport/coffre.js';
 import { creerTransport } from '../src/transport/index.js';
 import { baseDuTest, monde } from './outils.js';
@@ -46,6 +47,11 @@ describe('verdict SMTP', () => {
     ['réponse incompréhensible', { fin: 'n’importe quoi' }, 'incertain'],
     ['contenu : plus tard', { fin: '451 plus tard' }, 'plus_tard'],
     ['contenu : refusé', { fin: '554 pourriel' }, 'refusee'],
+    // Les bornes des familles de codes.
+    ...(['mail', 'rcpt', 'data', 'fin'] as const).map((etape): [string, Scenario, Verdict['etat']] => [`${etape} : 500`, { [etape]: '500 non' }, 'refusee']),
+    ['contenu : 400', { fin: '400 plus tard' }, 'plus_tard'],
+    // Un refus d’identification, où qu’il tombe, est un réglage à corriger, pas un refus de la lettre.
+    ...[530, 534, 535, 538].flatMap((code) => (['mail', 'rcpt'] as const).map((etape): [string, Scenario, Verdict['etat']] => [`${etape} : ${code}`, { [etape]: `${code} identifiez-vous` }, 'plus_tard'])),
   ];
   // Commande par commande, puis groupées (PIPELINING), comme le font la plupart des serveurs.
   describe.each([false, true])('groupées : %s', (groupe) => {
@@ -56,6 +62,12 @@ describe('verdict SMTP', () => {
     });
   });
 
+  it('la session se ferme proprement, et un mot de passe refusé se distingue d’une panne', async () => {
+    const { s } = await envoyer({});
+    await expect.poll(() => s.commandes).toContain('QUIT');
+    const erreur = async (scenario: Scenario) => { const { verdict } = await envoyer(scenario); return verdict.etat === 'partie' ? '' : verdict.erreur; };
+    expect(await erreur({ auth: '535 non' })).not.toBe(await erreur({ banniere: '535 non' }));
+  });
   it('texte brut, identifiants imposés, un point seul ne coupe rien', async () => {
     const { s } = await envoyer({});
     const [m] = s.recus;
@@ -128,6 +140,9 @@ describe('boîte personnelle', () => {
     // Sans le passe-droit des tests, un nom qui mène à la machine est refusé, même listé par l'administrateur : ce n'est pas lui qui le donne.
     const strict = creerTransport({ base: m.base, config: config({ HOTES_INTERNES_AUTORISES: `smtp:${HOTE},imap:${HOTE}` }), essai: { resoudre: async () => ['10.1.2.3'], port: (type) => (type === 'smtp' ? s.port : i.port) } });
     await expect(strict.relier('a', b)).rejects.toThrow('pas autorisée');
+    // Pareil pour la réception seule : le serveur d'envoi, lui, passe.
+    const imapInterne = creerTransport({ base: m.base, config: config({ HOTES_INTERNES_AUTORISES: 'imap:interne.example' }), essai: { resoudre: async (h) => [h === HOTE ? '127.0.0.1' : '10.1.2.3'], permettre: (a) => a === '127.0.0.1', port: (type) => (type === 'smtp' ? s.port : i.port) } });
+    await expect(imapInterne.relier('a', { ...b, imap: { ...b.imap, hote: 'interne.example' } })).rejects.toThrow('pas autorisée');
     expect(await m.base.selectFrom('secrets').selectAll().execute()).toEqual([]);
   });
   it('un secret déplacé d’un compte à l’autre, ou une autre clé, ne se déchiffre pas', async () => {
@@ -141,6 +156,59 @@ describe('boîte personnelle', () => {
     expect(await coffre.lire('a', 'autre')).toBeNull();
     expect(await coffre.lire('a', ligne.nom)).toContain('secret-app');
     expect(await new Coffre(m.base, 'x'.repeat(40)).lire('a', ligne.nom)).toBeNull();
+  });
+});
+
+describe('relier et lire les réglages', () => {
+  it('chaque échec dit quoi corriger, sans répéter la valeur', async () => {
+    const m = await monde(); await m.personne('a');
+    const [s, i] = [await smtp(), await imap()];
+    const t = creerTransport({ base: m.base, config: config(), essai: essai({ smtp: s.port, imap: i.port }) });
+    const b = boite();
+    const echec = async (v: unknown) => {
+      const e: unknown = await t.relier('a', v).then(() => null, (x: unknown) => x);
+      expect(e).toBeInstanceOf(Souci);
+      return (e as Souci).message;
+    };
+    const incomplet = await echec({ ...b, smtp: { ...b.smtp, motDePasse: 12345 } });
+    expect(incomplet).toContain('smtp motDePasse');
+    expect(incomplet).not.toContain('12345');
+    await echec({ ...b, smtp: { ...b.smtp, hote: '  ' } });
+    const lectureRatee = await echec({ ...b, imap: { ...b.imap, motDePasse: 'faux-secret' } });
+    const ferme = creerTransport({ base: m.base, config: config(), essai: essai({ smtp: (await smtp({ auth: '535 non' })).port }) });
+    const envoiRate = await ferme.relier('a', { ...b, smtp: { ...b.smtp, motDePasse: 'faux-secret' } }).then(() => '', (e: unknown) => (e as Souci).message);
+    expect(envoiRate).not.toBe('');
+    expect(envoiRate).not.toBe(lectureRatee);
+    for (const texte of [envoiRate, lectureRatee]) expect(texte).not.toContain('faux-secret');
+  });
+  it('le nom du serveur est gardé en minuscules ; l’état dit tout sauf les mots de passe', async () => {
+    const m = await monde(); await m.personne('a');
+    const [s, i] = [await smtp(), await imap()];
+    const t = creerTransport({ base: m.base, config: config(), essai: essai({ smtp: s.port, imap: i.port }) });
+    const b = boite();
+    await t.relier('a', { ...b, smtp: { ...b.smtp, hote: ` ${HOTE.toUpperCase()} ` }, imap: { ...b.imap, hote: HOTE.toUpperCase() } });
+    await expect.poll(() => s.commandes).toContain('QUIT');
+    await expect.poll(() => i.commandes.some((c) => /LOGOUT/i.test(c))).toBe(true);
+    const sans = { hote: HOTE, utilisateur: 'moi' };
+    expect(await t.etat('a')).toEqual({ mode: t.mode, reliee: true, expediteur: b.expediteur, smtp: { ...sans, port: 465 }, imap: { ...sans, port: 993 } });
+    expect(await t.accesImap('a')).toMatchObject({ parAdmin: false, hote: HOTE });
+    expect(await t.accesImap(null)).toBeNull();
+    expect(await t.accesImap('b')).toBeNull();
+  });
+  it('adresse commune : la configuration fait foi, ses serveurs internes aussi', async () => {
+    const m = await monde(); await m.personne('a');
+    const s = await smtp();
+    const interne = { resoudre: async () => ['10.1.2.3', '127.0.0.1'], permettre: (a: string) => a === '127.0.0.1', port: () => s.port };
+    const avecListe = creerTransport({ base: m.base, config: config({ ...commun, HOTES_INTERNES_AUTORISES: `smtp:${HOTE}` }), essai: { ...interne, resoudre: async () => ['127.0.0.1', '10.1.2.3'] } });
+    expect((await avecListe.envoyer('a', envoi)).etat).toBe('partie');
+    const sansListe = creerTransport({ base: m.base, config: config(commun), essai: { ...interne, resoudre: async () => ['127.0.0.1', '10.1.2.3'] } });
+    expect((await sansListe.envoyer('a', envoi)).etat).toBe('plus_tard');
+    expect(await avecListe.etat('a')).toEqual({ mode: avecListe.mode, reliee: true, expediteur: commun.EXPEDITEUR });
+    await expect(avecListe.relier('a', boite())).rejects.toMatchObject({ statut: 409 });
+    expect(await avecListe.accesImap(null)).toMatchObject({ hote: HOTE, parAdmin: true, utilisateur: commun.SMTP_UTILISATEUR });
+    expect(await avecListe.accesImap('a')).toBeNull();
+    const sansImap = creerTransport({ base: m.base, config: config({ ...commun, IMAP_HOTE: '' }) });
+    expect(await sansImap.accesImap(null)).toBeNull();
   });
 });
 

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { Espace } from '../src/coeur/espace.js';
-import type { Boite } from '../src/transport/boite.js';
+import { etatReleve, type Boite } from '../src/transport/boite.js';
 import { creerTransport } from '../src/transport/index.js';
 import { compterNonRattaches, relever, type OutilsReleve } from '../src/transport/releve.js';
 import { courtier, monde, toutConfirmer } from './outils.js';
@@ -99,6 +99,65 @@ describe('boîte personnelle (ImapFlow contre un faux serveur)', () => {
   });
 });
 
+describe('curseur', () => {
+  /** Une boîte en mémoire qui note ce qu’on lui demande. */
+  function memoire() {
+    const etat = { uidvalidity: '1', prochain: 100, uids: [] as number[], demandes: [] as [number, Date | undefined][] };
+    const boite: Boite = {
+      ouvrir: async () => ({ uidvalidity: etat.uidvalidity, prochain: etat.prochain }),
+      uids: async (apres, depuis) => { etat.demandes.push([apres, depuis]); return etat.uids.filter((u) => u > apres); },
+      lire: async () => null, fermer: async () => {},
+    };
+    return { etat, ouvrirBoite: async () => boite };
+  }
+  it('première fois ou boîte renumérotée : le dernier mois seulement ; ensuite, la suite', async () => {
+    const b = await branche();
+    await b.personne('a');
+    await etatReleve(b.m.base, 'a').effacer();
+    const { etat, ouvrirBoite } = memoire();
+    const passer = async () => { await b.releve({ ouvrirBoite }); return etat.demandes.at(-1)!; };
+    const mois = new Date((b.m.temps.t - 31 * 86_400) * 1000);
+    expect(await passer()).toEqual([0, mois]); // jamais lue
+    expect(await passer()).toEqual([99, undefined]); // rien de neuf : le curseur est au bout
+    etat.prochain = 50; // il ne recule pas
+    await passer();
+    expect((await etatReleve(b.m.base, 'a').lire())!.uid).toBe(99);
+    etat.uids = [101, 104];
+    await passer();
+    expect((await etatReleve(b.m.base, 'a').lire())!.uid).toBe(104); // un message disparu avance quand même
+    etat.uidvalidity = '2';
+    etat.uids = [];
+    expect(await passer()).toEqual([0, mois]);
+    await etatReleve(b.m.base, 'a').effacer();
+    expect(await etatReleve(b.m.base, 'a').lire()).toBeNull();
+  });
+  it('la boîte est refermée, même après une panne', async () => {
+    const b = await branche();
+    await b.personne('a');
+    let fermees = 0;
+    const boite: Boite = { ouvrir: async () => { throw new Error('panne'); }, uids: async () => [], lire: async () => null, fermer: async () => { fermees++; } };
+    expect(await b.releve({ ouvrirBoite: async () => boite })).toMatchObject({ echecs: 1 });
+    expect(fermees).toBe(1);
+  });
+  it('sans accès, la boîte n’est pas ouverte', async () => {
+    const b = await branche();
+    await b.personne('a');
+    await b.m.base.updateTable('secrets').set({ chiffre: 'illisible' }).execute();
+    expect(await b.releve({ ouvrirBoite: async () => { throw new Error('ouverte'); } })).toMatchObject({ echecs: 0 });
+  });
+  it('seul un refus automatique est adouci', async () => {
+    const b = await branche();
+    const a = await b.personne('a');
+    let uid = 3;
+    for (const automatique of [false, true]) for (const genre of ['effacee', 'refus'] as const) {
+      b.imap.messages.push({ uid: ++uid, brut: mail({ 'Message-ID': `<${uid}@x.example>`, 'In-Reply-To': a.lettre.message_id, ...(automatique ? { 'Auto-Submitted': 'auto-replied' } : {}) }) });
+      await b.releve({ lire: () => genre });
+      const lue = (await a.espace.reponses()).find((r) => r.message_id === `<${uid}@x.example>`)!;
+      expect(lue.genre).toBe(automatique && genre === 'refus' ? 'recue' : genre);
+    }
+  });
+});
+
 describe('boîte commune', () => {
   const env = { TRANSPORT: 'expediteur_unique', MANDATAIRE: 'Maison Exemple', EXPEDITEUR: 'service@famille.example', SMTP_HOTE: HOTE, SMTP_UTILISATEUR: 'service', SMTP_MOT_DE_PASSE: 'secret-app', IMAP_HOTE: HOTE };
   it('chacun reçoit le sien ; le reste est seulement compté', async () => {
@@ -112,10 +171,13 @@ describe('boîte commune', () => {
     // Deux indices, deux personnes : à personne.
     arrive({ 'In-Reply-To': `${a.lettre.message_id} ${autre.lettre.message_id}` });
     arrive({ To: `service+${a.demande.ref}@ailleurs.example` });
-    expect(await b.releve()).toMatchObject({ ranges: 2, nonRattaches: 4 }); // avec le vieux message
-    expect((await a.espace.reponses()).map((r) => r.message_id)).toEqual(['<4@x.example>']);
+    arrive({ To: `autre+${a.demande.ref}@famille.example` });
+    // La référence dans l'objet suffit, quelle que soit la casse.
+    arrive({ To: 'service@famille.example', Subject: `Re: ${a.demande.ref.toLowerCase()}` });
+    expect(await b.releve()).toMatchObject({ ranges: 3, nonRattaches: 5 }); // avec le vieux message
+    expect((await a.espace.reponses()).map((r) => r.message_id).sort()).toEqual(['<10@x.example>', '<4@x.example>']);
     expect((await autre.espace.reponses()).map((r) => r.message_id)).toEqual(['<5@x.example>']);
-    expect(await compterNonRattaches(b.m.base)).toBe(4);
+    expect(await compterNonRattaches(b.m.base)).toBe(5);
     // Aucun contenu gardé.
     expect(Object.keys((await b.m.base.selectFrom('non_rattaches').selectAll().executeTakeFirstOrThrow())).sort()).toEqual(['id', 'recu']);
     expect((await b.releve()).lus).toBe(0);

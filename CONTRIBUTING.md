@@ -28,3 +28,4 @@ Ajouter une langue : copier `src/langues/en` sous son code, traduire, puis ajout
 - Des tests génériques : parcourir les cas (toutes les routes, tous les outils, tous les genres) plutôt que recopier des textes ou des nombres. Changer une phrase ou une société ne doit rien casser.
 - Une correction de sécurité a un test qui échoue avant et passe après.
 - `npm run verifier` puis la suite sur PostgreSQL.
+- `npm run mutation` (lent, hors de `verifier`, aussi à la demande dans GitHub Actions) montre ce que les tests du cœur laissent passer : lire chaque mutant survivant, puis tester la règle qui manque.

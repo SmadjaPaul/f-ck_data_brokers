@@ -1,7 +1,7 @@
 import ts from 'typescript-eslint';
 
 export default ts.config(
-  { ignores: ['dist', 'node_modules', 'statique'] },
+  { ignores: ['dist', 'node_modules', 'statique', 'reports', '.stryker-tmp'] },
   ...ts.configs.recommendedTypeChecked,
   {
     languageOptions: { parserOptions: { projectService: { allowDefaultProject: ['eslint.config.js'] } } },
