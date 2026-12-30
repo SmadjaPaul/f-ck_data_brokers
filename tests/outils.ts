@@ -31,7 +31,7 @@ export class FauxTransport implements Transport {
 
 const adresse = (serveur: string, nom: string) => { const u = new URL(serveur); u.pathname = '/' + nom; return u.toString(); };
 async function creer(serveur: string, modele?: string): Promise<string> {
-  const nom = `essai_${process.pid}_${Math.random().toString(36).slice(2)}`;
+  const nom = `${process.env['MARQUE_ESSAI'] ?? 'essai'}_${Math.random().toString(36).slice(2)}`;
   const client = new pg.Client({ connectionString: serveur });
   await client.connect();
   try { await client.query(`CREATE DATABASE ${nom}${modele ? ` TEMPLATE ${modele}` : ''}`); } finally { await client.end(); }

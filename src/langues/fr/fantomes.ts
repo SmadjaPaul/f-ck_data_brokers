@@ -33,6 +33,7 @@ export const fantomes = {
   verifierEnvoi: 'Vérifier l’envoi',
   relire: 'Relire et confirmer',
   aNouveau: 'Préparer à nouveau',
+  relancer: 'Préparer une relance',
   reponses: (n: number): string => (n > 1 ? 'Ses réponses' : 'Sa réponse'),
   recueDe: (le: string, de: string) => `${le} · de ${de}`,
   lire: 'Lire le message',

@@ -36,6 +36,18 @@ describe('lettres', () => {
       }
     }
   });
+  it('personne ne se donne mandat à soi-même, quelle que soit l’écriture du nom', () => {
+    for (const genre of GENRES_LETTRE) for (const langue of LANGUES) {
+      const profil = { ...contexte().profil, nom: 'Zoé Exemple-Martin' };
+      const lettre = (mandat: string) => rediger(genre, contexte({ profil, mandat }, langue)).corps;
+      for (const soi of ['Zoé Exemple-Martin', 'ZOE  EXEMPLE MARTIN', 'Exemple-Martin Zoé']) {
+        expect(lettre(soi)).not.toMatch(/mandat|authoris/i);
+        // L'adresse commune reste réservée à ces demandes, même pour qui la tient.
+        expect(lettre(soi)).toMatch(/adresse est réservée|address is reserved/);
+      }
+      for (const autre of ['Zoé Exemple', 'Léo Exemple-Martin']) expect(lettre(autre)).toMatch(/mandat|authoris/i);
+    }
+  });
   it('une lettre confirmée des jours après sa préparation dit encore vrai', () => {
     for (const genre of GENRES_LETTRE) for (const langue of LANGUES) for (const motif of MOTIFS) {
       const c = contexte({ motif }, langue);

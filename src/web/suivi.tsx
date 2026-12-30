@@ -1,5 +1,5 @@
 import { direSouci, Souci } from '../erreurs.js';
-import { jour, redire, type Textes } from '../langues/index.js';
+import { jour, jourDit, redire, type Textes } from '../langues/index.js';
 import { IDENTIFIANTS, pseudonyme, SORTES } from '../suivi/fils.js';
 import type { GesteVu } from '../suivi/gestes.js';
 import { CHOIX, DECISIONS, lettrePage, recherches, TRIS } from '../suivi/radar.js';
@@ -138,7 +138,7 @@ const bouclier: Page = {
                     {g.attention && <p class="message">{g.attention}</p>}
                     {g.liens.map((l) => <p><Lien url={l.url} texte={l.nom} /></p>)}
                     <Geste action="/bouclier/cocher" csrf={csrfDe(v)}><input type="hidden" name="geste" value={g.cle} />{g.fait ? <button class="second" name="fait" value="0">{t.pasEncore}</button> : <button name="fait" value="1">{t.fait}</button>}</Geste>
-                    <p class="petit">{t.verifie(g.source, g.verifie_le)}</p>
+                    <p class="petit">{t.verifie(g.source, jourDit(v.t, g.verifie_le))}</p>
                   </details>
                 </li>
               ))}</ul>

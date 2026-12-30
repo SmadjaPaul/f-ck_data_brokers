@@ -1,5 +1,5 @@
 import type { Contexte, GenreLettre, Motif, Redacteur, Texte } from '../coeur/types.js';
-import { JOURS_DERNIER_AVIS, ligne, objetReponse, paragraphes, puces } from './commun.js';
+import { JOURS_DERNIER_AVIS, ligne, mandataire, objetReponse, paragraphes, puces } from './commun.js';
 
 const format = new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' });
 export const date = (instant: number): string => format.format(instant * 1000).replace(/^1 /, '1er ');
@@ -27,13 +27,14 @@ function reperes(c: Contexte): string {
 }
 
 /** Ce que la CNIL demande à un mandat : son objet, qui le donne, qui le reçoit. Confirmer la lettre, c'est le donner. */
-const mandat = (c: Contexte): string | false => !!c.mandat &&
-  `Mandat. Moi, ${ligne(c.profil.nom)}, je donne mandat à ${ligne(c.mandat)} pour exercer en mon nom, auprès de ${ligne(c.courtier.nom)}, mes droits d’accès, d’opposition et d’effacement, et pour recevoir vos réponses à cette adresse. J’ai donné ce mandat en validant ce message ; je peux le retirer à tout moment. Cette adresse est réservée à ces demandes : merci de ne l’utiliser que pour répondre et de ne pas l’ajouter à vos fichiers.`;
+const mandat = (c: Contexte): string | false => !!mandataire(c) &&
+  `Mandat. Moi, ${ligne(c.profil.nom)}, je donne mandat à ${mandataire(c)} pour exercer en mon nom, auprès de ${ligne(c.courtier.nom)}, mes droits d’accès, d’opposition et d’effacement, et pour recevoir vos réponses à cette adresse. J’ai donné ce mandat en validant ce message ; je peux le retirer à tout moment.`;
+const RESERVEE = 'Cette adresse est réservée à ces demandes : merci de ne l’utiliser que pour répondre et de ne pas l’ajouter à vos fichiers.';
 
 /** Salutation, corps, puis la référence, la mention de mandat et la signature. */
 const lettre = (c: Contexte, objet: string, ...blocs: (string | false)[]): Texte => ({
   objet,
-  corps: paragraphes('Madame, Monsieur,', ...blocs, mandat(c), `Référence : ${c.ref}`, `Cordialement,\n${ligne(c.profil.nom)}`),
+  corps: paragraphes('Madame, Monsieur,', ...blocs, mandat(c), !!c.mandat && RESERVEE, `Référence : ${c.ref}`, `Cordialement,\n${ligne(c.profil.nom)}`),
 });
 
 const rappel = (c: Contexte): string => c.envoyee ? `ma demande du ${date(c.envoyee)} (référence ${c.ref})` : `ma demande (référence ${c.ref})`;

@@ -6,7 +6,7 @@ import { catalogue, fiche } from './courtiers/catalogue.js';
 import { horloge as horlogeSysteme, type Horloge } from './horloge.js';
 import { PRESENCE, verifier } from './identite/jetons.js';
 import { Espace } from './coeur/espace.js';
-import { LANGUES, type Langue } from './langues/index.js';
+import { jourDit, LANGUES, type Langue } from './langues/index.js';
 import { rediger } from './lettres/index.js';
 import { creerMcp } from './mcp/index.js';
 import { CatalogueHibp, chercherCatalogue } from './suivi/fuites.js';
@@ -53,7 +53,7 @@ function ficheWeb(id: string, langue: Langue = 'fr'): Fiche | null {
     demarche: f.demarche,
     obstacles: [
       ...f.obstacles.map((o) => t.obstacles[o.cle as keyof typeof t.obstacles]).map((o) => t.obstacle(o.nom, o.parade, o.loi ?? '')),
-      ...f.sanctions.map((s) => t.sanction(s.autorite, s.date, s.motif)),
+      ...f.sanctions.map((s) => t.sanction(s.autorite, jourDit(LANGUES[langue], s.date), s.motif)),
     ],
     remarque: f.remarque || undefined,
     sources: [...f.sources.map((s) => s.url), ...f.sanctions.map((s) => s.source)],

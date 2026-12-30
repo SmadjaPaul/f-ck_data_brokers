@@ -48,8 +48,11 @@ export class File {
     // Un arrêt brutal en plein envoi laisse un doute : la personne tranchera.
     await this.o.base.updateTable('lettres').set({ etat: 'a_verifier', fin: this.o.horloge(), erreur: 'Le service s’est arrêté pendant l’envoi.' }).where('etat', '=', 'en_cours').execute();
     const [connu, repere] = [await this.compteur(), this.o.repere.lire()];
-    // Repère absent alors que des lettres sont parties : on ne peut rien garantir, même prudence.
-    const ancienne = repere === null ? connu > 0 : repere > connu;
+    // Il est écrit dès le premier démarrage. Absent alors que la base a déjà servi, il est perdu : on ne peut rien garantir,
+    // même si la base ne compte encore aucun envoi (copie prise avant le premier).
+    const ancienne = repere === null
+      ? connu > 0 || !!await this.o.base.selectFrom('lettres').select('id').limit(1).executeTakeFirst()
+      : repere > connu;
     if (ancienne) {
       const comptes = await this.o.base.selectFrom('comptes').select('id').execute();
       for (const { id } of comptes) {

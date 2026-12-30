@@ -1,6 +1,7 @@
 # Restaurer une sauvegarde déposée sur le volume, service arrêté (docs/installer.md) :
 #   kubectl -n fantomes scale deployment fantomes --replicas=0
 #   kubectl -n fantomes apply -f restauration.yaml    (après avoir mis votre image et le nom du fichier)
+#   puis : delete job fantomes-restauration, et scale --replicas=1
 apiVersion: batch/v1
 kind: Job
 metadata:
@@ -19,7 +20,7 @@ spec:
         seccompProfile: { type: RuntimeDefault }
       containers:
         - name: restauration
-          image: registre.example.org/fantomes:0.1.1
+          image: registre.example.org/fantomes:0.1.2
           command: [node, dist/commandes.js, restaurer, /data/copie.db]
           envFrom:
             - configMapRef: { name: fantomes }

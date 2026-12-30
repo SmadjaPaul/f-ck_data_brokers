@@ -38,4 +38,6 @@ export function jour(textes: Textes, t: number): string {
   if (!dates.has(locale)) dates.set(locale, new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' }));
   return dates.get(locale)!.format(t * 1000);
 }
+/** Une date écrite « AAAA-MM-JJ » dans les données, dite comme les autres. À midi : aucun fuseau ne change le jour. */
+export const jourDit = (textes: Textes, date: string): string => (/^\d{4}-\d{2}-\d{2}$/.test(date) ? jour(textes, Date.parse(`${date}T12:00:00Z`) / 1000) : date);
 export const nomPays = (textes: Textes, code: string): string => new Intl.DisplayNames(textes.commun.locale, { type: 'region' }).of(code) ?? code;

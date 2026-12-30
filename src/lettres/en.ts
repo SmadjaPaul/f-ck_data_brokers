@@ -1,5 +1,5 @@
 import type { Contexte, GenreLettre, Motif, Redacteur, Texte } from '../coeur/types.js';
-import { JOURS_DERNIER_AVIS, ligne, objetReponse, paragraphes, puces } from './commun.js';
+import { JOURS_DERNIER_AVIS, ligne, mandataire, objetReponse, paragraphes, puces } from './commun.js';
 
 const format = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' });
 export const date = (instant: number): string => format.format(instant * 1000);
@@ -25,12 +25,13 @@ function details(c: Contexte): string {
   ]);
 }
 
-const mandate = (c: Contexte): string | false => !!c.mandat &&
-  `Authorisation. I, ${ligne(c.profil.nom)}, authorise ${ligne(c.mandat)} to exercise on my behalf, with ${ligne(c.courtier.nom)}, my rights of access, objection and erasure, and to receive your replies at this address. I gave this authorisation by approving this message; I can withdraw it at any time. This address is reserved for these requests: please use it only to reply and do not add it to your files.`;
+const mandate = (c: Contexte): string | false => !!mandataire(c) &&
+  `Authorisation. I, ${ligne(c.profil.nom)}, authorise ${mandataire(c)} to exercise on my behalf, with ${ligne(c.courtier.nom)}, my rights of access, objection and erasure, and to receive your replies at this address. I gave this authorisation by approving this message; I can withdraw it at any time.`;
+const RESERVED = 'This address is reserved for these requests: please use it only to reply and do not add it to your files.';
 
 const letter = (c: Contexte, objet: string, ...blocks: (string | false)[]): Texte => ({
   objet,
-  corps: paragraphes('Dear Sir or Madam,', ...blocks, mandate(c), `Reference: ${c.ref}`, `Kind regards,\n${ligne(c.profil.nom)}`),
+  corps: paragraphes('Dear Sir or Madam,', ...blocks, mandate(c), !!c.mandat && RESERVED, `Reference: ${c.ref}`, `Kind regards,\n${ligne(c.profil.nom)}`),
 });
 
 const recall = (c: Contexte): string => c.envoyee ? `my request of ${date(c.envoyee)} (reference ${c.ref})` : `my request (reference ${c.ref})`;

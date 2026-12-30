@@ -5,7 +5,8 @@ import type { Visite } from './types.js';
 export const ENTETES: Record<string, string> = {
   'x-content-type-options': 'nosniff',
   'referrer-policy': 'same-origin',
-  'cache-control': 'no-store',
+  // no-transform : sans lui, Cloudflare remplace chaque adresse par « [email protected] », jusque dans la lettre à confirmer.
+  'cache-control': 'no-store, no-transform',
 };
 export const csp = (script: boolean): string =>
   `default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'${script ? "; script-src 'self'; connect-src 'self'" : ''}`;

@@ -28,6 +28,16 @@ function verifierCopie(db: SQLite.Database): void {
   if (!saine || tables !== 3) throw new Souci('sauvegardeAbimee');
 }
 
+function demanderRevue(chemin: string): void {
+  const db = new SQLite(chemin, { fileMustExist: true });
+  try {
+    db.exec(`INSERT INTO reglages (compte_id, cle, valeur) SELECT DISTINCT compte_id, 'revue', 'true' FROM lettres WHERE etat IN ('a_confirmer', 'confirmee', 'en_cours', 'a_verifier')
+      ON CONFLICT (compte_id, cle) DO UPDATE SET valeur = 'true'`);
+  } finally {
+    db.close();
+  }
+}
+
 /** Refuse si le service tient encore la base. Une base abîmée, elle, se remplace. */
 function verifierArret(base: string): void {
   let db: SQLite.Database | undefined;
@@ -45,6 +55,7 @@ function verifierArret(base: string): void {
 /**
  * Remplace la base par une sauvegarde, service arrêté. Rend le chemin de l'ancienne base, gardée à côté.
  * Le fichier « repere » n'est jamais touché : c'est lui qui montrera au démarrage que la base est plus ancienne que les envois.
+ * Il ne sait rien sur une machine neuve : qui a une lettre pas encore partie dans la copie doit donc toujours la relire.
  */
 export async function restaurer(url: string, depuis: string): Promise<string | null> {
   const base = fichierDe(url);
@@ -57,6 +68,7 @@ export async function restaurer(url: string, depuis: string): Promise<string | n
     rmSync(neuve, { force: true });
     await source.backup(neuve);
     chmodSync(neuve, 0o600);
+    demanderRevue(neuve);
   } catch (e) {
     if (e instanceof SQLite.SqliteError) throw new Souci('sauvegardeAbimee');
     throw e;

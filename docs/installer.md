@@ -37,10 +37,10 @@ Posez alors `URL_PUBLIQUE=https://donnees.example.org`. **Faites-le avant de cr�
 Une version étiquetée est publiée sur `ghcr.io/<propriétaire>/<dépôt>`, pour amd64 et arm64, avec sa provenance et une signature. Vérifiez-la, puis utilisez-la :
 
 ```sh
-cosign verify ghcr.io/<propriétaire>/<dépôt>:0.1.1 \
+cosign verify ghcr.io/<propriétaire>/<dépôt>:0.1.2 \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
   --certificate-identity-regexp '^https://github.com/<propriétaire>/<dépôt>/.github/workflows/image.yml@refs/tags/v'
-IMAGE=ghcr.io/<propriétaire>/<dépôt>:0.1.1 docker compose up -d --no-build
+IMAGE=ghcr.io/<propriétaire>/<dépôt>:0.1.2 docker compose up -d --no-build
 ```
 
 Écrivez `IMAGE=…` dans `.env` pour ne pas l'oublier.
@@ -125,7 +125,14 @@ docker compose cp app:/data/copie.db ./fantomes-copie.db
 docker compose exec app rm /data/copie.db
 ```
 
-Sur Kubernetes : la même chose avec `kubectl exec deployment/fantomes -- …` et `kubectl cp`.
+Sur Kubernetes (`kubectl cp` veut le nom d'un pod, pas celui du déploiement) :
+
+```sh
+kubectl -n fantomes exec deployment/fantomes -- node dist/commandes.js sauvegarder /data/copie.db
+pod=$(kubectl -n fantomes get pod -l app.kubernetes.io/name=fantomes -o jsonpath='{.items[0].metadata.name}')
+kubectl -n fantomes cp "$pod:/data/copie.db" ./fantomes-copie.db
+kubectl -n fantomes exec deployment/fantomes -- rm /data/copie.db
+```
 
 ### PostgreSQL
 
@@ -135,7 +142,9 @@ docker compose exec -T postgres pg_dump -U fantomes -Fc fantomes > fantomes.dump
 
 ## Restaurer
 
-Service arrêté. **Ne restaurez jamais le fichier `/data/repere` avec la base** : il compte les envois hors de la base. S'il est plus avancé qu'elle, le service met tous les envois en pause et demande à chacun de vérifier ce qui est vraiment parti, pour que rien ne parte deux fois.
+Il vous faut la sauvegarde **et la même `CLE`** (sur une machine neuve : le même `.env`, dont `URL_PUBLIQUE`, à laquelle les clés d'accès sont liées). Avec une autre `CLE`, les sessions se ferment, chacun doit relier à nouveau sa messagerie et les lettres confirmées attendent un nouvel accord.
+
+Service arrêté. **Ne restaurez jamais le fichier `/data/repere` avec la base** : il compte les envois hors de la base. Pour que rien ne parte deux fois, les envois sont en pause après une restauration : chacun vérifie ce qui est vraiment parti (page « Relire mes envois »), note « Elle est déjà partie » pour les lettres déjà parties, puis reprend.
 
 ### SQLite
 
@@ -146,11 +155,31 @@ docker compose run --rm --no-deps --entrypoint node app dist/commandes.js restau
 docker compose up -d
 ```
 
-(`docker compose cp` ne convient pas pour déposer le fichier : il resterait illisible pour le service.) L'ancienne base est gardée dans `/data/service.db.avant` ; supprimez-la, ainsi que `copie.db`, quand tout va bien.
+(`docker compose cp` ne convient pas pour déposer le fichier : il resterait illisible pour le service.) L'ancienne base est gardée dans `/data/service.db.avant`. Quand tout va bien :
 
-Sur Kubernetes : déposez le fichier avec `kubectl cp` dans `/data/copie.db` pendant que le service tourne, mettez le déploiement à zéro, puis lancez `deploiement/exemple/restauration.yaml`.
+```sh
+docker compose exec app sh -c 'rm -f /data/service.db.avant* /data/copie.db'
+```
+
+Vérifiez alors : la page s'ouvre, vos demandes y sont, et la messagerie est toujours reliée.
+
+Sur Kubernetes, mettez dans `deploiement/exemple/restauration.yaml` votre image, puis (un outil GitOps doit d'abord cesser de resynchroniser, sinon il relance le service) :
+
+```sh
+pod=$(kubectl -n fantomes get pod -l app.kubernetes.io/name=fantomes -o jsonpath='{.items[0].metadata.name}')
+kubectl -n fantomes cp ./fantomes-copie.db "$pod:/data/copie.db"
+kubectl -n fantomes scale deployment fantomes --replicas=0
+kubectl -n fantomes wait --for=delete "pod/$pod" --timeout=2m
+kubectl -n fantomes apply -f restauration.yaml
+kubectl -n fantomes wait --for=condition=complete job/fantomes-restauration --timeout=2m
+kubectl -n fantomes logs job/fantomes-restauration     # « Base restaurée. »
+kubectl -n fantomes delete job fantomes-restauration
+kubectl -n fantomes scale deployment fantomes --replicas=1
+```
 
 ### PostgreSQL
+
+Sur une machine neuve, `repere` ne sait rien des envois passés : forcez aussi la relecture (ci-dessous) avant de redémarrer.
 
 ```sh
 docker compose stop app
@@ -165,6 +194,8 @@ Après un instantané de volume, `repere` a reculé avec la base et ne peut plus
 ```sh
 docker compose run --rm --no-deps --entrypoint sh app -c 'echo 1000000000 > /data/repere'
 ```
+
+Faites-le aussi si vous avez remis le fichier de la base à la main, sans la commande `restaurer`. Sur Kubernetes, le déploiement restant à zéro, lancez le même Job avec `command: [sh, -c, 'echo 1000000000 > /data/repere']`.
 
 ## Mettre à jour
 

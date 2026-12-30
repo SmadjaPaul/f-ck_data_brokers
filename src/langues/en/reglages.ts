@@ -69,7 +69,7 @@ export const reglages: typeof fr = {
     pouvoir: 'What may it do?',
     lire: 'Look only',
     preparer: 'Prepare letters (never send them)',
-    creer: 'Create its token',
+    creer: 'Add this agent',
     relies: 'Already connected',
     aucun: 'No agent yet.',
     visite: (le: string) => `Last visit on ${le}.`,

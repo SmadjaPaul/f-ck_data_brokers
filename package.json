@@ -1,6 +1,6 @@
 {
   "name": "chasse-aux-fantomes",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "description": "Un service à héberger chez soi : chacun fait effacer ses données chez les courtiers et suit les réponses.",
   "license": "MIT",
