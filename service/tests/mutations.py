@@ -2,8 +2,8 @@
 
 Le service est copié dans un dossier temporaire ; une mutation à la fois y est appliquée, puis les tests utiles tournent :
 « vue » si l'un échoue, « ÉCHAPPÉE » sinon. Rien n'est modifié dans le dépôt. Les essentielles nomment leurs tests. Pour
-les autres, un premier passage de toute la suite note quelles fonctions chaque test exécute : seuls ceux qui passent par le
-code muté sont relancés, donc aucun test capable de voir la mutation n'est oublié. Sort en erreur si une mutation échappe
+les autres, un premier passage de toute la suite note quelles lignes chaque test exécute : seuls ceux qui passent par le
+code muté sont relancés, les plus courts d'abord, donc aucun test capable de voir la mutation n'est oublié. Sort en erreur si une mutation échappe
 ou si son point d'application n'existe plus."""
 
 from __future__ import annotations
@@ -31,7 +31,7 @@ SENSIBLES = ('actions', 'comptes', 'autorisation', 'dossier', 'adaptateur', 'ide
 GARDES = ('reserve_a_la_personne', 'pas_pour_un_temoin')  # les décorateurs qui protègent : on les retire
 CONTRAIRES: dict[type, type] = {ast.Eq: ast.NotEq, ast.NotEq: ast.Eq, ast.Lt: ast.GtE, ast.GtE: ast.Lt, ast.Gt: ast.LtE, ast.LtE: ast.Gt,
                                 ast.In: ast.NotIn, ast.NotIn: ast.In, ast.Is: ast.IsNot, ast.IsNot: ast.Is, ast.And: ast.Or, ast.Or: ast.And}
-DELAI = 900
+DELAI = 600
 
 # (protection, module, texte exact, remplacement, tests qui doivent la voir). Le texte doit s'y trouver une seule fois.
 ESSENTIELLES: list[tuple[str, str, str, str, tuple[str, ...]]] = [
@@ -67,16 +67,16 @@ EQUIVALENTES: dict[tuple[str, str, str], str] = {}
 # Chargé par chaque processus de la copie pendant le premier passage, sous-processus du moteur compris.
 MOUCHARD = '''import atexit, os, sys
 vus = set()
-def depart(code, position):
+def ligne(code, numero):
     if '/service/src/famille/' in code.co_filename:
-        vus.add(code.co_filename.rsplit('/famille/', 1)[1] + ':' + str(code.co_firstlineno))
+        vus.add(code.co_filename.rsplit('/famille/', 1)[1] + ':' + str(numero))
     return sys.monitoring.DISABLE
 def ecrire():
     with open(os.path.join(TRACES, str(os.getpid()) + '_' + str(os.getppid())), 'w') as f:
-        f.write('\\\\n'.join(vus))
+        f.write('\\n'.join(vus))
 sys.monitoring.use_tool_id(3, 'mouchard')
-sys.monitoring.register_callback(3, sys.monitoring.events.PY_START, depart)
-sys.monitoring.set_events(3, sys.monitoring.events.PY_START)
+sys.monitoring.register_callback(3, sys.monitoring.events.LINE, ligne)
+sys.monitoring.set_events(3, sys.monitoring.events.LINE)
 atexit.register(ecrire)
 '''
 
@@ -88,7 +88,7 @@ class Mutation:
     ligne: int
     avant: bytes  # le fichier muté, entier
     code: str  # la ligne d'origine
-    fonction: int = 0  # première ligne de la fonction qui l'entoure ; 0 : exécutée à l'import
+    lignes: range = range(0)  # celles qu'un test doit exécuter pour la voir ; vide : exécutée à l'import
 
     def __str__(self) -> str:
         return f'{self.module}.py:{self.ligne} {self.genre} : {self.code[:90]}'
@@ -149,8 +149,8 @@ def generiques(module: str) -> list[Mutation]:
         debut, fin = debuts[noeud.lineno - 1] + noeud.col_offset, debuts[noeud.end_lineno - 1] + noeud.end_col_offset  # type: ignore[operator]
         entourent = [f for f in fonctions if f.lineno <= noeud.lineno <= (f.end_lineno or 0)]
         dedans = min(entourent, key=lambda f: (f.end_lineno or 0) - f.lineno, default=None)
-        premiere = min([dedans.lineno, *[d.lineno for d in getattr(dedans, 'decorator_list', [])]]) if dedans else 0
-        trouvees.append(Mutation(module, genre, noeud.lineno, source[:debut] + texte.encode() + source[fin:], lignes[noeud.lineno - 1].strip(), premiere))
+        ou = range(noeud.lineno, (noeud.end_lineno or noeud.lineno) + 1) if dedans else range(0)
+        trouvees.append(Mutation(module, genre, noeud.lineno, source[:debut] + texte.encode() + source[fin:], lignes[noeud.lineno - 1].strip(), ou))
 
     def refait(noeud: ast.expr) -> str:
         return '(' + ast.unparse(noeud) + ')'
@@ -174,7 +174,7 @@ def generiques(module: str) -> list[Mutation]:
             if getattr(decorateur, 'id', '') in GARDES:
                 debut, fin = debuts[decorateur.lineno - 1], debuts[decorateur.lineno]
                 trouvees.append(Mutation(module, 'décorateur retiré (' + decorateur.id + ')', decorateur.lineno, source[:debut] + source[fin:],
-                                         f'def {noeud.name}', min(d.lineno for d in noeud.decorator_list)))  # type: ignore[attr-defined]
+                                         f'def {noeud.name}', range(noeud.body[0].lineno, (noeud.end_lineno or 0) + 1)))  # type: ignore[attr-defined]
     for mutation in trouvees:
         compile(mutation.avant, module, 'exec')
     return sorted(trouvees, key=lambda m: (m.ligne, m.genre, m.avant))
@@ -219,12 +219,12 @@ def parcours(copie: Copie, paralleles: int) -> tuple[list[str], dict[str, set[st
     return [t for t, *_ in sorted(faits, key=lambda f: f[1])], vu
 
 
-def concernes(m: Mutation, tests: list[str], vu: dict[str, set[str]], gardes: dict[str, str]) -> list[str]:
-    if not m.fonction:
+def concernes(m: Mutation, tests: list[str], vu: dict[str, set[str]], gardes: set[str]) -> list[str]:
+    if not m.lignes:
         return tests
-    cles = {f'{m.module}.py:{m.fonction}'}
-    if m.genre.startswith('décorateur'):  # refusé par la garde, le corps ne s'exécute pas : on prend aussi qui passe par elle
-        cles.add(gardes[m.genre.split('(')[1].rstrip(')')])
+    cles = {f'{m.module}.py:{n}' for n in m.lignes}
+    if m.genre.startswith('décorateur'):  # refusé par la garde, le corps ne s'exécute pas : on prend aussi qui passe par son refus
+        cles |= gardes
     return [t for t in tests if cles & vu[t]]
 
 
@@ -252,7 +252,7 @@ def main() -> int:
             print(f'Premier passage de toute la suite ({len(candidates)} mutations possibles, {len(tirees)} tirées, graine {choix.graine})…', flush=True)
             tests, vu = parcours(premiere, choix.paralleles)
             source = (DEPOT / PAQUET / 'actions.py').read_text(encoding='utf-8')
-            gardes = {nom: f'actions.py:{n.body[0].decorator_list[0].lineno}' for n in ast.parse(source).body if isinstance(n, ast.FunctionDef) and (nom := n.name) in GARDES}  # type: ignore[attr-defined]
+            gardes = {f'actions.py:{r.lineno}' for n in ast.parse(source).body if isinstance(n, ast.FunctionDef) and n.name in (*GARDES, 'refuser_au_temoin') for r in ast.walk(n) if isinstance(r, ast.Raise)}
             a_jouer += [(m, concernes(m, tests, vu, gardes)) for m in tirees]
         else:  # les tests nommés doivent passer sans mutation, sinon « vue » ne prouverait rien
             raté = premiere.essayer(sorted({t for _, tests in a_jouer for t in tests}))
