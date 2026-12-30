@@ -55,18 +55,17 @@ export async function boiteImap(reseau: Reseau, a: AccesImap): Promise<Boite> {
 }
 
 export interface Curseur { uidvalidity: string; uid: number }
-/** Jusqu'où la boîte a été lue : dans les réglages de la personne, ou globaux pour la boîte commune. */
-export function etatReleve(base: Base, compteId: string | null) {
-  const cle = 'releve';
+/** Une petite valeur propre à une boîte : dans les réglages de la personne, ou globale pour la boîte commune. */
+function memoire<T>(base: Base, compteId: string | null, cle: string) {
   return {
-    async lire(): Promise<Curseur | null> {
+    async lire(): Promise<T | null> {
       const ligne = compteId === null
         ? await base.selectFrom('globaux').select('valeur').where('cle', '=', cle).executeTakeFirst()
         : await base.selectFrom('reglages').select('valeur').where('compte_id', '=', compteId).where('cle', '=', cle).executeTakeFirst();
-      return ligne ? (JSON.parse(ligne.valeur) as Curseur) : null;
+      return ligne ? (JSON.parse(ligne.valeur) as T) : null;
     },
-    async ecrire(c: Curseur): Promise<void> {
-      const valeur = JSON.stringify(c);
+    async ecrire(v: T): Promise<void> {
+      const valeur = JSON.stringify(v);
       if (compteId === null) await base.insertInto('globaux').values({ cle, valeur }).onConflict((o) => o.column('cle').doUpdateSet({ valeur })).execute();
       else await base.insertInto('reglages').values({ compte_id: compteId, cle, valeur }).onConflict((o) => o.columns(['compte_id', 'cle']).doUpdateSet({ valeur })).execute();
     },
@@ -76,3 +75,7 @@ export function etatReleve(base: Base, compteId: string | null) {
     },
   };
 }
+/** Jusqu'où la boîte a été lue. */
+export const etatReleve = (base: Base, compteId: string | null) => memoire<Curseur>(base, compteId, 'releve');
+/** Depuis quand la boîte ne se lit plus. Rien : la dernière lecture a réussi. */
+export const panneReleve = (base: Base, compteId: string | null) => memoire<number>(base, compteId, 'releve_panne');

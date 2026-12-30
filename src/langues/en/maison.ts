@@ -7,6 +7,8 @@ export const maison: typeof fr = {
   titre: 'Home',
   attrapes: (_n: number, total: number) => `caught out of ${total}`,
   enPause: 'Sending is paused.',
+  sourde: 'Your mailbox can no longer be read: replies may be waiting. Link it again.',
+  sourdeCommune: 'The shared mailbox can no longer be read: replies may be waiting. Tell the person who runs this service. No follow-up is prepared until then.',
   conseils: [
     'A different password for every site: a password manager remembers them for you.',
     'Turn on two-step verification for your email: it is the key to everything else.',

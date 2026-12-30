@@ -3,7 +3,7 @@ import { Espace, type Outils } from '../coeur/espace.js';
 import type { CourrierRecu, GenreReponse } from '../coeur/types.js';
 import { analyser, TAILLE_MAX } from '../reponses/courrier.js';
 import { lireReponse } from '../reponses/lire.js';
-import { boiteImap, etatReleve, type AccesImap, type Boite } from './boite.js';
+import { boiteImap, etatReleve, panneReleve, type AccesImap, type Boite } from './boite.js';
 import type { TransportCourrier } from './index.js';
 
 export interface OutilsReleve {
@@ -25,10 +25,13 @@ export async function relever(o: OutilsReleve): Promise<Bilan> {
   const boites = commune ? [null] : await o.transport.comptesRelies();
   // L'échec d'une boîte n'arrête pas les autres.
   for (const compteId of boites) {
+    const panne = panneReleve(o.outils.base, compteId);
     try {
       await uneBoite(o, compteId, bilan);
+      await panne.effacer();
     } catch (e) {
       bilan.echecs++;
+      if (await panne.lire() === null) await panne.ecrire(o.outils.horloge());
       o.souci?.(e);
     }
   }

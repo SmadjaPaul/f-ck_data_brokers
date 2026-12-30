@@ -60,13 +60,15 @@ async function etat({ espace, page, horloge }: Contexte) {
   const incertaines = lettres.filter((l) => l.etat === 'a_verifier').length;
   const nonLues = reponses.filter((r) => r.lue === 0).length;
   const relancees = new Set(lettres.filter((l) => l.genre === 'relance' && l.etat !== 'annulee').map((l) => l.demande_id));
-  const aRelancer = demandes.filter((d) => (d.etat === 'envoyee' || d.etat === 'recue') && d.envoyee !== null && d.envoyee + DELAI <= horloge() && !relancees.has(d.id)).length;
+  const sourde = await espace.boiteSourde();
+  const aRelancer = sourde ? 0 : demandes.filter((d) => (d.etat === 'envoyee' || d.etat === 'recue') && d.envoyee !== null && d.envoyee + DELAI <= horloge() && !relancees.has(d.id)).length;
   const prochaine =
     preferences.revue ? 'La personne doit relire ce qui est vraiment parti, sur la page web : les envois sont en pause après une restauration.'
     : !profil ? 'Demandez à la personne son nom, ses adresses e-mail et son pays, puis appelez completer_profil. Ne devinez rien.'
     : incertaines ? 'Des envois sont incertains : seule la personne peut trancher, sur la page web.'
     : aConfirmer ? 'Des lettres attendent l’accord de la personne : dites-lui d’ouvrir la page web. Vous ne pouvez pas confirmer.'
     : demandes.some((d) => d.etat === 'a_agir') ? 'Une société demande quelque chose : lisez la demande, puis preparer_suite ou renvoyez la personne à la page web.'
+    : sourde ? 'La boîte qui reçoit les réponses ne se lit plus : dites-le à la personne. Aucune relance n’est possible d’ici là.'
     : aRelancer ? 'Des demandes restent sans réponse depuis un mois : appelez preparer_relances.'
     : !demandes.length ? 'Choisissez des sociétés avec societes, puis preparer_demandes.'
     : 'Rien à faire pour le moment : attendre les réponses.';

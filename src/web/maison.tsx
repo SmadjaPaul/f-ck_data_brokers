@@ -57,6 +57,7 @@ export const maison: Page = {
     const prochaine = await suite(v);
     const prefs = await v.espace.preferences();
     const t = v.t.maison;
+    const commune = v.d.config.TRANSPORT === 'expediteur_unique';
     return {
       titre: t.titre, onglet: 'maison',
       corps: (
@@ -71,6 +72,7 @@ export const maison: Page = {
           )}
           <section class="suite"><h2>{prochaine.titre}</h2><p>{prochaine.texte}</p>{prochaine.bouton}</section>
           {prefs.pause && <p class="message"><a href="/reglages">{t.enPause}</a></p>}
+          {await v.espace.boiteSourde() && <p class="message">{commune ? t.sourdeCommune : <a href="/messagerie">{t.sourde}</a>}</p>}
           <p class="conseil">{t.conseils[Math.floor(v.d.outils.horloge() / 86_400) % t.conseils.length]}</p>
         </>
       ),
