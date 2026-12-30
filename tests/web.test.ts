@@ -230,3 +230,19 @@ describe('invitations (mode annuaire)', () => {
     expect((await b.enregistrerCle(secret)).statut).toBe(404);
   });
 });
+
+describe('la maison reste ouverte', () => {
+  it('une société retirée de la liste, ou une lettre bloquée, est dite simplement', async () => {
+    const b = await banc();
+    const { n } = await b.entrer({ sub: 'a' });
+    await installer(n, 'Ana Exemple', [S(0)]);
+    await b.base.updateTable('lettres').set({ etat: 'confirmee', erreur: 'Mot de passe refusé.' }).execute();
+    expect(await n.lire('/')).toContain('Mot de passe refusé.');
+    await b.base.updateTable('lettres').set({ etat: 'partie', erreur: '' }).execute();
+    await b.base.updateTable('demandes').set({ etat: 'a_agir', courtier: 'societe-disparue' }).execute();
+    const r = await n.aller('/');
+    expect(r.status).toBe(200);
+    expect(await r.text()).toContain('societe-disparue');
+    await b.fermer();
+  });
+});

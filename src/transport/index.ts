@@ -95,9 +95,15 @@ export function creerTransport({ base, config, essai }: OutilsTransport) {
     } catch (e) {
       throw e instanceof Souci ? e : new Souci('La réception (IMAP) ne marche pas : vérifiez le serveur, l’identifiant et le mot de passe d’application.');
     }
+    const avant = await messagerie(compteId);
+    const releve = etatReleve(base, compteId);
+    // La même boîte (nouveau mot de passe) : on reprend où on en était, sinon les réponses arrivées pendant la panne seraient perdues.
+    const reprend = avant?.imap.hote === m.imap.hote && avant.imap.utilisateur === m.imap.utilisateur && await releve.lire() !== null;
     await coffre.ecrire(compteId, SECRET, JSON.stringify(m));
-    // On ne lira que ce qui arrive à partir de maintenant : le reste de la boîte ne nous regarde pas.
-    await etatReleve(base, compteId).ecrire({ uidvalidity: depart.uidvalidity, uid: depart.prochain - 1 });
+    // Sinon, on ne lira que ce qui arrive à partir de maintenant : le reste de la boîte ne nous regarde pas.
+    if (!reprend) await releve.ecrire({ uidvalidity: depart.uidvalidity, uid: depart.prochain - 1 });
+    // La boîte vient de répondre : ce qu'une panne retenait repart sans attendre.
+    await base.updateTable('lettres').set({ erreur: '', pas_avant: 0 }).where('compte_id', '=', compteId).where('etat', '=', 'confirmee').execute();
   }
 
   async function delier(compteId: string): Promise<void> {
