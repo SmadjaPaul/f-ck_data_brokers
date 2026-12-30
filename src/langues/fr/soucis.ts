@@ -86,5 +86,6 @@ export const soucis = {
   hoteInvalide: 'Ce nom de serveur n’est pas valide.',
   pasUnNombre: 'Donnez un nombre.',
   seulAdmin: 'Vous êtes le seul administrateur : supprimez d’abord les autres comptes.',
+  plusAdmin: 'Votre compte ne peut plus administrer. Rien n’a été changé.',
   cochezCase: 'Cochez la case pour confirmer.',
 };

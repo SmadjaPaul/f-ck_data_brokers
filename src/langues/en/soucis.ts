@@ -84,5 +84,6 @@ export const soucis: typeof fr = {
   hoteInvalide: 'This server name is not valid.',
   pasUnNombre: 'Enter a number.',
   seulAdmin: 'You are the only administrator: delete the other accounts first.',
+  plusAdmin: 'Your account can no longer administer. Nothing was changed.',
   cochezCase: 'Tick the box to confirm.',
 };

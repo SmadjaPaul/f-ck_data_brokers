@@ -143,6 +143,33 @@ export async function creerIdentite({ base, config, horloge, journaliser }: Depa
   };
   const fermerSessions = (id: string): Promise<void> => contexte.internalAdapter.deleteUserSessions(id);
 
+  /** Le compte a pu disparaître entre-temps : on ne note que ce qui a changé, dans la même transaction. */
+  const changerEtat = async (t: Base, compteId: string, etat: Compte['etat']): Promise<void> => {
+    const { numUpdatedRows } = await t.updateTable('comptes').set({ etat }).where('id', '=', compteId).executeTakeFirst();
+    if (Number(numUpdatedRows)) await noter(t, horloge, compteId, 'administrateur', etat === 'suspendu' ? 'compte suspendu' : 'compte réactivé');
+  };
+  /**
+   * Avant de suspendre ou de supprimer : le compte est coupé ici, un geste à la fois, sur SQLite comme sur PostgreSQL.
+   * Qui agit sur un autre doit encore administrer : il en reste donc un, même si deux se visent au même instant.
+   */
+  const couper = (par: string, compteId: string): Promise<void> => base.transaction().execute(async (t) => {
+    await t.insertInto('globaux').values({ cle: 'administrateurs', valeur: '' }).onConflict((c) => c.column('cle').doNothing()).execute();
+    // Cette écriture verrouille la ligne jusqu'à la fin de la transaction.
+    await t.updateTable('globaux').set({ valeur: '' }).where('cle', '=', 'administrateurs').execute();
+    const comptes = await t.selectFrom('comptes').select(['id', 'role', 'etat']).execute();
+    const administre = (c: (typeof comptes)[number]) => c.role === 'admin' && c.etat === 'actif';
+    if (par !== compteId) {
+      if (!comptes.some((c) => c.id === par && administre(c))) throw new Souci('plusAdmin', 403);
+    } else if (mode === 'passkey' && comptes.some((c) => c.id === par && c.role === 'admin')) {
+      // Sans annuaire, un service sans administrateur ne pourrait plus inviter personne. Avec, il en désigne un autre.
+      const autres = comptes.filter((c) => c.id !== par);
+      if (autres.length && !autres.some(administre)) throw new Souci('seulAdmin');
+    }
+    // Qui part de lui-même emporte son journal.
+    if (par === compteId) await t.updateTable('comptes').set({ etat: 'suspendu' }).where('id', '=', compteId).execute();
+    else await changerEtat(t, compteId, 'suspendu');
+  });
+
   /** Better Auth écrit une ligne par connexion commencée, même anonyme, et ne retire pas celles des clés abandonnées. */
   let purge = -Infinity;
   const purger = async (): Promise<void> => {
@@ -194,29 +221,33 @@ export async function creerIdentite({ base, config, horloge, journaliser }: Depa
       const lues = await contexte.adapter.findMany<{ id: string; name?: string | null; createdAt: Date | string }>({ model: 'passkey', where: [{ field: 'userId', value: compteId }] });
       return lues.map((c) => ({ id: c.id, nom: c.name ?? '', cree: Math.floor(new Date(c.createdAt).getTime() / 1000) })).sort((a, b) => a.cree - b.cree);
     },
-    async retirerCle(compteId: string, id: string): Promise<void> {
+    /** Ferme aussi les autres sessions du compte : l'une d'elles a pu être ouverte avec la clé retirée. */
+    async retirerCle(compteId: string, id: string, headers: Headers): Promise<void> {
       const siennes = await this.cles(compteId);
       if (!siennes.some((c) => c.id === id)) throw new Souci('cleInconnue', 404);
       if (siennes.length < 2) throw new Souci('derniereCle');
       await contexte.adapter.delete({ model: 'passkey', where: [{ field: 'id', value: id }, { field: 'userId', value: compteId }] });
+      // Better Auth n'en ferme qu'une centaine par appel.
+      do await auth.api.revokeOtherSessions({ headers });
+      while ((await auth.api.listSessions({ headers })).length > 1);
       await noter(base, horloge, compteId, 'personne', 'clé d’accès retirée');
     },
     /** Toute la trace du compte : sessions, clés, lien avec l'annuaire, puis le compte et ce qui est à lui. */
-    async supprimer(compteId: string): Promise<void> {
+    async supprimer(par: string, compteId: string): Promise<void> {
       const compte = await compteDe(compteId);
+      await couper(par, compteId);
       await supprimerUtilisateur(compteId);
       await base.deleteFrom('comptes').where('id', '=', compteId).execute();
       // Son invitation porte son nom : le compte en a gardé l'identifiant.
       await base.deleteFrom('invitations').where('id', '=', compteId).execute();
       if (compte?.role === 'admin') await annulerLiens();
     },
-    async suspendre(compteId: string, suspendu: boolean): Promise<void> {
-      await base.updateTable('comptes').set({ etat: suspendu ? 'suspendu' : 'actif' }).where('id', '=', compteId).execute();
+    async suspendre(par: string, compteId: string, suspendu: boolean): Promise<void> {
       if (suspendu) {
+        await couper(par, compteId);
         await fermerSessions(compteId);
         if ((await compteDe(compteId))?.role === 'admin') await annulerLiens();
-      }
-      await noter(base, horloge, compteId, 'administrateur', suspendu ? 'compte suspendu' : 'compte réactivé');
+      } else await base.transaction().execute((t) => changerEtat(t, compteId, 'actif'));
     },
     inviter(nom: string, role: 'personne' | 'admin'): Promise<string> {
       const propre = nom.replace(/[\p{Cc}\p{Cf}]+/gu, ' ').trim().slice(0, 80);
