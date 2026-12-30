@@ -57,6 +57,21 @@ describe('annuaire OIDC, de bout en bout', () => {
     expect((await retour.n.aller('/')).status).toBe(303);
     expect((await comptes()).map((c) => c.id)).not.toContain(id);
   });
+  it('suspendu ou supprimé : aucune session ne reste, aucun jeton d’agent ne répond', async () => {
+    const chef = await b.entrer({ sub: 'chef', name: 'Cheffe', groups: ['chefs'] });
+    for (const geste of ['suspendre', 'supprimer']) {
+      const { id } = await b.entrer({ sub: geste, name: `Visée ${geste}` });
+      await b.entrer({ sub: geste, name: `Visée ${geste}` });
+      const { secret } = await creer(b.base, () => b.temps.t, id, 'robot');
+      await chef.n.faire(`/admin/comptes/${id}/${geste}`, { oui: '1' });
+      expect(await b.base.selectFrom('auth_session' as never).selectAll().where('userId' as never, '=', id as never).execute(), geste).toEqual([]);
+      expect(await verifier(b.base, () => b.temps.t, secret), geste).toBeNull();
+    }
+  });
+  it('suspendre ou réactiver un compte disparu entre-temps ne casse rien', async () => {
+    const chef = await b.entrer({ sub: 'chef', name: 'Cheffe', groups: ['chefs'] });
+    for (const suspendu of [true, false]) await expect(b.application.identite.suspendre(chef.id, 'disparu', suspendu)).resolves.toBeUndefined();
+  });
   it('retiré des groupes : agents coupés et accords retirés dès le refus, sans toucher à une suspension', async () => {
     const chef = await b.entrer({ sub: 'chef', name: 'Cheffe', groups: ['chefs'] });
     const { n, id } = await b.entrer({ sub: 's6', name: 'Max Exemple' });
@@ -222,6 +237,80 @@ describe('clé d’accès : administrateurs et traces', () => {
   });
 });
 
+describe('clé d’accès retirée', () => {
+  it('ferme les autres sessions du compte, pas celle qui fait le geste, ni celles des autres', async () => {
+    const b = await banc({ PASSKEY: '1' });
+    const chef = await b.enregistrerCle(b.journal.map((m) => /\/cle#([\w-]+)/.exec(m)?.[1]).find(Boolean)!);
+    const lien = /\/cle#([\w-]+)/.exec(await chef.n.faire('/admin/inviter', { nom: 'Invitée' }))![1]!;
+    const geste = await b.enregistrerCle(lien);
+    const id = (await b.base.selectFrom('comptes').select('id').where('nom', '=', 'Invitée').executeTakeFirstOrThrow()).id;
+    const [perdue] = await b.application.identite.cles(id);
+    await b.enregistrerCle(null, geste.n);
+    const ailleurs = await b.entrerAvec(geste.cle!);
+    const sessions = () => b.base.selectFrom('auth_session' as never).selectAll().where('userId' as never, '=', id as never).execute();
+    // Plus que ce que Better Auth ferme en un appel : une clé volée peut en ouvrir sans limite.
+    const [modele] = await sessions();
+    for (let i = 0; i < 150; i++) await b.base.insertInto('auth_session' as never).values({ ...modele, id: `copie-${i}`, token: `copie-${i}` }).execute();
+    await geste.n.faire(`/cles/${perdue!.id}/retirer`);
+    expect(await sessions()).toHaveLength(1);
+    expect((await geste.n.aller('/reglages')).status).toBe(200);
+    expect((await ailleurs.n.aller('/reglages')).status).toBe(303);
+    expect((await chef.n.aller('/admin')).status).toBe(200);
+    await b.fermer();
+  });
+});
+
+/** Ce qui retire un administrateur : par un autre, ou par lui-même (réservé aux clés d'accès, l'annuaire en désigne d'autres). */
+const GESTES = [
+  { nom: 'suspendre', soi: false, chemin: (vise: string) => `/admin/comptes/${vise}/suspendre` },
+  { nom: 'supprimer', soi: false, chemin: (vise: string) => `/admin/comptes/${vise}/supprimer` },
+  { nom: 'se supprimer', soi: true, chemin: () => '/reglages/supprimer' },
+];
+describe.each(['annuaire', 'clé d’accès'])('deux administrateurs au même instant (%s)', (mode) => {
+  const gestes = GESTES.filter((g) => mode === 'clé d’accès' || !g.soi);
+  const paires = gestes.flatMap((a) => gestes.map((b) => [a.nom, b.nom, a, b] as const));
+  it.each(paires)('%s et %s : il en reste un actif', async (_, __, un, deux) => {
+    const b = await banc(mode === 'annuaire' ? {} : { PASSKEY: '1' });
+    const admins = [];
+    if (mode === 'annuaire') {
+      for (const sub of ['a', 'b']) admins.push(await b.entrer({ sub, groups: ['chefs'] }));
+      await b.entrer({ sub: 'p' });
+    } else {
+      admins.push(await b.enregistrerCle(b.journal.map((m) => /\/cle#([\w-]+)/.exec(m)?.[1]).find(Boolean)!));
+      for (const nom of ['Second', 'Personne']) {
+        const page = await admins[0]!.n.faire('/admin/inviter', { nom, ...(nom === 'Second' ? { admin: '1' } : {}) });
+        const e = await b.enregistrerCle(/\/cle#([\w-]+)/.exec(page)![1]!);
+        if (nom === 'Second') admins.push(e);
+      }
+    }
+    const ids = (await b.base.selectFrom('comptes').select('id').where('role', '=', 'admin').orderBy('cree').orderBy('id').execute()).map((c) => c.id);
+    // Qui est qui : la page de chacun ne propose de gérer que les autres.
+    const [x, y] = admins as [(typeof admins)[number], (typeof admins)[number]];
+    const idDeX = (await x.n.lire('/admin')).includes(`/admin/comptes/${ids[0]}/`) ? ids[1]! : ids[0]!;
+    const idDeY = ids.find((i) => i !== idDeX)!;
+    const jetons = [await x.n.csrf(), await y.n.csrf()];
+    // Les deux passent le contrôle de session avant que l'un ou l'autre agisse.
+    const { identite } = b.application;
+    const lire = identite.session.bind(identite);
+    let attendus = 2;
+    let ouvrir = () => {};
+    const barriere = new Promise<void>((ok) => { ouvrir = ok; });
+    identite.session = async (h) => {
+      const session = await lire(h);
+      if (!--attendus) ouvrir();
+      await barriere;
+      return session;
+    };
+    const reponses = await Promise.all([
+      x.n.envoyer(un.chemin(idDeY), { oui: '1' }, { csrf: jetons[0]! }),
+      y.n.envoyer(deux.chemin(idDeX), { oui: '1' }, { csrf: jetons[1]! }),
+    ]);
+    expect(reponses.filter((r) => r.status >= 500)).toEqual([]);
+    expect(await b.base.selectFrom('comptes').select('id').where('role', '=', 'admin').where('etat', '=', 'actif').execute()).not.toEqual([]);
+    await b.fermer();
+  });
+});
+
 describe('jetons des agents', () => {
   let b: Banc;
   beforeAll(async () => { b = await banc(); });
@@ -229,6 +318,7 @@ describe('jetons des agents', () => {
 
   it('haché, limité dans le temps, coupé net, et seulement pour un compte actif', async () => {
     const { id } = await b.entrer({ sub: 'a' });
+    const chef = (await b.entrer({ sub: 'chef', groups: ['chefs'] })).id;
     const heure = () => b.temps.t;
     for (const niveau of NIVEAUX) {
       const { secret, id: jeton } = await creer(b.base, heure, id, niveau, niveau);
@@ -239,9 +329,9 @@ describe('jetons des agents', () => {
       expect(await verifier(b.base, () => vu + PRESENCE, secret, PRESENCE)).toBeNull();
       expect(JSON.stringify(await b.base.selectFrom('jetons').selectAll().execute())).not.toContain(secret);
       await expect(retirer(b.base, heure, 'un-autre', jeton)).rejects.toThrow();
-      await b.application.identite.suspendre(id, true);
+      await b.application.identite.suspendre(chef, id, true);
       expect(await verifier(b.base, heure, secret)).toBeNull();
-      await b.application.identite.suspendre(id, false);
+      await b.application.identite.suspendre(chef, id, false);
       b.temps.t += DUREE_JETON;
       expect(await verifier(b.base, heure, secret)).toBeNull();
       b.temps.t -= DUREE_JETON;

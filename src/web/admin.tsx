@@ -80,7 +80,7 @@ export const actionsAdmin: Action[] = [
     chemin: `/admin/comptes/:id/${geste}`, qui: 'admin',
     async faire(v) {
       const c = await autre(v);
-      await v.d.identite.suspendre(c.id, geste === 'suspendre');
+      await v.d.identite.suspendre(v.compte.id, c.id, geste === 'suspendre');
       v.dire(geste === 'suspendre' ? `${v.t.reglages.admin.compteSuspendu}${liens(v, c)}` : v.t.reglages.admin.compteReactive);
       return '/admin';
     },
@@ -98,7 +98,7 @@ export const actionsAdmin: Action[] = [
     async faire(v) {
       const c = await autre(v);
       if (v.champ('oui') !== '1') throw new Souci('cochezCase');
-      await v.d.identite.supprimer(c.id);
+      await v.d.identite.supprimer(v.compte.id, c.id);
       v.dire(`${v.t.reglages.admin.compteSupprime}${liens(v, c)}`);
       return '/admin';
     },

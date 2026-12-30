@@ -304,21 +304,16 @@ export const actionsReglages: Action[] = [
     chemin: '/reglages/supprimer', qui: 'personne',
     async faire(v) {
       if (v.champ('oui') !== '1') throw new Souci('cochezCase');
-      // Sans annuaire, un service sans administrateur ne pourrait plus inviter personne.
-      if (cleDAcces(v.d) && v.compte.role === 'admin') {
-        const autres = await v.d.base.selectFrom('comptes').select(['role', 'etat']).where('id', '!=', v.compte.id).execute();
-        // Un administrateur suspendu ne peut réactiver personne, pas même lui.
-        if (autres.length && !autres.some((c) => c.role === 'admin' && c.etat === 'actif')) throw new Souci('seulAdmin');
-      }
+      await v.d.identite.supprimer(v.compte.id, v.compte.id);
+      // Après, pour ne déconnecter personne d'un geste refusé : il ne reste que le cookie à retirer.
       v.cookies(await v.d.identite.deconnecter(v.entetes));
-      await v.d.identite.supprimer(v.compte.id);
       return '/bienvenue';
     },
   },
   {
     chemin: '/cles/:id/retirer', qui: 'personne', si: cleDAcces,
     async faire(v) {
-      await v.d.identite.retirerCle(v.compte.id, v.param('id'));
+      await v.d.identite.retirerCle(v.compte.id, v.param('id'), v.entetes);
       v.dire(v.t.reglages.cleRetiree);
       return '/reglages';
     },
