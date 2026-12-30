@@ -1,3 +1,4 @@
+import type { Fuite, SourceFuites } from '../src/suivi/fuites.js';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -62,6 +63,8 @@ export async function monde(plus: Partial<{ plafond: number; plafondGlobal: numb
   const comme = (id: string, acteur: Acteur) => new Espace(outils, id, acteur);
   return { base, url, temps, transport, outils, repere, file, personne, comme };
 }
+export const FUITE: Fuite = { nom: 'Fuite', titre: 'Forum exemple', domaine: 'forum.example', date: '2025-01-01', donnees: ['mots de passe'], gravite: 3, conseils: ['Changez-le.'], lien: 'https://fuites.example/Fuite' };
+export const fausseSource: SourceFuites = { attribution: { texte: 'Fausses fuites', lien: 'https://fuites.example' }, catalogue: async () => [FUITE] };
 export async function toutConfirmer(e: Espace): Promise<void> {
   await e.confirmer((await e.lettres({ etats: ['a_confirmer'] })).map((l) => ({ lettre: l.id, empreinte: empreinte(l) })));
 }

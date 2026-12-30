@@ -5,8 +5,8 @@
   "titre": "Dire non aux cookies",
   "pourquoi": "Derrière beaucoup de bannières, le système TCF des publicitaires transmet votre choix à des centaines de sociétés.",
   "etapes": [
-   "Sur chaque bannière : « Tout refuser » ou « Continuer sans accepter ».",
-   "S’il y a un onglet « Intérêt légitime », opposez-vous là aussi.",
+   "Sur chaque bannière : « Tout refuser » ou « Continuer sans accepter ».",
+   "S’il y a un onglet « Intérêt légitime », opposez-vous là aussi.",
    "Sur ordinateur, l’extension gratuite Consent-O-Matic refuse à votre place, sur une partie des bannières seulement."
   ],
   "duree": "3 min",
@@ -24,7 +24,7 @@
     "url": "https://curia.europa.eu/juris/liste.jsf?num=C-604/22"
    }
   ],
-  "source": "Université d’Aarhus, dépôt du projet (licence MIT) ; CNIL, « Les conseils pour maîtriser votre navigateur » (2020). Cour de justice de l’UE, C-604/22 (7 mars 2024) pour le TCF.",
+  "source": "Université d’Aarhus, dépôt du projet (licence MIT) ; CNIL, « Les conseils pour maîtriser votre navigateur » (2020). Cour de justice de l’UE, C-604/22 (7 mars 2024) pour le TCF.",
   "verifie_le": "2026-12-29"
  },
  {
@@ -33,8 +33,8 @@
   "titre": "Poser un anti-pub",
   "pourquoi": "Sans publicité, beaucoup de mouchards ne se chargent même pas.",
   "etapes": [
-   "Firefox (ordinateur ou Android) : ajoutez « uBlock Origin ».",
-   "Chrome : seule la version allégée « uBlock Origin Lite » reste possible.",
+   "Firefox (ordinateur ou Android) : ajoutez « uBlock Origin ».",
+   "Chrome : seule la version allégée « uBlock Origin Lite » reste possible.",
    "iPhone : choisissez le navigateur Brave.",
    "Un site ne s’affiche plus ? Coupez l’anti-pub pour ce site seulement."
   ],
@@ -58,9 +58,9 @@
   "titre": "Fermer la porte du navigateur",
   "pourquoi": "Un navigateur bien réglé bloque une partie des pisteurs tout seul.",
   "etapes": [
-   "Firefox : Paramètres, Vie privée et sécurité, « Stricte ».",
+   "Firefox : Paramètres, Vie privée et sécurité, « Stricte ».",
    "Ou Brave, protégé dès le départ.",
-   "iPhone, Safari : gardez « Empêcher le suivi sur plusieurs domaines ».",
+   "iPhone, Safari : gardez « Empêcher le suivi sur plusieurs domaines ».",
    "Un site se casse ? Baissez la protection pour ce site seulement."
   ],
   "duree": "3 min",
@@ -83,9 +83,9 @@
   "titre": "Couper l’identifiant publicitaire",
   "pourquoi": "Ce numéro caché permet de vous suivre d’une application à l’autre.",
   "etapes": [
-   "Android : Réglages, Confidentialité, Annonces, « Supprimer l’identifiant publicitaire ».",
+   "Android : Réglages, Confidentialité, Annonces, « Supprimer l’identifiant publicitaire ».",
    "iPhone : Réglages, Confidentialité et sécurité, Suivi : refusez les demandes de suivi.",
-   "iPhone, « Publicité Apple » : coupez les annonces personnalisées."
+   "iPhone, « Publicité Apple » : coupez les annonces personnalisées."
   ],
   "duree": "2 min",
   "liens": [
@@ -103,7 +103,7 @@
   "titre": "Fermer les volets de vos profils",
   "pourquoi": "Ce qui est public se recopie, puis se revend.",
   "etapes": [
-   "Passez chaque profil en « privé » ou « amis ».",
+   "Passez chaque profil en « privé » ou « amis ».",
    "Masquez date de naissance, numéro et adresse.",
    "Coupez l’option qui laisse les moteurs montrer votre profil.",
    "Supprimez les comptes que vous n’utilisez plus."
@@ -115,7 +115,7 @@
     "url": "https://www.cnil.fr/fr/maitriser-les-informations-publiees-sur-les-reseaux-sociaux"
    }
   ],
-  "source": "CNIL, « Maîtriser les informations publiées sur les réseaux sociaux ».",
+  "source": "CNIL, « Maîtriser les informations publiées sur les réseaux sociaux ».",
   "verifie_le": "2026-12-29"
  },
  {
@@ -124,9 +124,9 @@
   "titre": "Sortir des annuaires",
   "pourquoi": "Votre opérateur retire votre nom et votre numéro, gratuitement.",
   "etapes": [
-   "Dans votre espace client, demandez la « liste rouge ».",
-   "Demandez aussi « anti annuaire inversé » et « anti-prospection ».",
-   "Ne cochez jamais « j’accepte d’être appelé » : sans accord, le démarchage est interdit.",
+   "Dans votre espace client, demandez la « liste rouge ».",
+   "Demandez aussi « anti annuaire inversé » et « anti-prospection ».",
+   "Ne cochez jamais « j’accepte d’être appelé » : sans accord, le démarchage est interdit.",
    "Un SMS indésirable ? Transférez-le au 33700."
   ],
   "duree": "5 min",
@@ -140,7 +140,7 @@
     "url": "https://www.cnil.fr/fr/prospection-commerciale-par-telephone-hors-automate-dappel-quelles-sont-les-regles"
    }
   ],
-  "source": "CNIL, « Les listes d’opposition » (12 août 2026) et règles du démarchage (10 juin 2026). Bloctel a fermé le 11 août 2026.",
+  "source": "CNIL, « Les listes d’opposition » (12 août 2026) et règles du démarchage (10 juin 2026). Bloctel a fermé le 11 août 2026.",
   "verifie_le": "2026-12-29"
  },
  {
@@ -149,9 +149,9 @@
   "titre": "Calmer Google, Meta et LinkedIn",
   "pourquoi": "Vos comptes servent à vous cibler, parfois à entraîner des IA.",
   "etapes": [
-   "Google, « Mes préférences publicitaires » : coupez les annonces personnalisées.",
-   "Google, « Activité sur le Web » : activez la suppression automatique.",
-   "Facebook et Instagram : Espace Comptes, « Préférences publicitaires ».",
+   "Google, « Mes préférences publicitaires » : coupez les annonces personnalisées.",
+   "Google, « Activité sur le Web » : activez la suppression automatique.",
+   "Facebook et Instagram : Espace Comptes, « Préférences publicitaires ».",
    "LinkedIn, Confidentialité des données : coupez l’amélioration de l’IA."
   ],
   "duree": "5 min",
@@ -178,7 +178,7 @@
   "titre": "Refuser la pub dans la boîte aux lettres",
   "pourquoi": "Moins de prospectus et de courriers commerciaux à votre nom.",
   "etapes": [
-   "Collez « Stop Pub » sur la boîte aux lettres.",
+   "Collez « Stop Pub » sur la boîte aux lettres.",
    "Inscrivez-vous sur la liste Robinson : elle ne couvre que certains expéditeurs."
   ],
   "duree": "5 min",
@@ -204,7 +204,7 @@
    "Laissez vides les cases facultatives.",
    "Pas de téléphone s’il n’est pas obligatoire.",
    "Sur un forum ou un jeu, prenez un pseudonyme.",
-   "Refusez « les offres de nos partenaires »."
+   "Refusez « les offres de nos partenaires »."
   ],
   "duree": "1 min à chaque fois",
   "attention": "Jamais de fausse information à la banque, à l’État, à l’assurance, au travail ou pour un achat. Jamais le nom d’une vraie personne.",
@@ -214,7 +214,7 @@
     "url": "https://www.cnil.fr/fr/4-reflexes-pour-mieux-proteger-votre-identite-en-ligne"
    }
   ],
-  "source": "CNIL, « 4 réflexes pour mieux protéger votre identité en ligne » (2017).",
+  "source": "CNIL, « 4 réflexes pour mieux protéger votre identité en ligne » (2017).",
   "verifie_le": "2026-12-29"
  },
  {
@@ -237,7 +237,7 @@
     "url": "https://www.cnil.fr/fr/4-reflexes-pour-mieux-proteger-votre-identite-en-ligne"
    }
   ],
-  "source": "CNIL, « 4 réflexes pour mieux protéger votre identité en ligne » (2017).",
+  "source": "CNIL, « 4 réflexes pour mieux protéger votre identité en ligne » (2017).",
   "verifie_le": "2026-12-29"
  },
  {
@@ -246,10 +246,10 @@
   "titre": "Un annuaire qui bloque les mouchards",
   "pourquoi": "Votre téléphone demande des adresses à un service : choisissez-en un qui refuse les pisteurs.",
   "etapes": [
-   "Android : Réglages, « DNS privé », nom d’hôte dns.adguard-dns.com.",
+   "Android : Réglages, « DNS privé », nom d’hôte dns.adguard-dns.com.",
    "iPhone : la page AdGuard DNS propose un profil à installer.",
    "Autre choix européen : noads.joindns4.eu.",
-   "Une application ne marche plus ? Remettez « Automatique »."
+   "Une application ne marche plus ? Remettez « Automatique »."
   ],
   "duree": "10 min",
   "attention": "Ce service voit la liste des sites demandés.",

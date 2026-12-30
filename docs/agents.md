@@ -20,10 +20,10 @@ Ne partagez pas un jeton : il ouvre tout l'espace de la personne qui l'a créé,
 
 | Niveau | Ce que l'agent peut faire |
 | --- | --- |
-| Regarder (`lire`, par défaut) | `etat`, `societes`, `fiche_societe`, `demandes`, `demande`, `lettre`, `notes`, `journal` |
-| Regarder et préparer (`preparer`) | en plus : `completer_profil`, `preparer_demandes`, `ecarter_lettre`, `preparer_relances`, `preparer_suite`, `ajouter_note` |
+| Regarder (`lire`, par défaut) | `etat`, `societes`, `fiche_societe`, `demandes`, `demande`, `lettre`, `notes`, `journal`, `traces`, `protection`, `comptes_en_ligne` |
+| Regarder et préparer (`preparer`) | en plus : `completer_profil`, `preparer_demandes`, `ecarter_lettre`, `preparer_relances`, `preparer_suite`, `ajouter_note`, `noter_trace`, `conseiller_trace`, `importer_comptes`, `compte_pret` |
 
-Aucun outil ne confirme, n'envoie, ne relie une messagerie, ne classe une réponse, ne change un réglage ni ne supprime un espace. `completer_profil` ajoute ce qui manque et ne remplace rien.
+Aucun outil ne confirme, n'envoie, ne relie une messagerie, ne classe une réponse, ne change un réglage ni ne supprime un espace. `completer_profil` ajoute ce qui manque et ne remplace rien. `importer_comptes` prend des noms de services et leurs sites, jamais un identifiant ni un mot de passe.
 
 ## Derrière une passerelle
 

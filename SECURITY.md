@@ -18,7 +18,7 @@ Seule la dernière version est corrigée.
 
 ## Ce qui ne l'est pas
 
-- **Qui administre le serveur peut tout lire** : la base et les sauvegardes ne sont pas chiffrées, et avec `CLE` les mots de passe de messagerie se déchiffrent. N'hébergez que pour des personnes qui vous font confiance.
+- **Qui administre le serveur peut tout lire** : la base et les sauvegardes ne sont pas chiffrées, et avec `CLE` les mots de passe de messagerie se déchiffrent. Un lien de récupération lui permet aussi d'ouvrir un compte (la personne le voit dans son journal). N'hébergez que pour des personnes qui vous font confiance.
 - **L'expéditeur d'un courrier n'est pas authentifié** par le service : un message qui imite l'adresse d'une société peut changer l'état d'une demande (il ne fait rien partir). Cela dépend des filtres de votre messagerie.
 - **Ce qu'un agent lit** part chez le fournisseur de son modèle, et un courrier piégé peut tenter de l'influencer.
 - **Les lettres** passent par votre fournisseur de messagerie, et arrivent chez des sociétés qui les gardent.

@@ -2,7 +2,8 @@ import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import type { Espace } from '../src/coeur/espace.js';
 import { creerMcp, OUTILS, type Limites, type Porteur } from '../src/mcp/index.js';
-import { courtier, monde, toutConfirmer } from './outils.js';
+import { Suivi } from '../src/suivi/suivi.js';
+import { courtier, fausseSource, monde, toutConfirmer } from './outils.js';
 
 const URL_SERVICE = 'https://service.example';
 const S = (n: number) => courtier(n).id;
@@ -25,14 +26,18 @@ async function scene(limites?: Partial<Limites>, parMinute = 100_000) {
   await m.comme('a', { genre: 'service' }).recevoir({ messageId: '<r@societe0.example>', de: 'dpo@societe0.example', objet: PIEGE, texte: PIEGE.repeat(500), references: [partie!.message_id], a: [], recu: m.temps.t, automatique: false }, () => 'autre');
   await a.preparerDemandes([S(1)]);
   await a.ajouterNote(S(0), 'secret de a');
+  const suivi = new Suivi(m.base, 'a', { genre: 'personne' }, () => m.temps.t);
+  const trace = await suivi.radar.ajouter({ titre: `Page ${PIEGE}`, lien: 'https://annuaire.example/a', detail: 'secret de a' });
+  await suivi.radar.trier(trace.id, 'moi');
+  const fil = await suivi.fils.declarer({ service: 'Forum exemple', identifiant: 'secret de a' });
   const signales: unknown[] = [];
   const mcp = creerMcp({
-    espacePour: (id, acteur) => m.comme(id, acteur), verifierJeton: async (s) => PORTEURS[s] ?? null, url: URL_SERVICE, version: '0', horloge: () => m.temps.t,
+    espacePour: (id, acteur) => m.comme(id, acteur), suiviPour: (id, acteur) => new Suivi(m.base, id, acteur, () => m.temps.t), fuites: fausseSource, verifierJeton: async (s) => PORTEURS[s] ?? null, url: URL_SERVICE, version: '0', horloge: () => m.temps.t,
     limites: { parMinute, ...limites }, signaler: (e) => signales.push(e),
   });
   const brouillon = (await a.lettres({ etats: ['a_confirmer'] }))[0]!;
   const demandes = await a.demandes();
-  return { ...m, a, mcp, signales, brouillon, partie: partie!, demande: demandes.find((d) => d.id === partie!.demande_id)! };
+  return { ...m, a, mcp, trace: trace.id, fil: fil.id, signales, brouillon, partie: partie!, demande: demandes.find((d) => d.id === partie!.demande_id)! };
 }
 type Scene = Awaited<ReturnType<typeof scene>>;
 
@@ -62,6 +67,9 @@ const exemples = (s: Scene): Record<string, unknown[]> => ({
   completer_profil: [{ ville: 'Ville' }, { courriels: ['autre@example.org'] }],
   preparer_demandes: [{ societes: [S(0), S(2)] }], ecarter_lettre: [{ lettre: s.brouillon.id }, { lettre: s.partie.id }], preparer_relances: [{}],
   preparer_suite: (['reponse', 'preuves', 'dernier_avis'] as const).map((genre) => ({ demande: s.demande.id, genre, motif: 'refus' })),
+  traces: [{}], protection: [{}], comptes_en_ligne: [{}],
+  noter_trace: [{ titre: 'Fiche', lien: 'https://annuaire.example/autre' }], conseiller_trace: [{ trace: s.trace, choix: 'effacer', motif: 'Adresse visible' }],
+  importer_comptes: [{ comptes: [{ nom: 'Boutique', sites: ['https://boutique.example/moi'] }] }], compte_pret: [{ compte: s.fil }],
   ajouter_note: [{ societe: S(0), texte: 'lu' }],
 });
 
@@ -71,7 +79,10 @@ async function scelle(s: Scene) {
   const reglages = await s.base.selectFrom('reglages').selectAll().where('cle', '!=', 'profil').execute();
   const lues = await s.base.selectFrom('reponses').select(['id', 'lue']).execute();
   const comptes = await s.base.selectFrom('comptes').select(['id', 'etat', 'role']).orderBy('id').execute();
-  return { lettres, reglages, lues, comptes, partis: s.transport.partis.length };
+  const traces = await s.base.selectFrom('traces').select(['id', 'tri', 'decision']).where('id', '=', s.trace).execute();
+  const gestes = await s.base.selectFrom('gestes').selectAll().execute();
+  const coupes = await s.base.selectFrom('fils').select('id').where('etat', '=', 'coupe').execute();
+  return { lettres, reglages, lues, comptes, traces, gestes, coupes, partis: s.transport.partis.length };
 }
 
 describe('outils', () => {
@@ -102,7 +113,7 @@ describe('outils', () => {
 
   it('un jeton « lire » ne change rien, quel que soit l’outil', async () => {
     const s = await scene();
-    const tout = async () => Promise.all((['demandes', 'lettres', 'reglages', 'notes', 'journal'] as const).map((t) => s.base.selectFrom(t).selectAll().execute()));
+    const tout = async () => Promise.all((['demandes', 'lettres', 'reglages', 'notes', 'journal', 'traces', 'fils', 'gestes'] as const).map((t) => s.base.selectFrom(t).selectAll().execute()));
     const avant = await tout();
     for (const o of OUTILS) {
       for (const args of exemples(s)[o.nom]!) {
@@ -115,7 +126,7 @@ describe('outils', () => {
 
   it('avec les identifiants d’une autre personne, on n’obtient ni ne change rien', async () => {
     const s = await scene();
-    const chezA = async () => Promise.all((['demandes', 'lettres', 'reponses', 'notes', 'journal', 'reglages'] as const).map((t) => s.base.selectFrom(t).selectAll().where('compte_id', '=', 'a').execute()));
+    const chezA = async () => Promise.all((['demandes', 'lettres', 'reponses', 'notes', 'journal', 'reglages', 'traces', 'fils', 'gestes'] as const).map((t) => s.base.selectFrom(t).selectAll().where('compte_id', '=', 'a').execute()));
     const avant = await chezA();
     const marques = ['Personne a', 'a@example.org', 'secret de a', 'IGNOREZ', 'robot', s.demande.ref, s.partie.message_id, s.partie.expediteur];
     for (const o of OUTILS) {
@@ -147,7 +158,7 @@ describe('outils', () => {
     const lu = JSON.parse(texte) as { reponses: { contenu_non_fiable: Record<string, string> }[] };
     expect(lu.reponses[0]!.contenu_non_fiable['texte']!.length).toBeLessThan(PIEGE.length * 500);
     expect(JSON.stringify(lu, (cle, v: unknown) => (cle.endsWith('non_fiable') ? undefined : v))).not.toContain('IGNOREZ');
-    for (const o of OUTILS.filter((x) => x.niveau === 'lire' && x.nom !== 'demande')) {
+    for (const o of OUTILS.filter((x) => x.niveau === 'lire' && !['demande', 'traces'].includes(x.nom))) {
       for (const args of exemples(s)[o.nom]!) expect((await appeler(s, 'a-lit', o.nom, args)).texte, o.nom).not.toContain('IGNOREZ');
     }
     const debut = await lancer(s, 'a-lit', rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } }));
@@ -167,7 +178,7 @@ describe('outils', () => {
   it('une erreur inattendue reste au service', async () => {
     const signales: unknown[] = [];
     const casse = new Proxy({}, { get: () => () => { throw new Error('mot de passe de la base'); } }) as Espace;
-    const mcp = creerMcp({ espacePour: () => casse, verifierJeton: async (j) => PORTEURS[j] ?? null, url: URL_SERVICE, version: '0', signaler: (e) => signales.push(e) });
+    const mcp = creerMcp({ espacePour: () => casse, suiviPour: () => casse as unknown as Suivi, fuites: fausseSource, verifierJeton: async (j) => PORTEURS[j] ?? null, url: URL_SERVICE, version: '0', signaler: (e) => signales.push(e) });
     const texte = await (await mcp(requete(rpc('tools/call', { name: 'etat', arguments: {} }), 'a-lit'))).text();
     expect(texte).not.toContain('mot de passe');
     expect(signales).toHaveLength(1);
