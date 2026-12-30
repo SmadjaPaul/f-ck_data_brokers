@@ -19,6 +19,9 @@ PIVOTS = {'adresse': 'Mon adresse principale', 'adresse2': 'Une autre adresse', 
 SORTES = {'important': 'Banque, État, santé, travail, assurance', 'achats': 'Achats, abonnements', 'libre': 'Forum, jeu, réseau, lettre d’information'}
 ETATS = {'a_changer': 'À changer', 'pret': 'Prêt', 'change': 'Changé', 'garde': 'Gardé'}
 FILS_MAX, NOM_MAX, MOTIF_MAX = 200, 40, 200
+# le kit de départ : ce que la personne fait une fois, chez elle ; seul le « fait » est gardé ici
+KIT = {'service': 'Ouvrez votre service d’alias', 'alias': 'Créez trois alias', 'nom': 'Prenez un nom d’emprunt'}
+ALIAS_DE_DEPART = ('achats', 'forums', 'newsletters')
 
 
 def _nom(texte: str) -> str:
@@ -39,6 +42,19 @@ def _fil(note: dict[str, Any], numero: int) -> dict[str, Any]:
     return note['fils'][str(numero)]
 
 
+def kit(d: Dossier) -> list[dict[str, Any]]:
+    faites = d.reglage('kit', [])
+    return [{'cle': cle, 'titre': titre, 'faite': cle in faites} for cle, titre in KIT.items()]
+
+
+def cocher_kit(d: Dossier, etape: str, faite: bool) -> None:
+    if etape not in KIT:
+        raise Souci('Cette étape n’existe pas.')
+    with d.ecriture():
+        faites = set(d.reglage('kit', [])) - {etape}
+        d.regler('kit', sorted(faites | {etape} if faite else faites))
+
+
 def tableau(d: Dossier) -> dict[str, Any]:
     """Les fils par identifiant, et le seul compte à traiter maintenant."""
     fils = [{'id': int(n), 'conseil': None, 'prepare_par': '', **f} for n, f in _lu(d)['fils'].items()]
@@ -48,7 +64,7 @@ def tableau(d: Dossier) -> dict[str, Any]:
     groupes = [{'cle': cle, 'nom': nom, 'comptes': siens, 'relies': sum(f['etat'] != 'change' for f in siens)}
                for cle, nom in PIVOTS.items() if (siens := [f for f in fils if f['pivot'] == cle])]
     return {'propose': next(iter(a_faire), None), 'groupes': groupes, 'coupes': sum(f['etat'] == 'change' for f in fils),
-            'a_couper': sum(f['etat'] != 'garde' for f in fils), 'total': len(fils)}
+            'a_couper': sum(f['etat'] != 'garde' for f in fils), 'total': len(fils), 'kit': kit(d)}
 
 
 def ajouter(d: Dossier, service: str, pivot: str, sorte: str) -> str:

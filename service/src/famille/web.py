@@ -300,6 +300,15 @@ def guide_fils(c: Contexte) -> Response:
     return c.rendre('pivots_guide.html', famille=famille, alias_nom=config.alias_nom, alias_url=config.alias_url)
 
 
+def kit(c: Contexte) -> Response:
+    etapes = c.actions.fils()['kit']
+    voulue = c.texte('etape')
+    etape = next((e for e in etapes if e['cle'] == voulue), None) or next((e for e in etapes if not e['faite']), None)
+    config = c.web.config
+    return c.rendre('pivots_kit.html', etapes=etapes, etape=etape, alias=pivots.ALIAS_DE_DEPART, alias_nom=config.alias_nom, alias_url=config.alias_url,
+                    emprunt=pivots.pseudonymes(1)[0])
+
+
 def pseudonymes(c: Contexte) -> Response:
     return c.rendre('pivots_pseudo.html', noms=pivots.pseudonymes())
 
@@ -504,6 +513,12 @@ def f_fil_retirer(c: Contexte) -> str:
     return 'Compte retiré de la liste.'
 
 
+def f_kit(c: Contexte) -> str:
+    faite = c.texte('faite') == '1'
+    c.actions.cocher_kit(c.texte('etape'), faite)
+    return 'Une étape de faite.' if faite else 'Remise à faire.'
+
+
 def f_surveiller(c: Contexte) -> str:
     genre = c.texte('genre')
     c.actions.surveiller(genre, c.texte('valeur'), c.texte('naissance'))
@@ -561,7 +576,7 @@ def f_traiter(c: Contexte) -> str:
 PAGES: dict[str, Callable[[Contexte], Response]] = {
     '/': accueil, '/profil': profil, '/courtiers': courtiers, '/courtiers/{cle}': fiche, '/envois': envois, '/demandes': demandes, '/demandes/{ref}': demande, '/demandes/{ref}/plainte': plainte, '/demandes/{ref}/recommande': recommande,
     '/formulaires': formulaires, '/reponses': reponses, '/messagerie': messagerie, '/agents': agents, '/reglages': reglages, '/temoin': page_temoin, '/radar': radar, '/radar/{constat:int}/lettre': lettre_page,
-    '/bouclier': proteger, '/pivots': fils, '/pivots/guide': guide_fils, '/pivots/pseudo': pseudonymes, '/plus': lambda c: c.rendre('plus.html')}
+    '/bouclier': proteger, '/pivots': fils, '/pivots/guide': guide_fils, '/pivots/kit': kit, '/pivots/pseudo': pseudonymes, '/plus': lambda c: c.rendre('plus.html')}
 # chemin : (action, page où l'on revient)
 ACTIONS: dict[str, tuple[Callable[[Contexte], str | Response], str]] = {
     '/profil': (f_profil, '/'), '/preparer': (f_preparer, '/envois'), '/courtiers/ecarter': (f_ecarter, '/courtiers'), '/courtiers/{cle}/noter': (f_noter, '/courtiers/{cle}'),
@@ -576,7 +591,7 @@ ACTIONS: dict[str, tuple[Callable[[Contexte], str | Response], str]] = {
     '/radar/ajouter': (f_surveiller, '/radar'), '/radar/prouver': (f_prouver, '/radar'), '/radar/accorder': (f_accorder, '/radar'), '/radar/retirer': (f_retirer_surveille, '/radar'),
     '/radar/traiter': (f_traiter, '/radar'), '/radar/signaler': (f_signaler, '/radar'), '/radar/trier': (f_trier, '/radar'), '/radar/decider': (f_decider, '/radar'),
     '/radar/supprimer': (f_supprimer_page, '/radar'), '/bouclier': (f_bouclier, '/bouclier'),
-    '/pivots': (f_fil, '/pivots'), '/pivots/ajouter': (f_fil_ajouter, '/pivots'), '/pivots/retirer': (f_fil_retirer, '/pivots')}
+    '/pivots': (f_fil, '/pivots'), '/pivots/ajouter': (f_fil_ajouter, '/pivots'), '/pivots/retirer': (f_fil_retirer, '/pivots'), '/pivots/kit': (f_kit, '/pivots/kit')}
 
 
 def liens(texte: str) -> Markup:
