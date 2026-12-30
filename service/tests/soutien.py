@@ -39,6 +39,7 @@ from famille.application import Service
 from famille.config import CLAUDE, charger
 from famille.identite import Identite
 from famille.mcp import OUTILS
+from famille.pivots import KIT
 
 URL = 'https://famille.example.org'
 EMETTEUR = 'https://connexion.example.org'
@@ -60,7 +61,7 @@ CHAMPS = {'relu': '1', 'professionnels': '1', 'retablir': '', 'obstacle': 'autre
           'niveau': 'lire', 'neuve': '1', 'definitif': '1', 'plafond': '3', 'relances_auto': '1', 'pause': '', 'mot': 'supprimer', 'choix': 'garder', 'genre': 'courriel', 'valeur': 'x@example.com',
           'naissance': '1985-07', 'code': '0', 'traite': '1', 'url': 'https://forum.example.org/x', 'titre': 'x', 'contenu': 'photo', 'tri': 'homonyme', 'courriel': 'x@example.com', 'autres': '',
           'ville': 'Lyon', 'pays': '', 'lieu': 'france', 'reponse_seule': '', 'cle': '', 'ref': '', 'libelle': 'request', 'lettre': '', 'note': '1', 'envoi': '1', 'reponse': '1', 'surveille': '1',
-          'jeton': '', 'accord': '0', 'constat': '1', 'service': 'Boutique', 'pivot': 'pseudo', 'sorte': 'libre', 'fil': '1', 'etat': 'change'}
+          'jeton': '', 'accord': '0', 'constat': '1', 'service': 'Boutique', 'pivot': 'pseudo', 'sorte': 'libre', 'fil': '1', 'etat': 'change', 'etape': 'service', 'faite': '0'}
 ARGUMENTS: dict[str, Any] = {'ref': 'req-00000000', 'cle': 'inconnu', 'texte': 'constat', 'obstacle': 'autre', 'source': '', 'nom': 'Dominique Modele', 'courriel': 'dominique@example.com',
                              'autres': '', 'ville': 'Lyon', 'pays': '', 'lieu': 'france', 'cles': [], 'professionnels': False, 'retablir': False, 'url': 'https://forum.example.org/x',
                              'titre': 'x', 'contenus': ['photo'], 'constat': 1, 'choix': 'garder', 'motif': 'Un motif.', 'fil': 1}
@@ -431,7 +432,7 @@ class Essai(unittest.TestCase):
         self.attendre()
 
     def habitant(self, sujet: str = 'camille', nom: str = 'Camille Exemple') -> Habitant:
-        """Profil, boîte, lettres préparées, une partie, une confirmée, une réponse lue, des notes, une surveillance, une page au radar, un fil, deux agents."""
+        """Profil, boîte, lettres préparées, une partie, une confirmée, une réponse lue, des notes, une surveillance, une page au radar, un fil, une étape du kit, deux agents."""
         n = self.personne(sujet, nom, boite=True, lettres=True)
         privee, commune = MARQUES[sujet]
         self.confirmer(n, self.lettres(n)[:1])
@@ -450,6 +451,7 @@ class Essai(unittest.TestCase):
         surveille = champ(n.faire('/radar/ajouter', {'genre': 'courriel', 'valeur': n.personne['email']}), 'surveille')
         n.faire('/radar/signaler', {'url': 'https://forum.example.org/' + privee, 'titre': 'Page ' + privee, 'contenu': 'photo'})
         n.faire('/pivots/ajouter', {'service': 'Forum ' + privee, 'pivot': 'pseudo', 'sorte': 'libre'})
+        n.faire('/pivots/kit', {'etape': next(iter(KIT)), 'faite': '1'})
         agent = self.agent(n, nom='agent ' + privee)
         client = Client(self)
         client.echanger(client.code(n))

@@ -4,10 +4,9 @@ from __future__ import annotations
 
 import re
 
-from soutien import Agent, Essai
+from soutien import Essai
 
 from famille import pivots
-from famille.actions import Actions
 from famille.erreurs import Interdit
 
 
@@ -15,13 +14,13 @@ class Kit(Essai):
     def setUp(self) -> None:
         super().setUp()
         self.n = self.navigateur()
-        self.agent = Agent(self.service, re.search(r'fam_[\w-]+', self.n.faire('/agents', {'nom': 'essai', 'niveau': 'lire preparer'})).group(0))  # type: ignore[union-attr]
+        self.assistant = self.agent(self.n)
 
     def faites(self) -> set[str]:
-        return {e['cle'] for e in self.agent.appeler('pivots')['kit_de_depart']['etapes'] if e['faite']}
+        return {e['cle'] for e in self.assistant.appeler('pivots')['kit_de_depart']['etapes'] if e['faite']}
 
     def test_la_personne_avance_et_l_agent_regarde(self) -> None:
-        agent = Actions(self.service.comptes, self.compte('camille'), 'agent', 'essai')
+        agent = self.actions(genre='agent')
         for etape in pivots.KIT:
             page = self.n.lire('/pivots/kit')
             self.assertIn(pivots.KIT[etape], page)

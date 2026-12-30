@@ -194,7 +194,7 @@ class Temoin(Essai):
                       'decider', 'supprimer_page', 'surveiller', 'prouver', 'accorder', 'ne_plus_surveiller', 'traiter'}
         permises = {'etat', 'demande', 'chercher', 'definir_profil', 'preparer', 'ecarter', 'lire_boite', 'envoyer', 'plafond', 'noter', 'temoin', 'refuser_au_temoin', 'fiche_courtier',
                     'noter_obstacle', 'radar', 'protections', 'proposer_protection', 'choisir_protection', 'fils', 'proposer_coupure', 'noter_remplacement', 'ajouter_fil', 'marquer_fil',
-                    'retirer_fil', 'actions_des_agents', 'confirmer', 'retirer_confirmation', 'ecarter_courrier', 'marquer_envoye', 'trancher', 'classer', 'marquer_lu', 'partager_note',
+                    'retirer_fil', 'cocher_kit', 'actions_des_agents', 'confirmer', 'retirer_confirmation', 'ecarter_courrier', 'marquer_envoye', 'trancher', 'classer', 'marquer_lu', 'partager_note',
                     'reprendre_note', 'supprimer_note', 'devenir_temoin', 'noter_signal', 'regler', 'relier_messagerie', 'oublier_messagerie', 'tout_supprimer'}
         publiques = {n: f for n, f in vars(Actions).items() if inspect.isfunction(f) and not n.startswith('_')}
         self.assertEqual(set(publiques) ^ (interdites | permises), set(), 'classez cette action')
