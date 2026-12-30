@@ -113,7 +113,9 @@ export class Espace {
       if (!courtier.courriel) continue;
       const demande = { id: nouvelId(), compte_id: this.compteId, courtier: id, ref: nouvelleRef(), etat: 'brouillon' as const, cree: this.o.horloge() };
       const cree = await this.o.base.insertInto('demandes').values(demande).onConflict((c) => c.columns(['compte_id', 'courtier']).doNothing()).returningAll().executeTakeFirst();
-      if (cree && await this.ecrire(cree, 'demande')) faites++;
+      // Un brouillon resté sans lettre (messagerie absente, lettre refusée) se prépare de nouveau.
+      const brouillon = cree ?? await this.o.base.selectFrom('demandes').selectAll().where('compte_id', '=', this.compteId).where('courtier', '=', id).where('etat', '=', 'brouillon').executeTakeFirst();
+      if (brouillon && await this.ecrire(brouillon, 'demande')) faites++;
     }
     if (faites) await this.noter('demandes préparées', String(faites));
     return faites;

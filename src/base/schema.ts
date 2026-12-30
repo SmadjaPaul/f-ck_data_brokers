@@ -87,7 +87,7 @@ export interface TableJetons {
   expire: number;
   vu: number | null;
 }
-export interface TableInvitations { id: string; empreinte: string; nom: string; role: 'personne' | 'admin'; cree: number; expire: number; prise: number | null }
+export interface TableInvitations { id: string; empreinte: string; nom: string; role: 'personne' | 'admin'; cree: number; expire: number; prise: number | null; compte_id: Generated<string | null> }
 export interface TableGlobaux { cle: string; valeur: string }
 
 /** Tout ce qui appartient à une personne porte `compte_id`. */

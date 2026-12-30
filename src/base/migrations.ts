@@ -126,4 +126,10 @@ export const migrations: Record<string, Migration> = {
         .execute();
     },
   },
+  /** Un lien de récupération vise un compte existant ; une invitation ordinaire n'en vise aucun. */
+  '002_identite': {
+    async up(db: Kysely<unknown>) {
+      await db.schema.alterTable('invitations').addColumn('compte_id', 'text', (c) => c.references('comptes.id').onDelete('cascade')).execute();
+    },
+  },
 };

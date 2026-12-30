@@ -209,3 +209,20 @@ describe('réponses et suites', () => {
     expect(await a.preparerSuite(d!.id, 'dernier_avis')).toBe(true);
   });
 });
+
+describe('brouillon sans lettre', () => {
+  it('sans messagerie puis avec : la demande se prépare ; une lettre refusée aussi', async () => {
+    const m = await monde(); const a = await m.personne('a');
+    const identite = m.transport.identite.bind(m.transport);
+    m.transport.identite = async () => null as never;
+    await expect(a.preparerDemandes([S(0)])).rejects.toThrow();
+    m.transport.identite = identite;
+    expect(await a.preparerDemandes([S(0)])).toBe(1);
+    expect(await a.preparerDemandes([S(0)])).toBe(0);
+    await toutConfirmer(a);
+    m.transport.verdict = { etat: 'refusee', erreur: 'non' };
+    await m.file().vider();
+    expect(await a.preparerDemandes([S(0)])).toBe(1);
+    expect(await a.demandes()).toHaveLength(1);
+  });
+});
