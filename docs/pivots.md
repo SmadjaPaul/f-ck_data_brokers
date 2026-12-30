@@ -132,6 +132,19 @@ Le service n'écrit rien dans le coffre, ne voit aucun mot de passe, ne garde ni
 
 Un alias « achats » commun à toutes les boutiques les relie encore entre elles : il coupe le lien avec l'adresse principale, pas tous les fils. Un alias par site va plus loin.
 
+## Pour une cinquantaine de personnes
+
+Même choix par défaut : SimpleLogin hébergé et gratuit, un compte par personne. Le générateur de Bitwarden crée alors l'alias au moment de l'inscription à un site ([aide](https://bitwarden.com/help/generator.md), extrait de recherche). À essayer d'abord : que la clé de l'offre gratuite y soit acceptée.
+
+| Option | Coût par an | Friction |
+| --- | --- | --- |
+| SimpleLogin gratuit | 0 | un compte à ouvrir, 10 alias |
+| SimpleLogin auto-hébergé | domaine neutre, relais d'envoi, exploitation | la plus faible : connexion par l'annuaire OIDC, quota réglable (`OIDC_WELL_KNOWN_URL`, `MAX_NB_EMAIL_FREE_PLAN`, lus dans le code) |
+| Proton Pass Family, environ 9 groupes de 6 | ≈ 540 $ (à vérifier) | groupes à gérer |
+| Proton Pass Professional | ≈ 2 900 $ (4,85 $ par mois et par personne, à vérifier) | faible |
+
+À cette taille l'auto-hébergement devient défendable, mais une panne bloque les codes et les réinitialisations de tout le monde. Seulement en essai, avec quelques volontaires. Les alias ne passent pas d'un domaine à l'autre : changer d'avis oblige à refaire chaque compte.
+
 ## Pas de boîte commune pour de vrais comptes
 
 Une seule boîte ouverte à tous paraît simple, et brouille l'identité. Mais **celui qui la lit peut réinitialiser les mots de passe des autres** (le lien arrive dans la boîte), voir leurs achats et leurs codes. Un membre ou un appareil compromis les expose tous, et personne ne sait qui a fait quoi. Elle ne convient qu'à ce qui n'a **aucune valeur** : un téléchargement, une inscription jetable. Jamais un compte à garder, à payer ou à récupérer.
