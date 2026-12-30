@@ -40,6 +40,7 @@ export const mots: typeof fr = {
     'profil modifié': 'profile changed',
     'réglages modifiés': 'settings changed',
     'envois relus après une restauration': 'sends checked after a restore',
+    'lettre retrouvée dans les envois': 'letter found in the Sent folder',
     'demandes préparées': 'requests prepared',
     'envois confirmés': 'sends confirmed',
     'lettre écartée': 'letter discarded',

@@ -30,7 +30,7 @@ export const courrier: typeof fr = {
   rienARelire: 'Nothing to check.',
   ancienne: 'The service restarted from an old backup. Some of these letters may already have gone: look in your “Sent” folder.',
   aVerifier: 'To check',
-  dejaEnvoyee: 'Already sent: discard it',
+  dejaEnvoyee: 'I found it in my Sent folder',
   reprendre: 'I have checked, resume sending',
   confirmees: (n: number) => `${p(n, 'letter', 'letters')} confirmed: leaving shortly.`,
   changees: (n: number) => `${p(n, 'letter has', 'letters have')} changed since you read: please read again.`,

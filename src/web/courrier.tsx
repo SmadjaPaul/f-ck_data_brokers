@@ -118,7 +118,7 @@ const revue: Page = {
           <p class="petit">{t.aDestinataire(l.destinataire)}<br />{l.objet}</p>
           {l.etat === 'a_verifier'
             ? <a href="/verifier">{t.aVerifier}</a>
-            : <Geste action={`/lettres/${l.id}/ecarter`} csrf={csrfDe(v)}><button class="second danger">{t.dejaEnvoyee}</button></Geste>}
+            : <Geste action={`/lettres/${l.id}/deja-partie`} csrf={csrfDe(v)}><button class="second">{t.dejaEnvoyee}</button></Geste>}
         </li>,
       );
     }
@@ -161,7 +161,15 @@ export const actionsCourrier: Action[] = [
     async faire(v) {
       await v.espace.ecarter(v.param('id'));
       v.dire(v.t.courrier.ecartee);
-      return (await v.espace.preferences()).revue ? '/revue' : '/envois';
+      return '/envois';
+    },
+  },
+  {
+    chemin: '/lettres/:id/deja-partie', qui: 'personne',
+    async faire(v) {
+      await v.espace.dejaPartie(v.param('id'));
+      v.dire(v.t.courrier.noteePartie);
+      return '/revue';
     },
   },
   {

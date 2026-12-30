@@ -197,6 +197,9 @@ describe.each(Object.keys(LANGUES) as Langue[])('en %s', (langue) => {
       expect(await n.lire('/')).toContain(LANGUES[langue].maison.enPause);
       await b.base.insertInto('reglages').values({ compte_id: id, cle: 'revue', valeur: 'true' }).execute();
       expect(await n.lire('/')).toContain('href="/revue"');
+      // « Je l'ai trouvée » note la lettre partie et ramène à la relecture.
+      const trouvee = /action="(\/lettres\/[^"]+\/deja-partie)"/.exec(await n.lire('/revue'))![1]!;
+      expect(await n.faire(trouvee)).not.toContain(trouvee);
       await n.faire('/revue/finir');
       expect(await n.lire('/')).not.toContain('href="/revue"');
     });
