@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import type { Envoi, Verdict } from '../src/coeur/types.js';
 import { Coffre } from '../src/transport/coffre.js';
 import { creerTransport } from '../src/transport/index.js';
-import { baseNeuve, monde } from './outils.js';
+import { baseDuTest, monde } from './outils.js';
 import { config, essai, fauxImap, fauxSmtp, HOTE, type Scenario } from './serveurs.js';
 
 const ouverts: { fermer(): void }[] = [];
@@ -17,7 +17,7 @@ const commun = { TRANSPORT: 'expediteur_unique', MANDATAIRE: 'Maison Exemple', E
 
 async function envoyer(scenario: Scenario, mode: 'tls' | 'starttls' | 'clair' = 'tls', delai = 2000, groupe = false) {
   const s = await smtp(scenario, mode, groupe);
-  const { base } = await baseNeuve();
+  const { base } = await baseDuTest();
   const t = creerTransport({ base, config: config({ ...commun, ...(mode === 'tls' ? {} : { SMTP_PORT: '587' }) }), essai: essai({ smtp: s.port }, delai) });
   return { s, verdict: await t.envoyer('a', envoi) };
 }
@@ -74,20 +74,20 @@ describe('verdict SMTP', () => {
   });
   it('certificat d’une autorité inconnue : rien ne part', async () => {
     const s = await smtp();
-    const { base } = await baseNeuve();
+    const { base } = await baseDuTest();
     const t = creerTransport({ base, config: { ...config(commun), CA_PRIVEE: undefined }, essai: essai({ smtp: s.port }) });
     expect((await t.envoyer('a', envoi)).etat).toBe('plus_tard');
     expect(s.commandes).toEqual([]);
   });
   it('certificat d’un autre nom : rien ne part', async () => {
     const s = await smtp();
-    const { base } = await baseNeuve();
+    const { base } = await baseDuTest();
     const t = creerTransport({ base, config: config({ ...commun, SMTP_HOTE: 'autre.example' }), essai: essai({ smtp: s.port }) });
     expect((await t.envoyer('a', envoi)).etat).toBe('plus_tard');
     expect(s.commandes).toEqual([]);
   });
   it('un saut de ligne dans une adresse ne passe pas', async () => {
-    const { base } = await baseNeuve();
+    const { base } = await baseDuTest();
     const t = creerTransport({ base, config: config(commun) });
     for (const champ of ['destinataire', 'expediteur', 'reponseA'] as const) expect((await t.envoyer('a', { ...envoi, [champ]: 'a@b.example>\r\nRCPT TO:<c@d.example' })).etat).toBe('refusee');
   });
