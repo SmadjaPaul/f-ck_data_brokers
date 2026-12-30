@@ -1,0 +1,1303 @@
+{
+ "source": "fuck_data_brokers, https://github.com/gary23w/f-ck_data_brokers",
+ "commit": "8d9061486d255e989f69d2dfbbecae710fe10d6e",
+ "licence": "MIT",
+ "auteur": "The fuck_data_brokers contributors",
+ "fiches": [
+  {
+   "domaines": [
+    "118000.fr"
+   ],
+   "demarche": [
+    "Sur 118000.fr, page « Nous contacter », partie particuliers, lancer la suppression et garder une capture d’écran.",
+    "Sinon, écrire à l’adresse de protection des données pour demander l’effacement (article 17 du RGPD).",
+    "Demander aussi le non-référencement à son opérateur."
+   ],
+   "obstacles": [
+    "reapparition"
+   ],
+   "remarque": "La fiche peut revenir à la prochaine mise à jour venant de l’opérateur.",
+   "sources": [
+    {
+     "url": "https://www.118000.fr/contact.html",
+     "genre": "officiel",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://radardelete.com/blog/retirer-ses-coordonnees-du-118-000",
+     "genre": "guide",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://fairmi.fr/blog/118000-supprimer-mes-donnees",
+     "genre": "guide",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://www.cnil.fr/fr/plainte/telephonie/supprimer-vos-coordonnees-des-annuaires-telephoniques-118712-pagesblanche",
+     "genre": "autorite",
+     "lu_le": "2026-12-29"
+    }
+   ]
+  },
+  {
+   "domaines": [
+    "118218.fr"
+   ],
+   "demarche": [
+    "Écrire au service via le formulaire ou le contact de son site pour demander le retrait.",
+    "Demander aussi à son opérateur de ne pas transmettre le numéro aux annuaires."
+   ],
+   "obstacles": [],
+   "remarque": "Informations faibles : un guide de 2025 et un témoignage de forum de 2006. Page officielle non consultée.",
+   "sources": [
+    {
+     "url": "https://securiteperso.fr/2025/09/27/adresse-perso-sur-internet-comment-la-retirer-guide-complet/",
+     "genre": "guide",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://forum.freenews.fr/index.php?topic=9371.0",
+     "genre": "forum",
+     "lu_le": "2026-12-29"
+    }
+   ]
+  },
+  {
+   "domaines": [
+    "118712.fr"
+   ],
+   "demarche": [
+    "S’inscrire en liste rouge chez son opérateur.",
+    "Pour la recherche inversée, demander à ne plus y figurer (formulaire Orange signalé par le forum, ou service client).",
+    "Vérifier que le numéro a disparu ; sinon, contacter l’opérateur."
+   ],
+   "obstacles": [
+    "formulaire_oblige",
+    "reapparition"
+   ],
+   "remarque": "La liste rouge peut sauter lors d’un changement de contrat. Un utilisateur dit apparaître encore dans des annuaires inversés après la démarche. Délai : 48 h selon 118712.",
+   "sources": [
+    {
+     "url": "https://www.118712.fr/faq/supprimer-donnees-annuaire",
+     "genre": "officiel",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://www.118712.fr/faq/inscription-liste-rouge",
+     "genre": "officiel",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://communaute.orange.fr/t5/mes-services-Orange/Annuaire-invers%C3%A9/td-p/467082",
+     "genre": "forum",
+     "lu_le": "2026-12-29"
+    }
+   ]
+  },
+  {
+   "domaines": [
+    "acxiom.com"
+   ],
+   "demarche": [
+    "Ouvrir la page « optout » d’Acxiom et choisir le formulaire France.",
+    "Donner nom, pays, adresse postale, téléphone, e-mail.",
+    "Confirmer par e-mail."
+   ],
+   "obstacles": [
+    "formulaire_oblige",
+    "lien_a_confirmer"
+   ],
+   "remarque": "N’agit pas sur les données déjà transmises aux annonceurs avant la demande. Accès et effacement : portail international de droits. Délai : Traitement sous deux semaines après confirmation (effet complet plus long).",
+   "sources": [
+    {
+     "url": "https://www.acxiom.com/optout/",
+     "genre": "officiel",
+     "lu_le": "2026-12-29"
+    }
+   ]
+  },
+  {
+   "domaines": [
+    "apollo.io"
+   ],
+   "demarche": [
+    "Ouvrir le Privacy Center d’Apollo (formulaire de retrait).",
+    "Saisir son e-mail professionnel.",
+    "Cliquer sur le lien de vérification reçu."
+   ],
+   "obstacles": [
+    "formulaire_oblige",
+    "lien_a_confirmer",
+    "reapparition"
+   ],
+   "remarque": "Guides de vendeurs de suppression : le profil peut revenir, et les copies déjà exportées par des clients restent. Une liste de suppression garde l’e-mail.",
+   "sources": [
+    {
+     "url": "https://www.apollo.io/privacy-center",
+     "genre": "officiel",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://knowledge.apollo.io/hc/en-us/articles/19331318468621-Understand-Removal-Requests-and-Stay-Compliant-on-Apollo",
+     "genre": "officiel",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://blog.incogni.com/apollo-io-opt-out/",
+     "genre": "guide",
+     "lu_le": "2026-12-29"
+    }
+   ]
+  },
+  {
+   "domaines": [
+    "beenverified.com"
+   ],
+   "demarche": [
+    "Trouver sa fiche et cliquer sur « Proceed to Opt Out ».",
+    "Saisir un e-mail et passer le test anti-robot.",
+    "Cliquer sur le lien de vérification.",
+    "Revérifier régulièrement."
+   ],
+   "obstacles": [
+    "formulaire_oblige",
+    "lien_a_confirmer",
+    "reapparition"
+   ],
+   "remarque": "La fiche est masquée, les sources restent : elle peut revenir. Guides tiers. Délai : De 24 à 72 h.",
+   "sources": [
+    {
+     "url": "https://www.techradar.com/how-to/how-to-opt-out-of-beenverified",
+     "genre": "presse",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://www.mozilla.org/en-US/products/monitor/been-verified-removal-guide",
+     "genre": "guide",
+     "lu_le": "2026-12-29"
+    }
+   ]
+  },
+  {
+   "domaines": [
+    "caloga.com"
+   ],
+   "demarche": [
+    "Écrire au délégué à la protection des données.",
+    "Citer les quatre bases : Caloga, Zeplan, Basylo, Vozeko, et toutes ses adresses e-mail.",
+    "Sans réponse sous un mois, saisir la CNIL."
+   ],
+   "obstacles": [
+    "autre"
+   ],
+   "remarque": "Amende CNIL de 80 000 € (mai 2025) : le désabonnement ne visait qu’une base à la fois. La situation a pu changer depuis.",
+   "sources": [
+    {
+     "url": "https://www.cnil.fr/fr/sanction-de-80-000-euros-societe-caloga",
+     "genre": "autorite",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://clubic.com//actualite-567054-un-courtier-en-donnees-francais-lourdement-sanctionne-par-la-cnil-pour-demarchage-illegal.html",
+     "genre": "presse",
+     "lu_le": "2026-12-29"
+    }
+   ]
+  },
+  {
+   "domaines": [
+    "clearview.ai"
+   ],
+   "demarche": [
+    "Réfléchissez avant d’envoyer une photo ou une pièce : masquez numéro, adresse et photo inutile, et n’envoyez rien si la fiche ne vous montre pas.",
+    "Envoyer une demande d’effacement via la page de demandes de confidentialité de Clearview.",
+    "Fournir une photo nette et une preuve de résidence dans l’UE.",
+    "Sans réponse sous un mois, porter plainte à la CNIL."
+   ],
+   "obstacles": [
+    "piece_identite",
+    "silence",
+    "hors_europe"
+   ],
+   "remarque": "La CNIL l’a sanctionnée (20 M€ en 2022, puis 5,2 M€ en 2023) pour droits non respectés. La société conteste relever du RGPD. Démarche issue d’un guide tiers ; la page aurait changé. Délai : 30 jours légaux ; non observé.",
+   "sources": [
+    {
+     "url": "https://faceprivacy.ai/blog/clearview-ai-removal-2026/",
+     "genre": "guide",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://techcrunch.com/2023/05/10/clearview-ai-another-cnil-gspr-fine",
+     "genre": "presse",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://www.biometricupdate.com/202210/clearview-denies-jurisdiction-of-french-regulator-in-response-to-e20m-fine",
+     "genre": "presse",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://privacyinternational.org/campaigns/get-out-our-face-clearview/",
+     "genre": "guide",
+     "lu_le": "2026-12-29"
+    }
+   ]
+  },
+  {
+   "domaines": [
+    "cognism.com"
+   ],
+   "demarche": [
+    "Ouvrir le formulaire d’opposition (lien « Opt Out » en bas du site).",
+    "Indiquer nom, prénom, e-mail professionnel, société, pays.",
+    "Valider l’e-mail de vérification."
+   ],
+   "obstacles": [
+    "formulaire_oblige",
+    "lien_a_confirmer"
+   ],
+   "remarque": "Seules les demandes vérifiées sont traitées. Base distincte de celle de Kaspr. Délai : « Dès que possible », au plus 30 jours selon un guide.",
+   "sources": [
+    {
+     "url": "https://help.cognism.com/hc/en-gb/articles/4406242534034-How-are-data-subjects-opt-out-requests-actioned",
+     "genre": "officiel",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://www.cognism.com/en/privacy-policy",
+     "genre": "officiel",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://joindeleteme.com/opt-out-guides/cognism-opt-out-guide/",
+     "genre": "guide",
+     "lu_le": "2026-12-29"
+    }
+   ]
+  },
+  {
+   "domaines": [
+    "contactout.com"
+   ],
+   "demarche": [
+    "Trouver son profil.",
+    "Utiliser la page de retrait contactout.com/optout (ou le lien « Do Not Sell » en bas de page).",
+    "Vérifier quelques semaines plus tard et recommencer si besoin."
+   ],
+   "obstacles": [
+    "formulaire_oblige",
+    "reapparition"
+   ],
+   "remarque": "La page de retrait figure au registre californien des courtiers. Des guides commerciaux signalent des profils republiés. Délai : De 24 h à 30 jours selon les sources.",
+   "sources": [
+    {
+     "url": "https://oag.ca.gov/node/553875",
+     "genre": "autorite",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://joindeleteme.com/opt-out-guides/contactout-opt-out-guide/",
+     "genre": "guide",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://www.pureprivacy.com/blog/remove-my-data/contactout-opt-out/",
+     "genre": "guide",
+     "lu_le": "2026-12-29"
+    }
+   ]
+  },
+  {
+   "domaines": [
+    "copainsdavant.linternaute.com"
+   ],
+   "demarche": [
+    "Se connecter (ou utiliser « mot de passe oublié »).",
+    "Profil, « régler mes préférences », puis « Supprimer mon compte ».",
+    "Sans accès au compte : écrire au service client ou au contact données personnelles, avec l’adresse web de la fiche.",
+    "Sans réponse, saisir la CNIL."
+   ],
+   "obstacles": [
+    "compte_oblige",
+    "silence"
+   ],
+   "remarque": "Guides tiers, menus peut-être changés. Des personnes disent ne plus pouvoir se connecter après un changement d’adresse e-mail. Délai : Un guide cite un délai de rétractation de deux semaines.",
+   "sources": [
+    {
+     "url": "https://www.resilier.com/guides/famille-scolarite/desinscrire-copains-avant",
+     "genre": "guide",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://dissipe.fr/supprimer/copains-davant.html",
+     "genre": "guide",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://www.contact-telephone.com/copains-avant/",
+     "genre": "forum",
+     "lu_le": "2026-12-29"
+    }
+   ]
+  },
+  {
+   "domaines": [
+    "criteo.com"
+   ],
+   "demarche": [
+    "Désactiver les services Criteo dans chaque navigateur.",
+    "Sur mobile, réinitialiser ou désactiver l’identifiant publicitaire dans les réglages.",
+    "Demander aussi par écrit l’effacement des données, pas seulement l’arrêt des publicités.",
+    "Sinon, saisir la CNIL."
+   ],
+   "obstacles": [
+    "identifiant_publicitaire",
+    "autre"
+   ],
+   "remarque": "Amende CNIL de 40 M€ (2023), confirmée par le Conseil d’État en mars 2026. La CNIL relevait qu’un effacement ne faisait alors qu’arrêter les pubs.",
+   "sources": [
+    {
+     "url": "https://www.criteo.com/privacy/disable-criteo-services-on-mobile-applications/",
+     "genre": "officiel",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://cnil.fr/fr/node/163655",
+     "genre": "autorite",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://next.ink/1033/la-cnil-inflige-amende-40-millions-deuros-a-criteo/",
+     "genre": "presse",
+     "lu_le": "2026-12-29"
+    }
+   ]
+  },
+  {
+   "domaines": [
+    "dansnoscoeurs.fr"
+   ],
+   "demarche": [
+    "Demander le retrait au site qui héberge l’avis, via son contact ou son webmestre.",
+    "La famille peut demander la désactivation de l’espace souvenirs, ce qui retire les hommages.",
+    "Pour un hommage abusif, le signaler au webmestre."
+   ],
+   "obstacles": [
+    "pas_responsable"
+   ],
+   "remarque": "L’avis peut être repris ailleurs (Geneanet indexe le site source). Il n’existe pas de droit général à faire retirer tout avis.",
+   "sources": [
+    {
+     "url": "https://www.dansnoscoeurs.fr/faq/bougies",
+     "genre": "officiel",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://www.geneanet.org/forum/viewtopic.php?t=601369",
+     "genre": "forum",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://droit-oubli-numerique.org/votre-nom-apparait-dans-un-avis-de-deces-en-ligne-quelles-demarches/",
+     "genre": "guide",
+     "lu_le": "2026-12-29"
+    }
+   ]
+  },
+  {
+   "domaines": [
+    "dropcontact.com"
+   ],
+   "demarche": [
+    "Remplir le formulaire dropcontact.com/email-opt-out.",
+    "Demander aussi l’effacement à l’entreprise qui vous a contacté."
+   ],
+   "obstacles": [
+    "formulaire_oblige",
+    "pas_responsable"
+   ],
+   "remarque": "Dropcontact dit ne pas stocker de données et transmet la demande à son client, responsable. C’est la version de la société.",
+   "sources": [
+    {
+     "url": "https://www.dropcontact.com/help/stop-enrichment-gdpr-request",
+     "genre": "officiel",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://www.dropcontact.com/help/do-we-store-your-data",
+     "genre": "officiel",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://www.dropcontact.com/fr/charte-donnees-personnelles",
+     "genre": "officiel",
+     "lu_le": "2026-12-29"
+    }
+   ]
+  },
+  {
+   "domaines": [
+    "facecheck.id"
+   ],
+   "demarche": [
+    "Réfléchissez avant d’envoyer une photo ou une pièce : masquez numéro, adresse et photo inutile, et n’envoyez rien si la fiche ne vous montre pas.",
+    "Chercher son visage sur le site.",
+    "Ouvrir la page « Remove My Photos » et sélectionner les résultats.",
+    "Vérifier son identité (selfie ou pièce masquée selon les sources).",
+    "Revérifier plus tard."
+   ],
+   "obstacles": [
+    "piece_identite",
+    "page_cachee",
+    "reapparition"
+   ],
+   "remarque": "Gratuit. Sources contradictoires sur l’adresse de la page et sur la pièce obligatoire ; blogs de vendeurs. Délai : 1 à 5 jours ouvrés avec pièce d’identité.",
+   "sources": [
+    {
+     "url": "https://stork.ai/blog/remove-your-face-from-face-search-engines-2026",
+     "genre": "guide",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://www.offlist.me/blog/facecheck-id-opt-out",
+     "genre": "guide",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://faceprivacy-ai-site.pages.dev/blog/facecheck-id-removal-2026/",
+     "genre": "guide",
+     "lu_le": "2026-12-29"
+    }
+   ]
+  },
+  {
+   "domaines": [
+    "geneanet.org"
+   ],
+   "demarche": [
+    "Sur la fiche, cliquer sur le propriétaire de l’arbre et lui demander le retrait.",
+    "Cocher la case qui met l’assistance Geneanet en copie (voir la page d’aide « faire supprimer nom de Geneanet »).",
+    "Sans suite, relancer l’assistance avec les identifiants des arbres."
+   ],
+   "obstacles": [
+    "pas_responsable"
+   ],
+   "remarque": "Gratuit, sans inscription. Chacun demande pour soi et ses enfants mineurs. Les personnes décédées ne sont pas concernées. Sources : forums (modérateurs bénévoles). Délai : Délai « raisonnable », non chiffré.",
+   "sources": [
+    {
+     "url": "https://www.geneanet.org/forum/viewtopic.php?t=748098",
+     "genre": "forum",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://fr.geneanet.org/forum/viewtopic.php?t=646921",
+     "genre": "forum",
+     "lu_le": "2026-12-29"
+    }
+   ]
+  },
+  {
+   "domaines": [
+    "getcontact.com"
+   ],
+   "demarche": [
+    "Ouvrir la page « Unlist » (getcontact.com/en/unlist).",
+    "Saisir le numéro, passer le test et cliquer sur « Unlist ».",
+    "Sinon, sur la page de gestion, désactiver la visibilité dans la recherche."
+   ],
+   "obstacles": [
+    "reapparition"
+   ],
+   "remarque": "Masque le numéro sans garantir son effacement. Réutiliser l’application le réinscrit. Sources tierces seulement. Délai : Environ 24 h.",
+   "sources": [
+    {
+     "url": "https://internews.info/how-to-unlist-your-number-from-getcontact/",
+     "genre": "guide",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://vcgamers.com/news/en/how-to-hide-number-on-getcontact-easily/amp",
+     "genre": "guide",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://www.kaspersky.com/blog/getcontact-collects-personal-data/21453/",
+     "genre": "presse",
+     "lu_le": "2026-12-29"
+    }
+   ]
+  },
+  {
+   "domaines": [
+    "hunter.io"
+   ],
+   "demarche": [
+    "Aller sur la page « Claim » de Hunter.",
+    "Saisir son adresse et confirmer par le lien reçu.",
+    "Cliquer sur « Delete my information ».",
+    "Demander que Hunter prévienne les clients qui ont enregistré l’adresse."
+   ],
+   "obstacles": [
+    "lien_a_confirmer"
+   ],
+   "remarque": "Les copies déjà exportées par des clients ne disparaissent pas seules. Une liste d’opposition empêche le retour. Délai : Immédiat selon Hunter (jusqu’à 5 jours ouvrés selon des guides).",
+   "sources": [
+    {
+     "url": "https://www.hunter.io/claim",
+     "genre": "officiel",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://help.hunter.io/en/articles/2020343-edit-or-remove-your-data-from-hunter",
+     "genre": "officiel",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://hunter.io/transparency/our-data?locale=fr",
+     "genre": "officiel",
+     "lu_le": "2026-12-29"
+    }
+   ]
+  },
+  {
+   "domaines": [
+    "infobel.com"
+   ],
+   "demarche": [
+    "Chercher sa fiche et noter son adresse web.",
+    "Remplir le formulaire de demande de protection des données d’Infobel (URL de la fiche, nom, adresse, numéro).",
+    "Garder une capture d’écran de l’envoi.",
+    "Sans réponse sous un mois, saisir l’autorité belge de protection des données (ou la CNIL)."
+   ],
+   "obstacles": [
+    "formulaire_oblige",
+    "piece_identite",
+    "silence",
+    "reapparition"
+   ],
+   "remarque": "Guides commerciaux. Des avis d’utilisateurs disent que le formulaire ne marche pas ou reste sans réponse. Une copie d’identité serait demandée. La fiche peut être réimportée. Délai : Un mois annoncé pour répondre, selon un guide.",
+   "sources": [
+    {
+     "url": "https://relyshield.com/data-brokers/infobel/",
+     "genre": "guide",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://202digitalrep.com/en/how-to-delete-my-infobel-data/",
+     "genre": "guide",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://www.trustpilot.com/review/www.infobel.com",
+     "genre": "forum",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://www.autoriteprotectiondonnees.be/publications/decision-quant-au-fond-n-42-2020.pdf",
+     "genre": "autorite",
+     "lu_le": "2026-12-29"
+    }
+   ]
+  },
+  {
+   "domaines": [
+    "infogreffe.fr"
+   ],
+   "demarche": [
+    "Dirigeant en poste : demander l’occultation de son adresse personnelle au RCS.",
+    "Vérifier ensuite le Kbis.",
+    "Traiter à part les actes déposés (statuts, procès-verbaux) qui contiennent l’adresse : l’INPI prévoit une anonymisation."
+   ],
+   "obstacles": [
+    "donnees_publiques"
+   ],
+   "remarque": "Décret du 22 août 2025 : adresse personnelle seulement, pas l’adresse professionnelle. Les anciens dirigeants peuvent rester visibles. Pas d’opposition possible à la tenue du registre lui-même.",
+   "sources": [
+    {
+     "url": "https://www.infogreffe.fr/occultation-de-l-adresse-du-dirigeant-au-RCS",
+     "genre": "officiel",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://www.infogreffe.fr/actualites/nouvelle-procedure---protection-des-adresses-personnelles-des-dirigeants-d-entreprise",
+     "genre": "officiel",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://www.inpi.fr/ressources/formalites-dentreprises/anonymisation-actes-et-donnees-personnelles",
+     "genre": "autorite",
+     "lu_le": "2026-12-29"
+    }
+   ]
+  },
+  {
+   "domaines": [
+    "kaspr.io"
+   ],
+   "demarche": [
+    "Aller sur le portail de confidentialité indiqué par l’aide Kaspr.",
+    "Choisir « Delete my data », remplir et cocher l’attestation.",
+    "Cliquer sur le lien de confirmation reçu par e-mail."
+   ],
+   "obstacles": [
+    "formulaire_oblige",
+    "lien_a_confirmer"
+   ],
+   "remarque": "Amende CNIL de 240 000 € (décembre 2024). Selon la CNIL en mars 2026, Kaspr a effacé sa base et cessé de collecter sur LinkedIn. Cognism a une base distincte.",
+   "sources": [
+    {
+     "url": "https://help.kaspr.io/en/articles/8813768-how-to-remove-your-data-from-kaspr-database",
+     "genre": "officiel",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://cnil.fr/fr/aspiration-de-donnees-sanction-de-240-000-euros-lencontre-de-la-societe-kaspr",
+     "genre": "autorite",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://cnil.fr/fr/cloture-de-linjonction-prononcee-lencontre-de-la-societe-kaspr",
+     "genre": "autorite",
+     "lu_le": "2026-12-29"
+    }
+   ]
+  },
+  {
+   "domaines": [
+    "liveramp.com"
+   ],
+   "demarche": [
+    "Ouvrir la page des droits et le portail prévu pour la France.",
+    "S’opposer avec chaque adresse e-mail utilisée.",
+    "Sur mobile, saisir l’identifiant publicitaire (IDFA ou AdID) de l’appareil.",
+    "Refaire l’opposition sur chaque navigateur."
+   ],
+   "obstacles": [
+    "identifiant_publicitaire",
+    "reapparition"
+   ],
+   "remarque": "Nouvel e-mail, identifiant réinitialisé ou nouveau navigateur : il faut recommencer. Certaines pages consultées visent d’autres pays.",
+   "sources": [
+    {
+     "url": "https://liveramp.com/your-rights/",
+     "genre": "officiel",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://liveramp.com/privacy/ita-data-privacy-framework",
+     "genre": "officiel",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://docs.liveramp.com/privacy-manager/en/opt-out-requirements-and-methodologies.html",
+     "genre": "officiel",
+     "lu_le": "2026-12-29"
+    }
+   ]
+  },
+  {
+   "domaines": [
+    "lusha.com"
+   ],
+   "demarche": [
+    "Ouvrir le formulaire de retrait du Privacy Center de Lusha.",
+    "Envoyer la demande et valider l’e-mail de vérification (signalé par des guides).",
+    "Garder la confirmation datée et revérifier."
+   ],
+   "obstacles": [
+    "formulaire_oblige",
+    "lien_a_confirmer"
+   ],
+   "remarque": "Lusha annonce une suppression définitive avec liste d’opposition. Les délais viennent de guides commerciaux. Délai : Jusqu’à 30 jours (estimations très variables).",
+   "sources": [
+    {
+     "url": "https://docs.lusha.com/user-guide/privacy-and-compliance/how-to-remove-your-details-from-lusha",
+     "genre": "officiel",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://joindeleteme.com/opt-out-guides/lusha-opt-out-guide/",
+     "genre": "guide",
+     "lu_le": "2026-12-29"
+    }
+   ]
+  },
+  {
+   "domaines": [
+    "meilleursagents.com"
+   ],
+   "demarche": [
+    "Écrire à l’adresse de protection des données de leur politique pour demander effacement et opposition.",
+    "Sans réponse sous un mois, saisir la CNIL."
+   ],
+   "obstacles": [
+    "autre"
+   ],
+   "remarque": "Pas de procédure officielle trouvée ; la démarche est la voie RGPD générale. Un avis d’utilisateur dit ne pas pouvoir supprimer ses données sans être inscrit.",
+   "sources": [
+    {
+     "url": "https://fr.trustpilot.com/review/www.meilleursagents.com",
+     "genre": "forum",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://cnil.fr/modele/courrier/supprimer-des-donnees-personnelles",
+     "genre": "autorite",
+     "lu_le": "2026-12-29"
+    }
+   ]
+  },
+  {
+   "domaines": [
+    "nomination.fr"
+   ],
+   "demarche": [
+    "Écrire au délégué à la protection des données indiqué dans la politique de confidentialité.",
+    "Demander l’opposition et l’effacement.",
+    "Sans réponse sous un mois, saisir la CNIL."
+   ],
+   "obstacles": [],
+   "remarque": "La politique (versions 2023 et 2024) désigne un délégué ; aucun formulaire de désinscription trouvé dans les extraits.",
+   "sources": [
+    {
+     "url": "https://www.nomination.fr/wp-content/uploads/2024/02/Politique-de-Confidentialite-Protection-des-donnees-a-caractere-personnel-2024.pdf",
+     "genre": "officiel",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://www.nomination.fr/wp-content/uploads/2023/06/Politique-de-Confidentialite-Protection-des-donnees-a-caractere-personnel-version-9-juin-2023.pdf",
+     "genre": "officiel",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://cnil.fr/fr/le-droit-dopposition",
+     "genre": "autorite",
+     "lu_le": "2026-12-29"
+    }
+   ]
+  },
+  {
+   "domaines": [
+    "numberly.com"
+   ],
+   "demarche": [
+    "Écrire au délégué à la protection des données indiqué dans la charte (opposition, effacement).",
+    "Utiliser le lien d’opposition publicitaire de la charte.",
+    "Sur mobile, régler l’application AppChoices."
+   ],
+   "obstacles": [
+    "identifiant_publicitaire"
+   ],
+   "remarque": "Certains détails (application mobile) viennent de la version américaine de la politique.",
+   "sources": [
+    {
+     "url": "https://numberly.com/en/data-protection-privacy-charter/",
+     "genre": "officiel",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://numberly.com/en/data-protection-privacy-charter-us-version/",
+     "genre": "officiel",
+     "lu_le": "2026-12-29"
+    }
+   ]
+  },
+  {
+   "domaines": [
+    "oracle.com"
+   ],
+   "demarche": [
+    "Activité publicitaire arrêtée : pour une question restante, utiliser la page des droits d’Oracle ou le contact de la FAQ de fin de service."
+   ],
+   "obstacles": [],
+   "remarque": "Selon la FAQ Oracle, les données seront supprimées une fois les obligations restantes remplies, sans demande à faire. Des guides tiers se contredisent ; l’ancien opt-out par cookie serait sans objet.",
+   "sources": [
+    {
+     "url": "https://oracle.com/a/ocom/docs/oracle-advertising-end-of-life-faqs.pdf",
+     "genre": "officiel",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://www.oracle.com/legal/privacy/rights/",
+     "genre": "officiel",
+     "lu_le": "2026-12-29"
+    }
+   ]
+  },
+  {
+   "domaines": [
+    "pagesjaunes.fr",
+    "solocal.com"
+   ],
+   "demarche": [
+    "Demander la liste rouge (gratuite) à son opérateur, le plus souvent en ligne.",
+    "Vérifier ensuite que la fiche a disparu ; sinon, relancer l’opérateur pour qu’il fasse corriger auprès des éditeurs.",
+    "Revérifier après un changement d’offre, d’opérateur ou un déménagement.",
+    "Sans résultat, saisir la CNIL (page de plainte dédiée aux annuaires)."
+   ],
+   "obstacles": [
+    "reapparition"
+   ],
+   "remarque": "Fixe publié par défaut, mobile seulement sur demande. La liste rouge ne bloque pas à elle seule le démarchage. Délais divergents : 48 h ou un délai de 7 jours pour prévenir les annuaires. Délai : 48 h après réception selon 118712 (les autres délais cités varient).",
+   "sources": [
+    {
+     "url": "https://www.cnil.fr/fr/plainte/telephonie/supprimer-vos-coordonnees-des-annuaires-telephoniques-118712-pagesblanche",
+     "genre": "autorite",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://www.arcep.fr/mes-demarches-et-services/consommateurs/fiches-pratiques/comment-mabonner-ou-me-desabonner-des-annuaires-et-services-de-renseignements-telephoniques.html",
+     "genre": "autorite",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://www.118712.fr/faq/inscription-liste-rouge",
+     "genre": "guide",
+     "lu_le": "2026-12-29"
+    }
+   ]
+  },
+  {
+   "domaines": [
+    "pappers.fr"
+   ],
+   "demarche": [
+    "Personne physique : suivre la question de la FAQ sur la suppression de ses données (le formulaire de réclamation vise les sociétés).",
+    "Entrepreneur individuel : demander à l’INSEE le statut de diffusion partielle.",
+    "Exercer son droit d’opposition auprès de Pappers et garder la preuve.",
+    "En cas de refus, saisir la CNIL."
+   ],
+   "obstacles": [
+    "donnees_publiques",
+    "refus"
+   ],
+   "remarque": "Un internaute rapporte un refus (données venant de l’INSEE) mais a obtenu la sortie de Google, pas l’effacement sur le site. Les mentions imposées par la publicité légale ne s’effacent pas sur simple demande.",
+   "sources": [
+    {
+     "url": "https://www.pappers.fr/faq",
+     "genre": "officiel",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://www.pappers.fr/protection-des-donnees",
+     "genre": "officiel",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://www.free-work.com/fr/tech-it/forum/t/probleme-avec-pappers-impossibilite-de-faire-supprimer-mes-donnees-personnelles",
+     "genre": "forum",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://www.insee.fr/fr/information/7456564",
+     "genre": "autorite",
+     "lu_le": "2026-12-29"
+    }
+   ]
+  },
+  {
+   "domaines": [
+    "peopledatalabs.com"
+   ],
+   "demarche": [
+    "Ouvrir le Privacy Center de la société.",
+    "Choisir « Delete all my data » (et non seulement « Do not sell »).",
+    "Confirmer par le lien ou le code reçu."
+   ],
+   "obstacles": [
+    "formulaire_oblige",
+    "lien_a_confirmer",
+    "reapparition"
+   ],
+   "remarque": "Guides commerciaux. Les copies détenues par d’autres ne sont pas effacées. Délai : De 24 h à 14 jours selon les guides.",
+   "sources": [
+    {
+     "url": "https://joindeleteme.com/opt-out-guides/peopledatalabs-opt-out-guide/",
+     "genre": "guide",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://www.privacyon.com/blog/how-to-opt-out-of-peopledatalabs",
+     "genre": "guide",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://oag.ca.gov/data-broker/registration/190662",
+     "genre": "autorite",
+     "lu_le": "2026-12-29"
+    }
+   ]
+  },
+  {
+   "domaines": [
+    "pimeyes.com"
+   ],
+   "demarche": [
+    "Réfléchissez avant d’envoyer une photo ou une pièce : masquez numéro, adresse et photo inutile, et n’envoyez rien si la fiche ne vous montre pas.",
+    "Ouvrir le formulaire d’opposition (pimeyes.com/en/opt-out-request-form).",
+    "Envoyer une photo nette du visage.",
+    "Joindre une pièce d’identité en masquant numéro, adresse et autres détails.",
+    "Refaire une demande avec d’autres photos et revérifier."
+   ],
+   "obstacles": [
+    "formulaire_oblige",
+    "piece_identite",
+    "reapparition"
+   ],
+   "remarque": "Ne retire ni les photos des sites d’origine ni des autres moteurs. Contradiction sur la pièce : nom visible selon PimEyes, masqué selon un procureur américain. Délai : De 3-7 jours ouvrés à 30 jours selon les sources.",
+   "sources": [
+    {
+     "url": "https://www.cookcountystatesattorney.org/sites/g/files/ywwepo351/files/document/file/2024-09/pimeyesconsumeralertv4onepager.pdf",
+     "genre": "autorite",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://www.privacyon.com/blog/how-to-opt-out-of-pimeyes",
+     "genre": "guide",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://www.offlist.me/blog/pimeyes-opt-out",
+     "genre": "guide",
+     "lu_le": "2026-12-29"
+    }
+   ]
+  },
+  {
+   "domaines": [
+    "rocketreach.co"
+   ],
+   "demarche": [
+    "Trouver son profil et suivre la page de retrait.",
+    "Ouvrir l’e-mail de RocketReach et cliquer sur le bouton de revendication.",
+    "Cliquer sur « Remove My Profile » et donner un motif."
+   ],
+   "obstacles": [
+    "lien_a_confirmer",
+    "reapparition"
+   ],
+   "remarque": "Aucune source officielle. Le profil peut revenir et rester un temps dans les moteurs de recherche. Délai : De 72 h à 30 jours selon les guides.",
+   "sources": [
+    {
+     "url": "https://joindeleteme.com/opt-out-guides/rocketreach-opt-out-guide/",
+     "genre": "guide",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://www.privacyon.com/blog/how-to-opt-out-of-rocketreach",
+     "genre": "guide",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://www.offlist.me/remove-from-rocketreach",
+     "genre": "guide",
+     "lu_le": "2026-12-29"
+    }
+   ]
+  },
+  {
+   "domaines": [
+    "signalhire.com"
+   ],
+   "demarche": [
+    "Utiliser le formulaire signalhire.com/opt-out (« Profile Opt Out »).",
+    "Vérifier après le délai.",
+    "Si le profil reste, écrire au support avec les adresses des profils, les dates et des captures."
+   ],
+   "obstacles": [
+    "formulaire_oblige"
+   ],
+   "remarque": "Délais non confirmés par SignalHire. Guides de vendeurs : éviter les formulaires tiers. Délai : 1 à 2 semaines, jusqu’à 30 jours (RGPD), selon des guides.",
+   "sources": [
+    {
+     "url": "https://crabclear.com/blog/signalhire-opt-out-guide",
+     "genre": "guide",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://www.privacyon.com/blog/how-to-opt-out-of-signalhire",
+     "genre": "guide",
+     "lu_le": "2026-12-29"
+    }
+   ]
+  },
+  {
+   "domaines": [
+    "societe.com"
+   ],
+   "demarche": [
+    "Entrepreneur individuel : demander d’abord la diffusion partielle à l’INSEE.",
+    "Écrire au délégué à la protection des données indiqué sur le site.",
+    "Un guide tiers cite aussi un courrier recommandé avec justificatifs (Kbis ou avis Sirene, sinon pièce d’identité).",
+    "Sinon, saisir la CNIL."
+   ],
+   "obstacles": [
+    "donnees_publiques",
+    "piece_identite"
+   ],
+   "remarque": "La procédure par courrier vient d’un site tiers, non confirmée sur societe.com. Le droit à l’oubli ne s’applique pas en général aux registres des sociétés. Délai : Jusqu’à 4 semaines de mise à jour sur des sites privés après l’INSEE.",
+   "sources": [
+    {
+     "url": "https://www.societe.com/valorisation/confidentialite",
+     "genre": "officiel",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://services-client.net/autoentrepreneur-informations-personnelles/",
+     "genre": "guide",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://www.insee.fr/fr/information/7456564",
+     "genre": "autorite",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://www.dalloz-actualite.fr/flash/pas-de-droit-l-oubli-des-donnees-personnelles-detenues-dans-registre-des-societes",
+     "genre": "presse",
+     "lu_le": "2026-12-29"
+    }
+   ]
+  },
+  {
+   "domaines": [
+    "spokeo.com"
+   ],
+   "demarche": [
+    "Copier l’adresse web de sa fiche.",
+    "La coller sur spokeo.com/optout et saisir un e-mail.",
+    "Cliquer sur le lien de vérification."
+   ],
+   "obstacles": [
+    "formulaire_oblige",
+    "lien_a_confirmer",
+    "reapparition"
+   ],
+   "remarque": "Une fiche par variante de nom ou d’adresse ; les données peuvent revenir. Rien de trouvé pour les non-Américains. Délai : 24 à 48 h (jusqu’à 72 h).",
+   "sources": [
+    {
+     "url": "https://www.security.org/data-removal/opt-out/spokeo/",
+     "genre": "guide",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://joindeleteme.com/opt-out-guides/how-to-remove-yourself-from-spokeo/",
+     "genre": "guide",
+     "lu_le": "2026-12-29"
+    }
+   ]
+  },
+  {
+   "domaines": [
+    "sync.me"
+   ],
+   "demarche": [
+    "Ouvrir sync.me/unsubscribe.",
+    "Saisir le numéro, l’e-mail (et le nom selon un guide) et passer le test anti-robot.",
+    "Rechercher à nouveau le numéro après 24 h."
+   ],
+   "obstacles": [
+    "formulaire_oblige",
+    "reapparition"
+   ],
+   "remarque": "Gratuit, sans compte. Les carnets de contacts envoyés par les utilisateurs peuvent le faire revenir. Sources commerciales. Délai : 24 h.",
+   "sources": [
+    {
+     "url": "https://crabclear.com/blog/syncme-opt-out-guide",
+     "genre": "guide",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://www.privacyon.com/blog/how-to-opt-out-of-sync-me",
+     "genre": "guide",
+     "lu_le": "2026-12-29"
+    }
+   ]
+  },
+  {
+   "domaines": [
+    "truecaller.com"
+   ],
+   "demarche": [
+    "Si on a un compte : le désactiver dans l’application.",
+    "Ouvrir la page « Unlist » de Truecaller.",
+    "Saisir le numéro avec l’indicatif, passer le test et valider."
+   ],
+   "obstacles": [
+    "compte_oblige",
+    "reapparition",
+    "silence"
+   ],
+   "remarque": "Guides tiers ; une inscription ou un autre utilisateur peut remettre le numéro. Un avis signale une demande par e-mail restée des mois sans suite. Délai : 24 h annoncées.",
+   "sources": [
+    {
+     "url": "https://blog.incogni.com/truecaller-opt-out/",
+     "genre": "guide",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://www.journaldufreenaute.fr/comment-supprimer-un-numero-de-telephone-de-truecaller/",
+     "genre": "guide",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://nz.trustpilot.com/review/www.truecaller.com?page=4",
+     "genre": "forum",
+     "lu_le": "2026-12-29"
+    }
+   ]
+  },
+  {
+   "domaines": [
+    "verif.com"
+   ],
+   "demarche": [
+    "Réfléchissez avant d’envoyer une photo ou une pièce : masquez numéro, adresse et photo inutile, et n’envoyez rien si la fiche ne vous montre pas.",
+    "Remplir le formulaire de contact du site en demandant la suppression de la fiche.",
+    "Joindre un justificatif d’identité."
+   ],
+   "obstacles": [
+    "formulaire_oblige",
+    "piece_identite",
+    "donnees_publiques"
+   ],
+   "remarque": "Une seule source tierce, non confirmée sur le site de Verif.com.",
+   "sources": [
+    {
+     "url": "https://services-client.net/autoentrepreneur-informations-personnelles/",
+     "genre": "guide",
+     "lu_le": "2026-12-29"
+    }
+   ]
+  },
+  {
+   "domaines": [
+    "webmii.com"
+   ],
+   "demarche": [
+    "Réfléchissez avant d’envoyer une photo ou une pièce : masquez numéro, adresse et photo inutile, et n’envoyez rien si la fiche ne vous montre pas.",
+    "Retirer ou rendre privée l’information à la source (profils sociaux).",
+    "Si la page reste, contacter Webmii avec l’adresse du rapport et une preuve d’identité."
+   ],
+   "obstacles": [
+    "piece_identite",
+    "pas_responsable"
+   ],
+   "remarque": "Un seul blog tiers. Webmii est un métamoteur : il faut surtout agir à la source.",
+   "sources": [
+    {
+     "url": "https://howtogadget.blog/webmii-online-people-search-engine",
+     "genre": "guide",
+     "lu_le": "2026-12-29"
+    }
+   ]
+  },
+  {
+   "domaines": [
+    "weborama.com"
+   ],
+   "demarche": [
+    "Sur la page de confidentialité, cliquer sur le bouton d’opposition (opt-out).",
+    "Pour l’accès ou l’effacement, écrire au contact indiqué dans la politique."
+   ],
+   "obstacles": [
+    "identifiant_publicitaire"
+   ],
+   "remarque": "L’opposition arrête la collecte et le profil, pas l’affichage de publicités. Effacement d’un cookie non décrit. Délai : Accès aux données sous 30 jours.",
+   "sources": [
+    {
+     "url": "https://www.weborama.com/privacy",
+     "genre": "officiel",
+     "lu_le": "2026-12-29"
+    }
+   ]
+  },
+  {
+   "domaines": [
+    "whitepages.com"
+   ],
+   "demarche": [
+    "Copier l’adresse web de sa fiche.",
+    "La coller sur whitepages.com/suppression-requests et donner un motif.",
+    "Saisir un numéro, répondre à l’appel automatique et taper le code.",
+    "Faire une demande par fiche."
+   ],
+   "obstacles": [
+    "formulaire_oblige",
+    "reapparition",
+    "autre"
+   ],
+   "remarque": "Il faut donner un numéro de téléphone. La version « Premium » peut demander une démarche à part (sources contradictoires). Guides commerciaux. Délai : De 24 h à 72 h.",
+   "sources": [
+    {
+     "url": "https://joindeleteme.com/opt-out-guides/whitepages-opt-out-guide/",
+     "genre": "guide",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://blog.incogni.com/whitepages-opt-out-guide/",
+     "genre": "guide",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://duckduckgo.com/duckduckgo-help-pages/whitepages-opt-out",
+     "genre": "guide",
+     "lu_le": "2026-12-29"
+    }
+   ]
+  },
+  {
+   "domaines": [
+    "zeotap.com"
+   ],
+   "demarche": [
+    "Pour accès ou effacement par identifiant publicitaire, utiliser l’application « Data Protection Rights App » citée par leur politique.",
+    "Pour l’opposition, s’adresser à l’opérateur mobile ou au partenaire à qui on a donné ses données."
+   ],
+   "obstacles": [
+    "identifiant_publicitaire",
+    "pas_responsable"
+   ],
+   "remarque": "Sans identifiant publicitaire ou cookie, ni e-mail ou numéro connu d’eux, Zeotap dit ne pas pouvoir retrouver les données.",
+   "sources": [
+    {
+     "url": "https://zeotap.com/privacy-policy/",
+     "genre": "officiel",
+     "lu_le": "2026-12-29"
+    }
+   ]
+  },
+  {
+   "domaines": [
+    "zoominfo.com"
+   ],
+   "demarche": [
+    "Ouvrir la page « your privacy » du Trust Center et suivre « Request Removal ».",
+    "Saisir l’e-mail professionnel et le code reçu.",
+    "Si la vérification échoue, écrire à l’adresse de protection des données de leur politique."
+   ],
+   "obstacles": [
+    "lien_a_confirmer"
+   ],
+   "remarque": "Retirer un profil personnel ne retire pas les informations sur l’entreprise. Certains guides datent de 2023. Délai : De 24 h (ZoomInfo) à 7-14 jours (un guide).",
+   "sources": [
+    {
+     "url": "https://zoominfo.com/trust-center/your-privacy",
+     "genre": "officiel",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://www.security.org/data-removal/opt-out/zoominfo/",
+     "genre": "guide",
+     "lu_le": "2026-12-29"
+    },
+    {
+     "url": "https://joindeleteme.com/opt-out-guides/how-to-remove-yourself-from-zoominfo/",
+     "genre": "guide",
+     "lu_le": "2026-12-29"
+    }
+   ]
+  }
+ ]
+}
