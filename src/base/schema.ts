@@ -100,7 +100,7 @@ export interface TableJetons {
   expire: number;
   vu: number | null;
 }
-export interface TableInvitations { id: string; empreinte: string; nom: string; role: 'personne' | 'admin'; cree: number; expire: number; prise: number | null }
+export interface TableInvitations { id: string; empreinte: string; nom: string; role: 'personne' | 'admin'; cree: number; expire: number; prise: number | null; compte_id: Generated<string | null> }
 export interface TableGlobaux { cle: string; valeur: string }
 /** Un courrier de la boîte commune que personne ne peut réclamer : une empreinte, aucun contenu. */
 export interface TableNonRattaches { id: string; recu: number }

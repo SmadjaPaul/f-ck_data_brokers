@@ -4,9 +4,13 @@ import { DELAI, type Espace } from '../coeur/espace.js';
 import type { Profil } from '../coeur/types.js';
 import { Souci } from '../erreurs.js';
 import type { Horloge } from '../horloge.js';
+import { FILS_MAX, Importation } from '../suivi/fils.js';
+import type { SourceFuites } from '../suivi/fuites.js';
+import { CHOIX } from '../suivi/radar.js';
+import type { Suivi } from '../suivi/suivi.js';
 
 export type Niveau = 'lire' | 'preparer';
-export interface Contexte { espace: Espace; page: string; horloge: Horloge }
+export interface Contexte { espace: Espace; suivi: Suivi; fuites: SourceFuites; page: string; horloge: Horloge }
 export interface Outil {
   nom: string;
   description: string;
@@ -89,6 +93,37 @@ function completer(avant: Profil | null, a: { nom?: string | undefined; courriel
 }
 
 export const OUTILS: readonly Outil[] = [
+  outil('traces', 'lire', 'Les pages web publiques qui parlent de la personne, et ce qu’elle en a décidé. Vous donnez un avis, elle décide.', z.strictObject({}),
+    async ({ suivi }) => {
+      const { prochaine, ...resume } = await suivi.radar.resume();
+      return {
+        resume, prochaine: prochaine?.id ?? null,
+        traces: (await suivi.radar.liste()).slice(0, 100).map((t) => ({ id: t.id, gravite: t.gravite, montre: t.montre, tri: t.tri, decision: t.decision, contenu_non_fiable: { titre: t.titre, lien: t.lien, detail: t.detail, avis: t.avis } })),
+      };
+    }),
+  outil('protection', 'lire', 'Les petits gestes qui protègent la personne, et le prochain à lui proposer. Elle seule les coche.', z.strictObject({}),
+    async ({ suivi }) => {
+      const { faits, total, prochain } = await suivi.gestes.resume();
+      return { faits, total, prochain: prochain && { titre: prochain.titre, pourquoi: prochain.pourquoi, etapes: prochain.etapes, duree: prochain.duree, attention: prochain.attention } };
+    }),
+  outil('comptes_en_ligne', 'lire', 'Les comptes déclarés par la personne (noms de services, jamais d’identifiant ni de mot de passe), les fuites publiques de ces services, et le prochain à séparer.', z.strictObject({}),
+    async ({ suivi, fuites }) => {
+      const lues = await suivi.radar.fuites(fuites).catch((e: unknown) => { if (e instanceof Souci) return null; throw e; });
+      const { prochain, ...resume } = await suivi.fils.resume(lues?.fuites.flatMap((f) => f.fils));
+      return {
+        ...resume, prochain: prochain && { id: prochain.fil.id, service: prochain.fil.service, conseil: prochain.conseil },
+        comptes: (await suivi.fils.liste()).map((f) => ({ id: f.id, service: f.service, identifiant: f.identifiant, sorte: f.sorte, etat: f.etat })),
+        fuites: lues ? lues.fuites.slice(0, 50) : 'La liste des fuites est indisponible.', attention: 'Une fuite touche le service, pas forcément ce compte.',
+      };
+    }),
+  outil('noter_trace', 'preparer', 'Ajoute une page web publique qui parle peut-être de la personne. Le service ne l’ouvre pas. La personne dira si c’est elle.',
+    z.strictObject({ titre: ligne(150), lien: z.url().max(1000), detail: ligne(300).optional() }), async ({ suivi }, a) => suivi.radar.ajouter(a)),
+  outil('conseiller_trace', 'preparer', 'Donne votre avis sur une trace que la personne a reconnue : garder, effacer ou demander l’effacement. Elle décide.',
+    z.strictObject({ trace: identifiant, choix: z.enum(CHOIX), motif: ligne(300) }), async ({ suivi }, a) => { await suivi.radar.conseiller(a.trace, a.choix, a.motif); return { notee: true }; }),
+  outil('importer_comptes', 'preparer', `Déclare des comptes en ligne : le nom du service et ses sites, ${FILS_MAX} au plus. N’envoyez JAMAIS de mot de passe, d’adresse ni de numéro : « identifiant » est un libellé comme « adresse principale ».`,
+    z.strictObject({ comptes: Importation }), async ({ suivi }, a) => suivi.fils.importer(a.comptes)),
+  outil('compte_pret', 'preparer', 'Dit que l’adresse de remplacement d’un compte est prête. Le changement reste à la personne.',
+    z.strictObject({ compte: identifiant }), async ({ suivi }, a) => { await suivi.fils.preparerCoupure(a.compte); return { pret: true }; }),
   outil('etat', 'lire', 'Où en est la personne et la prochaine chose à faire. À appeler en premier.', z.strictObject({}), (c) => etat(c)),
   outil('societes', 'lire', 'Les sociétés à qui écrire pour le pays de la personne, avec l’état de la demande s’il y en a une.',
     z.strictObject({ recherche: z.string().max(100).optional(), sans_demande: z.boolean().optional(), depuis: z.int().min(0).optional(), limite: z.int().min(1).max(100).optional() }),
