@@ -35,6 +35,7 @@ La passerelle voit passer les jetons et le contenu : faites-lui confiance comme 
 
 - 120 appels par minute et par personne, quel que soit le nombre de jetons.
 - 64 Kio par requête, une requête à la fois (pas de lots).
+- Avec un annuaire OIDC, un jeton s'endort si la personne ne s'est pas connectée depuis 30 jours. Il reprend à sa prochaine connexion.
 - Sans état : ni session, ni cookie, ni flux de notifications.
 - La limite ne freine pas les essais de jetons inconnus : posez-en une sur votre entrée HTTP si le service est exposé à Internet.
 

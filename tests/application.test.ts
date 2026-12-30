@@ -43,6 +43,7 @@ describe('parcours complet', () => {
     expect(await n.lire('/')).toContain(`href="/demandes/${d.id}"`);
 
     b.temps.t += DELAI;
+    await b.entrer({ sub: 'a' }, n);
     await planificateur.passer('relances');
     const avant = b.transport.partis.length;
     await planificateur.passer('envoi');
