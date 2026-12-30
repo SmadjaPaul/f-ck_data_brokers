@@ -38,7 +38,7 @@ const erreur = (statut: number, message: string, entetes: Record<string, string>
 export function creerMcp(options: OptionsMcp): (requete: Request) => Promise<Response> {
   const limites: Limites = { parMinute: 120, corps: 64 * 1024, ...options.limites };
   const horloge = options.horloge ?? horlogeReelle;
-  const page = `${options.url.replace(/\/+$/, '')}/`;
+  const page = `${options.url.replace(/\/+$/, '')}/envois`;
   const origine = new URL(options.url).origin;
   const signaler = options.signaler ?? (() => {});
   const compteurs = new Map<string, { minute: number; n: number }>();

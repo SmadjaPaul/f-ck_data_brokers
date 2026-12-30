@@ -6,7 +6,7 @@ Le serveur est éteint tant que `MCP_ACTIF=1` n'est pas posé.
 
 ## Un jeton par personne
 
-Chacun crée le sien dans l'interface web (page des agents), lui donne un nom et un niveau. Le secret n'est montré qu'une fois ; il expire au bout de 90 jours et se coupe à tout moment.
+Chacun crée le sien dans l'interface web, page « Mes agents » (`/agents`), lui donne un nom et un niveau. Le secret n'est montré qu'une fois ; il expire au bout de 90 jours et se coupe à tout moment.
 
 Adresse : `https://donnees.example.org/mcp`, en « Streamable HTTP », avec l'en-tête `Authorization: Bearer <jeton>`.
 
