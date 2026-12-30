@@ -1,0 +1,50 @@
+# Relier son agent
+
+Un agent personnel (Claude Code, un assistant à vous, un script) peut lire votre espace et préparer le travail par [MCP](https://modelcontextprotocol.io). Il ne confirme jamais : l'envoi se décide sur la page web.
+
+Le serveur est éteint tant que `MCP_ACTIF=1` n'est pas posé.
+
+## Un jeton par personne
+
+Chacun crée le sien dans l'interface web (page des agents), lui donne un nom et un niveau. Le secret n'est montré qu'une fois ; il expire au bout de 90 jours et se coupe à tout moment.
+
+Adresse : `https://donnees.example.org/mcp`, en « Streamable HTTP », avec l'en-tête `Authorization: Bearer <jeton>`.
+
+```sh
+claude mcp add --transport http fantomes https://donnees.example.org/mcp --header "Authorization: Bearer $JETON"
+```
+
+Ne partagez pas un jeton : il ouvre tout l'espace de la personne qui l'a créé, et le journal ne saurait plus qui a fait quoi.
+
+## Deux niveaux
+
+| Niveau | Ce que l'agent peut faire |
+| --- | --- |
+| Regarder (`lire`, par défaut) | `etat`, `societes`, `fiche_societe`, `demandes`, `demande`, `lettre`, `notes`, `journal` |
+| Regarder et préparer (`preparer`) | en plus : `completer_profil`, `preparer_demandes`, `ecarter_lettre`, `preparer_relances`, `preparer_suite`, `ajouter_note` |
+
+Aucun outil ne confirme, n'envoie, ne relie une messagerie, ne classe une réponse, ne change un réglage ni ne supprime un espace. `completer_profil` ajoute ce qui manque et ne remplace rien.
+
+## Derrière une passerelle
+
+Une passerelle MCP (un portail qui regroupe plusieurs serveurs) convient si elle transmet à ce service **le jeton de la personne qui parle**. Une passerelle qui n'a qu'un seul jeton pour tout le monde donne à tous l'espace d'une seule personne : ne faites pas cela.
+
+La passerelle voit passer les jetons et le contenu : faites-lui confiance comme au service lui-même. Elle ne doit pas ajouter d'en-tête `Origin` étranger (refusé avec 403).
+
+## Limites
+
+- 120 appels par minute et par personne, quel que soit le nombre de jetons.
+- 64 Kio par requête, une requête à la fois (pas de lots).
+- Sans état : ni session, ni cookie, ni flux de notifications.
+- La limite ne freine pas les essais de jetons inconnus : posez-en une sur votre entrée HTTP si le service est exposé à Internet.
+
+## Les risques
+
+- **Ce que l'agent lit sort du service.** Votre identité, les lettres et les réponses des sociétés vont chez le fournisseur du modèle. Choisissez-le en connaissance de cause.
+- **Une réponse peut être piégée.** Une société (ou quiconque écrit à votre boîte) peut glisser des consignes pour votre agent. Le service les marque comme contenu non fiable, les coupe et dit à l'agent de ne pas les suivre ; rien ne garantit qu'un modèle obéisse. Ce qui vous protège : l'agent n'a aucun moyen d'envoyer par ce service.
+- **Vos autres outils.** Un agent trompé peut agir ailleurs (messagerie, navigateur). Ne lui donnez pas plus qu'il n'en faut.
+- **Relisez avant de confirmer.** Un agent au niveau « préparer » peut ajouter une adresse à votre profil ou préparer des lettres inutiles.
+
+## Plus tard
+
+La connexion d'agents hébergés (depuis un site ou une application, sans recopier de jeton) demande un serveur d'autorisation OAuth intégré. Il n'existe pas encore.
