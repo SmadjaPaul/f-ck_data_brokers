@@ -14,7 +14,7 @@ try {
     console.log(`Sauvegarde écrite : ${fichier}. Elle contient des données personnelles, et la clé « CLE » se garde à part.`);
   } else {
     const avant = await restaurer(DATABASE_URL, fichier);
-    console.log(`Base restaurée.${avant ? ` L’ancienne est gardée dans ${avant} : supprimez-la quand tout va bien.` : ''} Au démarrage, les envois restent en pause jusqu’à relecture s’il y en a eu depuis cette sauvegarde.`);
+    console.log(`Base restaurée.${avant ? ` L’ancienne est gardée dans ${avant} : supprimez-la quand tout va bien.` : ''} Qui avait une lettre pas encore partie doit la relire avant que quoi que ce soit reparte.`);
   }
 } catch (e) {
   console.error(e instanceof Souci || e instanceof ConfigInvalide ? e.message : e);

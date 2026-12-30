@@ -33,7 +33,7 @@ export const courrier: typeof fr = {
   ancienne: 'The service restarted from an old backup. Some of these letters may already have gone: look in your “Sent” folder.',
   ancienneCommune: 'The service restarted from an old backup. Some of these letters may already have gone from the shared address: ask the person who runs this service.',
   aVerifier: 'To check',
-  dejaEnvoyee: 'Already sent: discard it',
+  dejaEnvoyee: 'It has already gone',
   reprendre: 'I have checked, resume sending',
   confirmees: (n: number) => `${p(n, 'letter', 'letters')} confirmed: leaving shortly.`,
   changees: (n: number) => `${p(n, 'letter has', 'letters have')} changed since you read: please read again.`,

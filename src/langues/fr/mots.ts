@@ -44,6 +44,7 @@ export const mots = {
     'profil modifié': 'profil modifié',
     'réglages modifiés': 'réglages modifiés',
     'envois relus après une restauration': 'envois relus après une restauration',
+    'lettre retrouvée dans les envois': 'lettre retrouvée dans les envois',
     'demandes préparées': 'demandes préparées',
     'envois confirmés': 'envois confirmés',
     'lettre écartée': 'lettre écartée',

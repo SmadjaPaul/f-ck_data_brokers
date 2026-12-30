@@ -125,7 +125,14 @@ docker compose cp app:/data/copie.db ./fantomes-copie.db
 docker compose exec app rm /data/copie.db
 ```
 
-On Kubernetes: the same with `kubectl exec deployment/fantomes -- …` and `kubectl cp`.
+On Kubernetes (`kubectl cp` needs a pod name, not the deployment's):
+
+```sh
+kubectl -n fantomes exec deployment/fantomes -- node dist/commandes.js sauvegarder /data/copie.db
+pod=$(kubectl -n fantomes get pod -l app.kubernetes.io/name=fantomes -o jsonpath='{.items[0].metadata.name}')
+kubectl -n fantomes cp "$pod:/data/copie.db" ./fantomes-copie.db
+kubectl -n fantomes exec deployment/fantomes -- rm /data/copie.db
+```
 
 ### PostgreSQL
 
@@ -135,7 +142,9 @@ docker compose exec -T postgres pg_dump -U fantomes -Fc fantomes > fantomes.dump
 
 ## Restore
 
-With the service stopped. **Never restore the `/data/repere` file along with the database**: it counts the sends outside the database. If it is ahead of it, the service pauses all sending and asks each person to check what really went out, so that nothing is sent twice.
+You need the backup **and the same `CLE`** (on a new machine: the same `.env`, including `URL_PUBLIQUE`, which passkeys are tied to). With another `CLE`, sessions close, everyone has to link their mailbox again and confirmed letters wait for a new approval.
+
+With the service stopped. **Never restore the `/data/repere` file along with the database**: it counts the sends outside the database. So that nothing is sent twice, sending is paused after a restore: each person checks what really went out (the review page), marks the letters that already went with "It has already gone", then resumes.
 
 ### SQLite
 
@@ -146,11 +155,31 @@ docker compose run --rm --no-deps --entrypoint node app dist/commandes.js restau
 docker compose up -d
 ```
 
-(`docker compose cp` won't do to put the file in: the service couldn't read it.) The old database is kept in `/data/service.db.avant`; delete it, and `copie.db`, once all is well.
+(`docker compose cp` won't do to put the file in: the service couldn't read it.) The old database is kept in `/data/service.db.avant`. Once all is well:
 
-On Kubernetes: copy the file with `kubectl cp` to `/data/copie.db` while the service runs, scale the deployment to zero, then run `deploiement/exemple/restauration.yaml`.
+```sh
+docker compose exec app sh -c 'rm -f /data/service.db.avant* /data/copie.db'
+```
+
+Then check: the page opens, your requests are there, and the mailbox is still linked.
+
+On Kubernetes, put your image in `deploiement/exemple/restauration.yaml`, then (a GitOps tool must first stop re-syncing, or it restarts the service):
+
+```sh
+pod=$(kubectl -n fantomes get pod -l app.kubernetes.io/name=fantomes -o jsonpath='{.items[0].metadata.name}')
+kubectl -n fantomes cp ./fantomes-copie.db "$pod:/data/copie.db"
+kubectl -n fantomes scale deployment fantomes --replicas=0
+kubectl -n fantomes wait --for=delete "pod/$pod" --timeout=2m
+kubectl -n fantomes apply -f restauration.yaml
+kubectl -n fantomes wait --for=condition=complete job/fantomes-restauration --timeout=2m
+kubectl -n fantomes logs job/fantomes-restauration     # "Base restaurée." (database restored)
+kubectl -n fantomes delete job fantomes-restauration
+kubectl -n fantomes scale deployment fantomes --replicas=1
+```
 
 ### PostgreSQL
+
+On a new machine, `repere` knows nothing of past sends: also force the review (below) before restarting.
 
 ```sh
 docker compose stop app
@@ -165,6 +194,8 @@ After a volume snapshot, `repere` went back along with the database and can no l
 ```sh
 docker compose run --rm --no-deps --entrypoint sh app -c 'echo 1000000000 > /data/repere'
 ```
+
+Do this too if you put the database file back by hand, without the `restaurer` command. On Kubernetes, with the deployment still at zero, run the same Job with `command: [sh, -c, 'echo 1000000000 > /data/repere']`.
 
 ## Update
 

@@ -228,6 +228,22 @@ export class Espace {
     if (agent && etat === 'confirmee') throw new Interdit();
     throw new Souci('dejaPartie', 409);
   }
+  /** Après une restauration, la personne a trouvé cette lettre dans ses envois : partie, donc jamais préparée de nouveau. */
+  async dejaPartie(id: string): Promise<void> {
+    this.personne();
+    if (!(await this.preferences()).revue) throw new Souci('plusDeDoute', 409);
+    const lettre = await this.lettre(id);
+    // La date exacte est perdue : l'accord est ce qui s'en approche le plus.
+    const debut = lettre.confirmee ?? this.o.horloge();
+    await this.o.base.transaction().execute(async (t) => {
+      await this.verrouiller(t);
+      const r = await t.updateTable('lettres').set({ etat: 'partie', empreinte_confirmee: null, debut })
+        .where('compte_id', '=', this.compteId).where('id', '=', id).where('etat', 'in', ['a_confirmer', 'confirmee']).executeTakeFirst();
+      if (!Number(r.numUpdatedRows)) return;
+      await marquerPartie(t, { ...lettre, debut });
+      await this.noter('lettre retrouvée dans les envois', '', t);
+    });
+  }
   /** Envoi incertain : la personne a regardé ses messages envoyés et tranche. */
   async trancher(id: string, partie: boolean): Promise<void> {
     this.personne();

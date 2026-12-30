@@ -33,7 +33,7 @@ export const courrier = {
   ancienne: 'Le service est reparti d’une ancienne sauvegarde. Certaines de ces lettres sont peut-être déjà parties : regardez vos « envoyés ».',
   ancienneCommune: 'Le service est reparti d’une ancienne sauvegarde. Certaines de ces lettres sont peut-être déjà parties de l’adresse commune : demandez à la personne qui tient ce service.',
   aVerifier: 'À vérifier',
-  dejaEnvoyee: 'Déjà envoyée : l’écarter',
+  dejaEnvoyee: 'Elle est déjà partie',
   reprendre: 'J’ai vérifié, reprendre les envois',
   confirmees: (n: number) => `${p(n, 'lettre confirmée', 'lettres confirmées')} : départ sous peu.`,
   changees: (n: number) => `${p(n, 'lettre a changé', 'lettres ont changé')} depuis votre lecture : relisez.`,
