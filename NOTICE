@@ -1,0 +1,10 @@
+Chasse aux fantômes
+Licence MIT (voir LICENSE).
+
+Ce projet est une réécriture. Il reprend des données (sociétés, sources) et s'inspire des textes et des règles de :
+
+  fuck_data_brokers — https://github.com/gary23w/f-ck_data_brokers
+  Copyright (c) 2026 The fuck_data_brokers contributors — licence MIT, texte repris dans LICENSE.
+
+Version de départ : 318ba86986f7d3f50374d10cd69e7e058eefa46e
+L'ancien service Python reste lisible sur la branche archive/python (8d9061486d255e989f69d2dfbbecae710fe10d6e).
