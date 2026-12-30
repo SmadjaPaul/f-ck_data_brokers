@@ -102,6 +102,8 @@ export interface TableJetons {
 }
 export interface TableInvitations { id: string; empreinte: string; nom: string; role: 'personne' | 'admin'; cree: number; expire: number; prise: number | null }
 export interface TableGlobaux { cle: string; valeur: string }
+/** Un courrier de la boîte commune que personne ne peut réclamer : une empreinte, aucun contenu. */
+export interface TableNonRattaches { id: string; recu: number }
 
 /** Tout ce qui appartient à une personne porte `compte_id`. */
 export interface Tables {
@@ -119,6 +121,7 @@ export interface Tables {
   jetons: TableJetons;
   invitations: TableInvitations;
   globaux: TableGlobaux;
+  non_rattaches: TableNonRattaches;
 }
 export type Compte = Selectable<TableComptes>;
 export type Demande = Selectable<TableDemandes>;

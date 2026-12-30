@@ -8,3 +8,6 @@ Ce projet est une réécriture. Il reprend des données (sociétés, sources) et
 
 Version de départ : 318ba86986f7d3f50374d10cd69e7e058eefa46e
 L'ancien service Python reste lisible sur la branche archive/python (8d9061486d255e989f69d2dfbbecae710fe10d6e).
+
+Les adresses postales (src/courtiers/donnees/adresses.json) viennent de Datenanfragen.de e. V. et ses contributeurs
+(https://github.com/datenanfragen/data), sous licence CC0 1.0.

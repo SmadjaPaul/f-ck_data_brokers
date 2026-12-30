@@ -77,7 +77,7 @@ export function recherches(profil: Profil, pseudos: readonly string[] = []): Rec
 
 export const DEREFERENCEMENT = {
   texte: 'Effacer la page ne suffit pas toujours : demandez aussi à chaque moteur de recherche de ne plus la montrer quand on cherche votre nom (déréférencement). S’il refuse, la CNIL peut être saisie.',
-  lien: 'https://www.cnil.fr/fr/le-droit-au-dereferencement',
+  lien: 'https://www.cnil.fr/fr/le-dereferencement-dun-contenu-dans-un-moteur-de-recherche',
 } as const;
 
 /** Pour un site qui n'est pas une société connue : la personne envoie elle-même ce texte au contact indiqué par le site. */

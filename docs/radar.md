@@ -6,7 +6,7 @@ La personne retrouve ses traces publiques, écarte les homonymes, puis garde, ef
 
 - **Le serveur ne cherche rien avec votre identité.** Il prépare des liens (moteurs, Pages Blanches, annuaire des entreprises) que la personne ouvre dans son navigateur, puis elle note les pages utiles. Il n'ouvre aucune page signalée.
 - **La gravité est une règle simple** appliquée à ce qu'on a écrit de la page (adresse, téléphone, naissance, proches, sujets sensibles). Une aide au tri, pas un jugement.
-- **Une page quelconque** : un texte d'opposition et d'effacement à envoyer soi-même, puis le [déréférencement](https://www.cnil.fr/fr/le-droit-au-dereferencement).
+- **Une page quelconque** : un texte d'opposition et d'effacement à envoyer soi-même, puis le [déréférencement](https://www.cnil.fr/fr/le-dereferencement-dun-contenu-dans-un-moteur-de-recherche).
 - **Fuites** : le catalogue public de [Have I Been Pwned](https://haveibeenpwned.com) (licence CC BY 4.0, source à citer avec un lien), croisé avec les services déclarés. Aucune adresse ne part. La recherche par adresse, payante, n'est pas construite.
 - **Fils** : un compte = un nom de service, ses domaines, un libellé (« adresse principale », « alias »). Jamais d'adresse, de numéro ni de mot de passe. Banque, État, santé, travail : on garde sa vraie adresse et son vrai nom. Aucun service d'alias n'est nommé : `GUIDE_ALIAS_URL` mène au guide choisi par qui administre.
 
