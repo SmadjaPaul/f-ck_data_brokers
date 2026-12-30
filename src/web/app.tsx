@@ -49,9 +49,25 @@ export function creerWeb(d: Dependances, options: Options = {}): Hono {
     c.header('content-security-policy', csp(cadre.script ?? false));
     return c.html(<MiseEnPage {...cadre} langue={langueDe(c)} />, statut);
   };
+  /** Après un geste refusé, le formulaire d'où il vient : un chemin de chez nous, jamais une autre adresse. */
+  const pageDOrigine = (c: Context): string | null => {
+    const referent = c.req.method === 'POST' ? URL.parse(c.req.header('referer') ?? '') : null;
+    return referent?.origin === origine && !referent.pathname.startsWith('//') ? referent.pathname : null;
+  };
   const souci = (c: Context, texte: string, statut: 400 | 403 | 404 | 409 | 429 | 500) => {
     const t = textesDe(c).commun;
-    return rendre(c, { titre: t.oups, corps: <><h1>{t.oups}</h1><p class="message mal" role="alert">{texte}</p><p><a class="bouton second" href="/">{t.revenir}</a></p></> }, statut);
+    const retour = pageDOrigine(c);
+    return rendre(c, {
+      titre: t.oups,
+      corps: (
+        <>
+          <h1>{t.oups}</h1>
+          <p class="message mal" role="alert">{texte}</p>
+          {retour && <p><a class="bouton" href={retour}>{t.reessayer}</a></p>}
+          <p><a class="bouton second" href="/">{t.revenir}</a></p>
+        </>
+      ),
+    }, statut);
   };
 
   app.use(async (c, next) => {

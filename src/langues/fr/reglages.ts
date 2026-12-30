@@ -67,7 +67,7 @@ export const reglages = {
     pouvoir: 'Que peut-il faire ?',
     lire: 'Regarder seulement',
     preparer: 'Préparer des lettres (jamais les envoyer)',
-    creer: 'Créer son jeton',
+    creer: 'Ajouter cet agent',
     relies: 'Déjà reliés',
     aucun: 'Aucun agent pour l’instant.',
     visite: (le: string) => `Dernière visite le ${le}.`,

@@ -24,6 +24,9 @@ const Texte = ({ t, l, ouvert }: { t: Textes['courrier']; l: Lettre; ouvert: boo
   </>
 );
 
+/** Une page vide dit où aller : la maison propose toujours la prochaine chose à faire. */
+const Ensuite = ({ t }: { t: Textes['courrier'] }) => <p><a class="bouton second" href="/">{t.ensuite}</a></p>;
+
 const envois: Page = {
   chemin: '/envois', qui: 'personne',
   async rendre(v) {
@@ -42,7 +45,7 @@ const envois: Page = {
         <>
           <h1>{aConfirmer.length ? t.relire : t.titre}</h1>
           {doutes > 0 && <p class="message"><a href="/verifier">{t.doutes(doutes)}</a></p>}
-          {aConfirmer.length === 0 && <p class="calme">{t.aucune}</p>}
+          {aConfirmer.length === 0 && <><p class="calme">{t.aucune}</p><Ensuite t={t} /></>}
           {aConfirmer.length > 0 && (
             <Geste action="/envois/confirmer" csrf={csrf}>
               <p>{t.rien}</p>
@@ -97,7 +100,7 @@ const verifier: Page = {
       corps: (
         <>
           <h1>{t.aVerifierTitre}</h1>
-          {doutes.length ? <><p>{t.cherchez}</p><ul class="cartes">{cartes}</ul></> : <p class="calme">{t.aucunDoute}</p>}
+          {doutes.length ? <><p>{t.cherchez}</p><ul class="cartes">{cartes}</ul></> : <><p class="calme">{t.aucunDoute}</p><Ensuite t={t} /></>}
         </>
       ),
     };
@@ -117,7 +120,7 @@ const revue: Page = {
           <strong>{await nomDe(v, l)} · {v.t.mots.genreLettre[l.genre]}</strong>
           <p class="petit">{t.aDestinataire(l.destinataire)}<br />{l.objet}</p>
           {l.etat === 'a_verifier'
-            ? <a href="/verifier">{t.aVerifier}</a>
+            ? <p><a href="/verifier">{t.aVerifier}</a></p>
             : <Geste action={`/lettres/${l.id}/ecarter`} csrf={csrfDe(v)}><button class="second danger">{t.dejaEnvoyee}</button></Geste>}
         </li>,
       );
@@ -127,7 +130,7 @@ const revue: Page = {
       corps: (
         <>
           <h1>{t.apresRestauration}</h1>
-          {!aFaire ? <p class="calme">{t.rienARelire}</p> : (
+          {!aFaire ? <><p class="calme">{t.rienARelire}</p><Ensuite t={t} /></> : (
             <>
               <p>{t.ancienne}</p>
               <ul class="cartes">{cartes}</ul>

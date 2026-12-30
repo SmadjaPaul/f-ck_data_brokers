@@ -58,7 +58,7 @@ async function photographier(page: Page, url: string, nom: string, chemin: strin
   await page.setViewportSize({ width: 360, height: 780 });
   const debord = await page.evaluate<number>('document.documentElement.scrollWidth - window.innerWidth');
   if (debord > 0) erreurs.push(`${chemin} : déborde de ${debord}px à 360`);
-  const petites = await page.evaluate<string[]>(`[...document.querySelectorAll('a.bouton, button, summary, nav a, .menu a, .fiche, input:not([type=hidden]):not([type=checkbox]):not([type=radio]), select, label.case')]
+  const petites = await page.evaluate<string[]>(`[...document.querySelectorAll('a.bouton, button, summary, nav a, .menu a, .fiche, main p > a:only-child, input:not([type=hidden]):not([type=checkbox]):not([type=radio]), select, label.case')]
     .filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.height < 43.5 || r.width < 43.5); }).map((e) => e.tagName + ' ' + e.textContent.trim().slice(0, 30))`);
   if (petites.length) erreurs.push(`${chemin} : cibles trop petites : ${petites.join(' | ')}`);
   if (!captures) return;

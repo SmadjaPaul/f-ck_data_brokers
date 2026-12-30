@@ -13,6 +13,7 @@ export const courrier: typeof fr = {
   relire: 'Read and confirm',
   doutes: (n: number) => p(n, 'send to check', 'sends to check'),
   aucune: 'No letter to confirm.',
+  ensuite: 'See what to do next',
   rien: 'Nothing is sent without you. Untick what you do not want to send.',
   aideLangue: 'Letters are written in the company’s language, not in the language of this page.',
   ecarter: 'Discard this letter',

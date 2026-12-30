@@ -2,7 +2,7 @@ import type { Demande, Lettre } from '../base/schema.js';
 import { GENRES_REPONSE, type Courtier, type GenreReponse, type Motif } from '../coeur/types.js';
 import { Souci } from '../erreurs.js';
 import { Geste } from './mise-en-page.js';
-import { jour } from '../langues/index.js';
+import { jour, jourDit } from '../langues/index.js';
 import { direErreur, etatDemande, lienSur } from './mots.js';
 import { csrfDe } from './securite.js';
 import type { Action, Page, Visite } from './types.js';
@@ -41,6 +41,8 @@ const fantomes: Page = {
     const t = v.t.fantomes;
     const profil = await v.espace.profil();
     const neuves = await aPreparer(v);
+    // Sans boîte reliée, préparer ne mènerait qu'à une erreur : le geste proposé est de la relier.
+    const pret = neuves.length === 0 || await expediteurPret(v);
     const proposees = await conseillees(v);
     const lettres = await v.espace.lettres();
     // D'abord ce qui attend la personne, puis la chasse en cours, puis les attrapés ; par nom à l'intérieur.
@@ -57,13 +59,17 @@ const fantomes: Page = {
           {neuves.length > 0 && (
             <>
               <p>{t.pourraient(proposees.length)}</p>
-              <Geste action="/demandes/preparer-tout" csrf={csrfDe(v)}><button class="large">{t.preparerTout(proposees.length)}</button></Geste>
-              <details><summary>{t.uneParUne}{neuves.length > proposees.length ? ` ${t.dontEtranger(neuves.length)}` : ''}</summary>
-                <Geste action="/demandes/preparer" csrf={csrfDe(v)}>
-                  {neuves.map((c) => <label class="case"><input type="checkbox" name="societe" value={c.id} /> {c.nom}</label>)}
-                  <button class="second">{t.preparerCochees}</button>
-                </Geste>
-              </details>
+              {!pret ? <><p>{v.t.maison.boite.texte}</p><a class="bouton large" href="/messagerie">{v.t.maison.boite.bouton}</a></> : (
+                <>
+                  <Geste action="/demandes/preparer-tout" csrf={csrfDe(v)}><button class="large">{t.preparerTout(proposees.length)}</button></Geste>
+                  <details><summary>{t.uneParUne}{neuves.length > proposees.length ? ` ${t.dontEtranger(neuves.length)}` : ''}</summary>
+                    <Geste action="/demandes/preparer" csrf={csrfDe(v)}>
+                      {neuves.map((c) => <label class="case"><input type="checkbox" name="societe" value={c.id} /> {c.nom}</label>)}
+                      <button class="second">{t.preparerCochees}</button>
+                    </Geste>
+                  </details>
+                </>
+              )}
               <details><summary>{t.comment}</summary><ul class="menu">{neuves.map((c) => <li><a href={`/societes/${c.id}`}>{c.nom}</a></li>)}</ul></details>
             </>
           )}
@@ -101,7 +107,7 @@ const societe: Page = {
             {c.courriel && <p>{t.contact(c.courriel)}</p>}
             {fiche?.obstacles.map((x) => <p>{x}</p>)}
             {fiche?.remarque && <p lang="fr">{fiche.remarque}</p>}
-            <p class="petit">{t.verifie(c.verifie)}</p>
+            <p class="petit">{t.verifie(jourDit(v.t, c.verifie))}</p>
             <ul class="petit">{[c.source, ...(fiche?.sources ?? [])].map((s) => <li>{lienSur(s) ? <a href={lienSur(s)} rel="noreferrer noopener">{s}</a> : s}</li>)}</ul>
           </details>
           <details><summary>{t.notes}</summary>

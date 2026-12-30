@@ -42,6 +42,8 @@ progress::-webkit-progress-bar { background: var(--trait); } progress::-webkit-p
 .p-bien { background: var(--fond-bien); border-color: var(--fort); } .p-ambre { background: var(--fond-ambre); border-color: var(--ambre); }
 .journal li { padding: .5rem 0; border-bottom: 1px solid var(--trait); } time { color: var(--doux); font-size: .9rem; }
 .menu a { display: flex; justify-content: space-between; align-items: center; gap: .5rem; min-height: 3rem; padding: .6rem 0; border-bottom: 1px solid var(--trait); text-decoration: none; } .menu a::after { content: "›"; font-size: 1.3rem; }
+/* Un lien seul sur sa ligne se touche du doigt. */
+main p > a:only-child:not(.bouton) { display: inline-block; min-height: 2.75rem; padding: .6rem 0; }
 .retour { margin: .25rem 0 0; } .retour a { display: inline-block; min-height: 2.75rem; padding: .6rem 0; text-decoration: none; }
 .phrase { font-size: 1.2rem; line-height: 1.4; } .calme { color: var(--doux); }
 .frise { display: grid; grid-template-columns: repeat(3, 1fr); list-style: none; margin: 1rem 0; padding: 0; text-align: center; font-size: .9rem; color: var(--doux); }

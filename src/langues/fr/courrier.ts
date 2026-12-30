@@ -12,6 +12,7 @@ export const courrier = {
   relire: 'Relire et confirmer',
   doutes: (n: number) => p(n, 'envoi à vérifier', 'envois à vérifier'),
   aucune: 'Aucune lettre à confirmer.',
+  ensuite: 'Voir quoi faire maintenant',
   rien: 'Rien ne part sans vous. Décochez ce que vous ne voulez pas envoyer.',
   /** Vide en français : à dire seulement quand l'interface et les lettres peuvent différer. */
   aideLangue: '',
