@@ -1,7 +1,9 @@
+import { writeFileSync } from 'node:fs';
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { empreinte } from '../src/coeur/empreinte.js';
 import { DELAI } from '../src/coeur/espace.js';
+import { File } from '../src/coeur/file.js';
 import { GENRES_REPONSE, type CourrierRecu, type GenreReponse, type Verdict } from '../src/coeur/types.js';
 import { JOUR } from '../src/horloge.js';
 import { courtier, monde, toutConfirmer } from './outils.js';
@@ -243,5 +245,139 @@ describe('brouillon sans lettre', () => {
     await m.file().vider();
     expect(await a.preparerDemandes([S(0)])).toBe(1);
     expect(await a.demandes()).toHaveLength(1);
+  });
+});
+
+describe('courses et cas limites', () => {
+  /** Tient la ligne du compte pendant que `course` démarre, puis change la base sous ses pieds. */
+  async function pendant<T>(m: Awaited<ReturnType<typeof monde>>, course: () => Promise<T>, change: (t: Parameters<Parameters<ReturnType<typeof m.base.transaction>['execute']>[0]>[0]) => Promise<unknown>): Promise<T> {
+    let suite!: Promise<T>;
+    await m.base.transaction().execute(async (t) => {
+      await t.updateTable('comptes').set((e) => ({ verrou: e('verrou', '+', 1) })).execute();
+      suite = course();
+      suite.catch(() => {});
+      await new Promise((r) => setTimeout(r, 300));
+      await change(t);
+    });
+    return suite;
+  }
+
+  it('écartée ou réécrite pendant la réservation : elle ne part pas', async () => {
+    for (const valeurs of [{ etat: 'annulee' as const, empreinte_confirmee: null }, { etat: 'a_confirmer' as const, empreinte_confirmee: null, corps: 'autre texte' }]) {
+      const m = await monde(); const a = await m.personne('a');
+      await a.preparerDemandes([S(0)]); await toutConfirmer(a);
+      expect(await pendant(m, () => m.file().vider(), (t) => t.updateTable('lettres').set(valeurs).execute())).toBe(0);
+      expect(m.transport.partis).toEqual([]);
+      expect((await a.lettres())[0]).toMatchObject(valeurs);
+    }
+  });
+  it('une demande classée pendant l’arrivée d’une réponse reste classée', async () => {
+    const m = await monde(); const a = await m.personne('a');
+    await a.preparerDemandes([S(0)]); await toutConfirmer(a); await m.file().vider();
+    const [l] = await a.lettres();
+    const recue = () => m.comme('a', { genre: 'service' }).recevoir(courrier({ references: [l!.message_id] }), () => 'recue');
+    expect(await pendant(m, recue, (t) => t.updateTable('demandes').set({ etat: 'close', issue: 'effacee' }).execute())).toBe('rangee');
+    expect((await a.demandes())[0]).toMatchObject({ etat: 'close', issue: 'effacee' });
+  });
+  it('préparer pendant que la lettre part n’en fait pas une seconde', async () => {
+    const m = await monde(); const a = await m.personne('a');
+    await a.preparerDemandes([S(0)]); await toutConfirmer(a);
+    const identite = m.transport.identite.bind(m.transport);
+    const file = m.file();
+    let appels = 0;
+    // Entre la lecture du brouillon et l'écriture, la file a tout envoyé.
+    m.transport.identite = async (c, r) => { if (++appels === 2) await file.vider(); return identite(c, r); };
+    expect(await a.preparerDemandes([S(0)])).toBe(0);
+    expect(m.transport.partis).toHaveLength(1);
+    expect(await a.lettres()).toHaveLength(1);
+  });
+  it('écarter à nouveau une vieille lettre n’emporte pas celle qui l’a remplacée', async () => {
+    const m = await monde(); const a = await m.personne('a');
+    const agent = m.comme('a', { genre: 'agent', nom: 'robot', niveau: 'preparer' });
+    await a.preparerDemandes([S(0)]);
+    const [vieille] = await a.lettres();
+    // La boîte est oubliée puis reliée : la première lettre est annulée, une autre est préparée.
+    const identite = m.transport.identite.bind(m.transport);
+    m.transport.identite = async () => null as never;
+    await a.reecrire();
+    m.transport.identite = identite;
+    await a.preparerDemandes([S(0)]); await toutConfirmer(a);
+    m.transport.verdict = { etat: 'incertain', erreur: 'coupure' };
+    for (const envoyee of [false, true]) {
+      if (envoyee) await m.file().vider();
+      for (const e of [agent, a]) await e.ecarter(vieille!.id);
+      expect((await a.lettres()).map((l) => l.etat).sort()).toEqual([envoyee ? 'a_verifier' : 'confirmee', 'annulee'].sort());
+    }
+    // Rien à préparer : l'envoi incertain est toujours là.
+    expect(await a.preparerDemandes([S(0)])).toBe(0);
+  });
+  it('une relance cite la lettre partie, pas celle qui a été annulée avant', async () => {
+    const m = await monde(); const a = await m.personne('a');
+    await a.preparerDemandes([S(0)]);
+    await m.base.updateTable('lettres').set({ etat: 'annulee' }).execute();
+    await a.preparerDemandes([S(0)]); await toutConfirmer(a); await m.file().vider();
+    m.temps.t += DELAI;
+    await a.preparerRelances();
+    expect((await a.lettres({ etats: ['a_confirmer'] }))[0]!.en_reponse_a).toBe(m.transport.partis[0]!.messageId);
+  });
+  it('une lettre disparue : rien n’est confirmé à moitié', async () => {
+    const m = await monde(); const a = await m.personne('a');
+    await a.preparerDemandes([S(0), S(1)]);
+    const choix = (await a.lettres()).map((l) => ({ lettre: l.id, empreinte: empreinte(l) }));
+    await a.ecarter(choix[1]!.lettre);
+    await expect(a.confirmer(choix)).rejects.toThrow();
+    expect((await a.lettres()).map((l) => l.etat)).toEqual(['a_confirmer']);
+  });
+  it('une réponse à un envoi incertain lève le doute : la lettre ne peut plus repartir', async () => {
+    for (const par of ['fil', 'reference'] as const) for (const de of ['dpo@societe0.example', 'inconnu@pirate.example']) {
+      const m = await monde(); const a = await m.personne('a');
+      await a.preparerDemandes([S(0)]); await toutConfirmer(a);
+      m.transport.verdict = { etat: 'incertain', erreur: 'coupure' };
+      await m.file().vider();
+      const [l] = await a.lettres(); const [d] = await a.demandes();
+      const c = courrier({ de, ...(par === 'fil' ? { references: [l!.message_id] } : { objet: `Re [${d!.ref}]` }) });
+      expect(await m.comme('a', { genre: 'service' }).recevoir(c, () => 'effacee')).toBe('rangee');
+      const societe = !de.includes('pirate');
+      expect([(await a.lettres())[0]!.etat, (await a.demandes())[0]!.etat]).toEqual(societe ? ['partie', 'close'] : ['a_verifier', 'brouillon']);
+      if (societe) await expect(a.trancher(l!.id, false)).rejects.toThrow();
+    }
+  });
+  it('un message jamais arrivé ne donne pas droit au dernier avis ; un refus, si', async () => {
+    for (const genre of GENRES_REPONSE) {
+      const m = await monde(); const a = await m.personne('a');
+      await a.preparerDemandes([S(0)]); await toutConfirmer(a); await m.file().vider();
+      const [l] = await a.lettres();
+      await m.comme('a', { genre: 'service' }).recevoir(courrier({ references: [l!.message_id] }), () => genre);
+      const [d] = await a.demandes();
+      expect(await a.peutEscalader(d!), genre).toBe(d!.etat === 'a_agir' && genre !== 'rebond');
+    }
+  });
+  it('on ne répond pas à une société à qui rien n’est parti', async () => {
+    const m = await monde(); const a = await m.personne('a');
+    await a.preparerDemandes([S(0)]);
+    await expect(a.preparerSuite((await a.demandes())[0]!.id, 'reponse', 'refus')).rejects.toThrow();
+  });
+  it('à l’arrêt, la file finit la lettre en cours et n’en commence pas d’autre', async () => {
+    const m = await monde(); const a = await m.personne('a');
+    await a.preparerDemandes([S(0), S(1), S(2)]); await toutConfirmer(a);
+    expect(await m.file().vider(20, () => m.transport.partis.length > 0)).toBe(1);
+    expect(m.transport.partis).toHaveLength(1);
+  });
+  it('un repère vide ou abîmé ne vaut pas zéro', async () => {
+    for (const contenu of ['', '\n', '-1', '1e3', 'x']) {
+      const m = await monde(); const a = await m.personne('a');
+      await a.preparerDemandes([S(0)]); await toutConfirmer(a); await m.file().vider();
+      writeFileSync(m.chemin, contenu);
+      expect(await m.file().reprendre(), JSON.stringify(contenu)).toBe(true);
+    }
+  });
+  it('avec un délai de présence : les lettres d’une personne absente attendent son retour', async () => {
+    const m = await monde(); const a = await m.personne('a');
+    await a.preparerDemandes([S(0)]); await toutConfirmer(a);
+    const file = new File({ base: m.base, transport: m.transport, horloge: () => m.temps.t, repere: m.repere, plafond: 9, plafondGlobal: 9, presence: JOUR });
+    m.temps.t += JOUR;
+    expect(await file.vider()).toBe(0);
+    await m.base.updateTable('comptes').set({ vu: m.temps.t }).execute();
+    expect(await file.vider()).toBe(1);
   });
 });

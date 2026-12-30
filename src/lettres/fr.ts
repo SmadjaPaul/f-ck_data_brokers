@@ -1,5 +1,5 @@
 import type { Contexte, GenreLettre, Motif, Redacteur, Texte } from '../coeur/types.js';
-import { DELAI_DERNIER_AVIS, joursDepuis, ligne, objetReponse, paragraphes, puces } from './commun.js';
+import { JOURS_DERNIER_AVIS, ligne, objetReponse, paragraphes, puces } from './commun.js';
 
 const format = new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' });
 export const date = (instant: number): string => format.format(instant * 1000).replace(/^1 /, '1er ');
@@ -26,8 +26,9 @@ function reperes(c: Contexte): string {
   ]);
 }
 
-const mandat = (c: Contexte): string | false => c.mandat === true &&
-  `Cette lettre est écrite en mon nom, ${ligne(c.profil.nom)}, et à ma demande. Elle part d’une adresse réservée à ces demandes : merci de ne l’utiliser que pour me répondre et de ne pas l’ajouter à vos fichiers.`;
+/** Ce que la CNIL demande à un mandat : son objet, qui le donne, qui le reçoit. Confirmer la lettre, c'est le donner. */
+const mandat = (c: Contexte): string | false => !!c.mandat &&
+  `Mandat. Moi, ${ligne(c.profil.nom)}, je donne mandat à ${ligne(c.mandat)} pour exercer en mon nom, auprès de ${ligne(c.courtier.nom)}, mes droits d’accès, d’opposition et d’effacement, et pour recevoir vos réponses à cette adresse. J’ai donné ce mandat en validant ce message ; je peux le retirer à tout moment. Cette adresse est réservée à ces demandes : merci de ne l’utiliser que pour répondre et de ne pas l’ajouter à vos fichiers.`;
 
 /** Salutation, corps, puis la référence, la mention de mandat et la signature. */
 const lettre = (c: Contexte, objet: string, ...blocs: (string | false)[]): Texte => ({
@@ -67,7 +68,7 @@ const genres: Record<GenreLettre, (c: Contexte) => Texte> = {
     'L’article 12 vous donne un mois à compter de la réception pour me répondre par écrit. Si vous ne détenez rien sur moi, une phrase pour me le confirmer suffit. Si vous refusez une partie de la demande, merci de m’en donner le motif précis.'),
 
   relance: (c) => lettre(c, objetReponse(c, premierObjet(c)),
-    `Je reviens vers vous au sujet de ${rappel(c)}.${c.envoyee ? ` Je vous l’ai envoyée il y a ${joursDepuis(c, c.envoyee)} jours.` : ''} Je n’ai pas reçu la confirmation qu’elle a été traitée.`,
+    `Je reviens vers vous au sujet de ${rappel(c)}. Je n’ai pas reçu la confirmation qu’elle a été traitée.`,
     'Le délai d’un mois prévu par l’article 12, paragraphe 3, du RGPD est écoulé. Merci de traiter la demande maintenant et de me confirmer ce qui a été fait et à quelle date, ou de m’indiquer le motif précis d’un refus.',
     `Sans réponse de votre part, je pourrai adresser une réclamation à ${autorite(c.profil.pays)}, comme le prévoit l’article 77.`,
     'Si vous ne détenez rien sur moi, une phrase pour me le confirmer suffit.'),
@@ -84,8 +85,8 @@ const genres: Record<GenreLettre, (c: Contexte) => Texte> = {
 
   dernier_avis: (c) => lettre(c, objetReponse(c, premierObjet(c)),
     `Je reviens une dernière fois vers vous au sujet de ${rappel(c)}, qui n’a pas abouti.`,
-    `Je préfère régler cela directement avec vous. Merci de traiter la demande, ou de me proposer par e-mail un moyen de la vérifier, avant le ${date(c.maintenant + DELAI_DERNIER_AVIS)}.`,
-    `Passé cette date, j’adresserai une réclamation à ${autorite(c.profil.pays)}, avec ma demande et nos échanges.`,
+    `Je préfère régler cela directement avec vous. Merci de traiter la demande, ou de me proposer par e-mail un moyen de la vérifier, sous ${JOURS_DERNIER_AVIS} jours à compter de ce message.`,
+    `Passé ce délai, j’adresserai une réclamation à ${autorite(c.profil.pays)}, avec ma demande et nos échanges.`,
     'Si vous ne détenez rien sur moi, une phrase pour me le confirmer clôt cette demande.'),
 };
 

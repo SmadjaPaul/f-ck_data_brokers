@@ -19,7 +19,7 @@ function sain(texte: string, ref: string) {
 
 describe('lettres', () => {
   it('chaque genre, langue, motif et mandat donne une lettre complète', () => {
-    for (const genre of GENRES_LETTRE) for (const langue of LANGUES) for (const motif of MOTIFS) for (const mandat of [true, false]) {
+    for (const genre of GENRES_LETTRE) for (const langue of LANGUES) for (const motif of MOTIFS) for (const mandat of ['Maison Exemple', undefined]) {
       for (const plus of [{}, { envoyee: undefined, issue: 'rien' as const }, { issue: 'opposee' as const, objetInitial: 'Objet [ABCD2345]' }]) {
         const c = contexte({ motif, mandat, ...plus }, langue);
         const { objet, corps } = rediger(genre, c);
@@ -28,8 +28,18 @@ describe('lettres', () => {
         expect(corps.endsWith(NOM)).toBe(true);
         if (genre === 'demande') expect(corps).toContain(c.courtier.nom);
         else expect(objet.startsWith('Re: ')).toBe(true);
-        expect(corps === rediger(genre, { ...c, mandat: !mandat }).corps).toBe(false);
+        expect(corps === rediger(genre, { ...c, mandat: mandat ? undefined : 'Maison Exemple' }).corps).toBe(false);
+        const paragraphe = corps.split('\n\n').find((b) => b.includes('Maison Exemple'));
+        // Un mandat dit qui le donne, qui le reçoit et envers qui.
+        if (mandat) for (const partie of [NOM, mandat, c.courtier.nom]) expect(paragraphe).toContain(partie);
+        else expect(paragraphe).toBeUndefined();
       }
+    }
+  });
+  it('une lettre confirmée des jours après sa préparation dit encore vrai', () => {
+    for (const genre of GENRES_LETTRE) for (const langue of LANGUES) for (const motif of MOTIFS) {
+      const c = contexte({ motif }, langue);
+      for (const jours of [1, 10, 90]) expect(rediger(genre, { ...c, maintenant: c.maintenant + jours * 86_400 }), genre).toEqual(rediger(genre, c));
     }
   });
   it('la réponse reprend l’objet de la première lettre', () => {

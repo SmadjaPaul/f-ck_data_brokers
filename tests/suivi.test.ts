@@ -227,7 +227,7 @@ describe('gestes', () => {
     expect(await a.gestes.resume()).toMatchObject({ faits: GESTES.length, total: GESTES.length });
     expect(rangs[0]).toBe(RANGS[0]);
     expect(rangs.at(-1)).toBe(RANGS.at(-1));
-    expect(rangs.map((r) => RANGS.indexOf(r as (typeof RANGS)[number]))).toEqual([...rangs].map((r) => RANGS.indexOf(r as (typeof RANGS)[number])).sort((x, y) => x - y));
+    expect(rangs.map((r) => RANGS.indexOf(r))).toEqual([...rangs].map((r) => RANGS.indexOf(r)).sort((x, y) => x - y));
     await a.gestes.decocher(GESTES[0]!.cle);
     expect((await a.gestes.resume()).prochain?.cle).toBe(GESTES[0]!.cle);
     await expect(a.gestes.cocher('inconnu')).rejects.toThrow(Souci);

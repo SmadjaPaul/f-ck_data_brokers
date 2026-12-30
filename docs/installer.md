@@ -1,5 +1,7 @@
 # Installer
 
+[English](en/install.md)
+
 Un seul conteneur, un seul volume (`/data`), **une seule copie**. Deux ports : 8080 pour le navigateur, 9090 pour la santé (à ne jamais publier).
 
 ## Avec Docker, en moins de 10 minutes
@@ -35,10 +37,10 @@ Posez alors `URL_PUBLIQUE=https://donnees.example.org`. **Faites-le avant de cr�
 Une version étiquetée est publiée sur `ghcr.io/<propriétaire>/<dépôt>`, pour amd64 et arm64, avec sa provenance et une signature. Vérifiez-la, puis utilisez-la :
 
 ```sh
-cosign verify ghcr.io/<propriétaire>/<dépôt>:0.1.0 \
+cosign verify ghcr.io/<propriétaire>/<dépôt>:0.1.1 \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
   --certificate-identity-regexp '^https://github.com/<propriétaire>/<dépôt>/.github/workflows/image.yml@refs/tags/v'
-IMAGE=ghcr.io/<propriétaire>/<dépôt>:0.1.0 docker compose up -d --no-build
+IMAGE=ghcr.io/<propriétaire>/<dépôt>:0.1.1 docker compose up -d --no-build
 ```
 
 Écrivez `IMAGE=…` dans `.env` pour ne pas l'oublier.
@@ -71,7 +73,9 @@ OIDC_GROUPES=famille            # « * » : tout compte de l'annuaire
 OIDC_GROUPES_ADMIN=admins
 ```
 
-Retirer quelqu'un des groupes bloque sa prochaine connexion, mais pas ses agents ni ses lettres déjà confirmées : suspendez aussi son compte, page « Administration ».
+Sans session, le service envoie droit à l'annuaire : une personne déjà connectée ailleurs entre sans rien faire. C'est aussi ce qui évite une double connexion derrière un portail comme Cloudflare Access, s'il utilise le même annuaire.
+
+Retirer quelqu'un des groupes ferme sa porte à la prochaine connexion : ses agents sont alors coupés et ses lettres confirmées attendent un nouvel accord. S'il n'essaie pas de revenir, ses agents et ses envois s'arrêtent 30 jours après sa dernière connexion. **Pour un effet immédiat, suspendez aussi son compte**, page « Administration » : l'annuaire ne lève jamais une suspension.
 
 ## Kubernetes
 
@@ -93,7 +97,7 @@ kubectl -n fantomes logs deployment/fantomes     # le lien du premier administra
 | | Boîte personnelle (`boite_personnelle`, par défaut) | Adresse commune (`expediteur_unique`) |
 | --- | --- | --- |
 | Qui écrit | chacun, de sa propre adresse | le service, au nom de la personne |
-| À régler | chacun relie sa messagerie dans l'interface (mot de passe d'application) | `EXPEDITEUR`, `SMTP_*`, `IMAP_HOTE` |
+| À régler | chacun relie sa messagerie dans l'interface (mot de passe d'application) | `EXPEDITEUR`, `MANDATAIRE`, `SMTP_*`, `IMAP_HOTE` |
 | Pour | rien à héberger, adresse reconnue par les sociétés | les boîtes personnelles restent hors du service |
 | Contre | le service garde un mot de passe de messagerie, chiffré | une société peut douter de l'identité ; les réponses arrivent dans la boîte commune |
 
@@ -101,6 +105,7 @@ Ports acceptés : SMTP 465 ou 587, IMAP 993, toujours chiffrés.
 
 Pour l'adresse commune :
 
+- chaque lettre porte un **mandat** : la personne autorise `MANDATAIRE` (votre nom, ou celui de votre association) à écrire en son nom, et le donne en confirmant la lettre. [La CNIL demande](https://www.cnil.fr/fr/professionnels-comment-repondre-une-demande-de-droit-dacces) que le mandat dise son objet, qui le donne et qui le reçoit. Une société peut quand même vérifier l'identité de la personne ;
 - la boîte doit accepter les sous-adresses (`demandes+REF@example.org`) : c'est ainsi qu'une réponse retrouve sa demande ;
 - `SMTP_UTILISATEUR` et `SMTP_MOT_DE_PASSE` servent aussi à lire la boîte ;
 - **vérifiez par écrit les conditions de votre fournisseur** : beaucoup d'offres interdisent l'envoi automatisé ou pour le compte de tiers, et ferment le compte ;

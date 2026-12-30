@@ -1,17 +1,10 @@
 import type { Child } from 'hono/jsx';
 import { Geste, Scene } from './mise-en-page.js';
-import { attrape, pluriel } from './mots.js';
+import { attrape, direErreur } from './mots.js';
 import { csrfDe } from './securite.js';
 import { conseillees, expediteurPret } from './societes.js';
+import { geste } from './suivi.js';
 import type { Page, Visite } from './types.js';
-
-const CONSEILS = [
-  'Un mot de passe différent par site : un gestionnaire de mots de passe s’en souvient pour vous.',
-  'Activez la double vérification sur votre boîte mail : c’est la clé de tout le reste.',
-  'Un formulaire demande votre numéro sans raison ? Laissez la case vide.',
-  'Un message urgent qui réclame un clic ? Prenez le temps : les fantômes aiment la précipitation.',
-  'Mettez à jour téléphone et ordinateur dès qu’ils le proposent.',
-];
 
 interface Suite { titre: string; texte: string; bouton?: Child }
 
@@ -19,31 +12,41 @@ interface Suite { titre: string; texte: string; bouton?: Child }
 async function suite(v: Visite): Promise<Suite> {
   const aller = (href: string, texte: string) => <a class="bouton" href={href}>{texte}</a>;
   const e = v.espace;
-  if ((await e.preferences()).revue) return { titre: 'Vérifiez vos envois', texte: 'Le service est reparti d’une ancienne sauvegarde. Rien ne part avant votre relecture.', bouton: aller('/revue', 'Relire mes envois') };
-  if (!(await e.profil())) return { titre: 'Présentez-vous', texte: 'Les sociétés ont besoin de savoir qui vous êtes.', bouton: aller('/profil', 'Remplir mon profil') };
-  if (!(await expediteurPret(v))) return { titre: 'Reliez votre boîte mail', texte: 'Vos lettres partiront de chez vous.', bouton: aller('/messagerie', 'Relier ma boîte') };
+  const t = v.t.maison;
+  const vers = (carte: { titre: string; texte: string; bouton: string }, href: string): Suite => ({ titre: carte.titre, texte: carte.texte, bouton: aller(href, carte.bouton) });
+  if ((await e.preferences()).revue) return vers(t.revue, '/revue');
+  if (!(await e.profil())) return vers(t.profil, '/profil');
+  if (!(await expediteurPret(v))) return vers(t.boite, '/messagerie');
   const lettres = await e.lettres();
   const combien = (etat: string) => lettres.filter((l) => l.etat === etat).length;
-  if (combien('a_verifier')) return { titre: 'Un envoi à vérifier', texte: 'Le serveur s’est tu en plein envoi. Regardez si le message est parti.', bouton: aller('/verifier', 'Vérifier') };
-  if (combien('a_confirmer')) return { titre: 'Confirmez la chasse', texte: `${pluriel(combien('a_confirmer'), 'lettre attend', 'lettres attendent')} votre accord.`, bouton: aller('/envois', 'Relire les lettres') };
+  if (combien('a_verifier')) return vers(t.verifier, '/verifier');
+  if (combien('a_confirmer')) return vers({ ...t.confirmer, texte: t.confirmer.texte(combien('a_confirmer')) }, '/envois');
   const demandes = await e.demandes();
   const reponse = (await e.reponses()).find((r) => !r.lue && r.demande_id);
-  if (reponse) return { titre: 'Une réponse est arrivée', texte: 'Un fantôme a répondu.', bouton: aller(`/demandes/${reponse.demande_id}`, 'Lire la réponse') };
+  if (reponse) return vers(t.reponse, `/demandes/${reponse.demande_id}`);
   const coriace = demandes.find((d) => d.etat === 'a_agir');
-  if (coriace) return { titre: 'Un fantôme coriace', texte: `${e.courtier(coriace.courtier).nom} attend quelque chose de vous.`, bouton: aller(`/demandes/${coriace.id}`, 'Voir quoi') };
+  if (coriace) return vers({ ...t.coriace, texte: t.coriace.texte(v.d.outils.catalogue.trouver(coriace.courtier)?.nom ?? coriace.courtier) }, `/demandes/${coriace.id}`);
+  const bloquee = lettres.find((l) => l.etat === 'confirmee' && l.erreur);
+  if (bloquee) {
+    const texte = t.bloquee.texte(direErreur(v.t, bloquee.erreur));
+    return { titre: t.bloquee.titre, texte, ...(v.d.config.TRANSPORT === 'boite_personnelle' ? { bouton: aller('/messagerie', t.bloquee.bouton) } : {}) };
+  }
   const neuves = await conseillees(v);
   if (neuves.length) {
     return {
-      titre: 'Des fantômes à chasser',
-      texte: `${pluriel(neuves.length, 'société pourrait', 'sociétés pourraient')} garder des informations sur vous.`,
-      bouton: <Geste action="/demandes/preparer-tout" csrf={csrfDe(v)}><button>Préparer les lettres</button></Geste>,
+      titre: t.chasser.titre,
+      texte: t.chasser.texte(neuves.length),
+      bouton: <Geste action="/demandes/preparer-tout" csrf={csrfDe(v)}><button>{t.chasser.bouton}</button></Geste>,
     };
   }
   const traces = await v.suivi.radar.resume();
-  if (traces.prochaine) return { titre: 'Une trace à regarder', texte: traces.prochaine.titre, bouton: aller(`/traces/${traces.prochaine.id}`, 'Voir') };
+  if (traces.prochaine) return vers({ ...t.trace, texte: traces.prochaine.titre }, `/traces/${traces.prochaine.id}`);
   const { prochain } = await v.suivi.gestes.resume();
-  if (prochain && !combien('confirmee')) return { titre: 'Protégez la maison', texte: `${prochain.titre} (${prochain.duree}).`, bouton: aller('/bouclier', 'Voir comment') };
-  return { titre: 'Tout est calme', texte: combien('confirmee') ? 'Vos lettres partent toutes seules.' : 'Rien à faire pour le moment.' };
+  if (prochain && !combien('confirmee')) {
+    const g = geste(v.t, prochain);
+    return vers({ ...t.geste, texte: t.geste.texte(g.titre, g.duree) }, '/bouclier');
+  }
+  return { titre: t.calme.titre, texte: combien('confirmee') ? t.calme.partent : t.calme.rien };
 }
 
 export const maison: Page = {
@@ -53,21 +56,24 @@ export const maison: Page = {
     const attrapes = demandes.filter(attrape).length;
     const prochaine = await suite(v);
     const prefs = await v.espace.preferences();
+    const t = v.t.maison;
+    const commune = v.d.config.TRANSPORT === 'expediteur_unique';
     return {
-      titre: 'Maison', onglet: 'maison',
+      titre: t.titre, onglet: 'maison',
       corps: (
         <>
-          <h1 class="cache">Maison</h1>
+          <h1 class="cache">{t.titre}</h1>
           <Scene />
           {demandes.length > 0 && (
             <div class="score">
-              <label for="chasse"><strong>{attrapes}</strong> {attrapes > 1 ? 'attrapés' : 'attrapé'} sur {demandes.length}</label>
+              <label for="chasse"><strong>{attrapes}</strong> {t.attrapes(attrapes, demandes.length)}</label>
               <progress id="chasse" max={demandes.length} value={attrapes}>{attrapes}</progress>
             </div>
           )}
           <section class="suite"><h2>{prochaine.titre}</h2><p>{prochaine.texte}</p>{prochaine.bouton}</section>
-          {prefs.pause && <p class="message"><a href="/reglages">Les envois sont en pause.</a></p>}
-          <p class="conseil">{CONSEILS[Math.floor(v.d.outils.horloge() / 86_400) % CONSEILS.length]}</p>
+          {prefs.pause && <p class="message"><a href="/reglages">{t.enPause}</a></p>}
+          {await v.espace.boiteSourde() && <p class="message">{commune ? t.sourdeCommune : <a href="/messagerie">{t.sourde}</a>}</p>}
+          <p class="conseil">{t.conseils[Math.floor(v.d.outils.horloge() / 86_400) % t.conseils.length]}</p>
         </>
       ),
     };

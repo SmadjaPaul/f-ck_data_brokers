@@ -17,6 +17,12 @@
 - Pages rendues par le serveur, sans JavaScript, sauf la page de connexion par clé d'accès.
 - Interface : une action principale par écran. Le juridique et la technique restent dans un volet fermé.
 
+## Traduire
+
+Les textes de l'interface sont dans `src/langues/<code>/`, un fichier par domaine. Le français fait foi : une clé oubliée ailleurs empêche de compiler. Aucune phrase affichée n'est écrite dans `src/web`.
+
+Ajouter une langue : copier `src/langues/en` sous son code, traduire, puis ajouter son import et sa ligne à `LANGUES` dans `src/langues/index.ts`. Les tests parcourent alors la nouvelle langue tout seuls. Les lettres aux sociétés ne suivent pas cette langue.
+
 ## Tester
 
 - Des tests génériques : parcourir les cas (toutes les routes, tous les outils, tous les genres) plutôt que recopier des textes ou des nombres. Changer une phrase ou une société ne doit rien casser.

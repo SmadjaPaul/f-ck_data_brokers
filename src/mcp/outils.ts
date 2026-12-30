@@ -60,13 +60,15 @@ async function etat({ espace, page, horloge }: Contexte) {
   const incertaines = lettres.filter((l) => l.etat === 'a_verifier').length;
   const nonLues = reponses.filter((r) => r.lue === 0).length;
   const relancees = new Set(lettres.filter((l) => l.genre === 'relance' && l.etat !== 'annulee').map((l) => l.demande_id));
-  const aRelancer = demandes.filter((d) => (d.etat === 'envoyee' || d.etat === 'recue') && d.envoyee !== null && d.envoyee + DELAI <= horloge() && !relancees.has(d.id)).length;
+  const sourde = await espace.boiteSourde();
+  const aRelancer = sourde ? 0 : demandes.filter((d) => (d.etat === 'envoyee' || d.etat === 'recue') && d.envoyee !== null && d.envoyee + DELAI <= horloge() && !relancees.has(d.id)).length;
   const prochaine =
     preferences.revue ? 'La personne doit relire ce qui est vraiment parti, sur la page web : les envois sont en pause après une restauration.'
     : !profil ? 'Demandez à la personne son nom, ses adresses e-mail et son pays, puis appelez completer_profil. Ne devinez rien.'
     : incertaines ? 'Des envois sont incertains : seule la personne peut trancher, sur la page web.'
     : aConfirmer ? 'Des lettres attendent l’accord de la personne : dites-lui d’ouvrir la page web. Vous ne pouvez pas confirmer.'
     : demandes.some((d) => d.etat === 'a_agir') ? 'Une société demande quelque chose : lisez la demande, puis preparer_suite ou renvoyez la personne à la page web.'
+    : sourde ? 'La boîte qui reçoit les réponses ne se lit plus : dites-le à la personne. Aucune relance n’est possible d’ici là.'
     : aRelancer ? 'Des demandes restent sans réponse depuis un mois : appelez preparer_relances.'
     : !demandes.length ? 'Choisissez des sociétés avec societes, puis preparer_demandes.'
     : 'Rien à faire pour le moment : attendre les réponses.';
@@ -80,13 +82,13 @@ async function etat({ espace, page, horloge }: Contexte) {
 /** Un agent complète ce qui manque. Remplacer ou retirer une valeur revient à la personne : une réponse piégée ne doit pas pouvoir réécrire son identité. */
 function completer(avant: Profil | null, a: { nom?: string | undefined; courriels?: string[] | undefined; ville?: string | undefined; codePostal?: string | undefined; pays?: string | undefined }): Profil | null {
   for (const champ of ['nom', 'ville', 'codePostal', 'pays'] as const) {
-    if (a[champ] !== undefined && avant?.[champ] && a[champ] !== avant[champ]) throw new Souci(`« ${champ} » est déjà rempli : seule la personne peut le changer, sur la page web.`);
+    if (a[champ] !== undefined && avant?.[champ] && a[champ] !== avant[champ]) throw new Souci('dejaRempli', 400, champ);
   }
   const nom = avant?.nom ?? a.nom;
   const courriels = [...new Set([...(avant?.courriels ?? []), ...(a.courriels ?? [])])];
   const pays = avant?.pays ?? a.pays;
-  if (!nom || !courriels.length || !pays) throw new Souci('Il faut au moins le nom, une adresse e-mail et le pays.');
-  if (courriels.length > 10) throw new Souci('Dix adresses e-mail au plus.');
+  if (!nom || !courriels.length || !pays) throw new Souci('profilMinimal');
+  if (courriels.length > 10) throw new Souci('dixAdresses');
   const apres: Profil = { nom, courriels, pays, ville: avant?.ville ?? a.ville, codePostal: avant?.codePostal ?? a.codePostal };
   const pareil = avant && courriels.length === avant.courriels.length && apres.ville === avant.ville && apres.codePostal === avant.codePostal;
   return pareil ? null : apres;

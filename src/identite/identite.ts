@@ -40,7 +40,19 @@ export async function creerIdentite({ base, config, horloge, journaliser }: Depa
   const mode = config.OIDC_EMETTEUR ? 'oidc' as const : 'passkey' as const;
   const url = new URL(config.URL_PUBLIQUE);
   const compteDe = (id: string): Promise<Compte | undefined> => base.selectFrom('comptes').selectAll().where('id', '=', id).executeTakeFirst();
-  const annuaire = mode === 'oidc' ? await oidc(config, base) : null;
+  /**
+   * L'annuaire refuse quelqu'un qu'il laissait entrer : ses sessions et ses agents sont coupés, ses accords tombent.
+   * L'état du compte ne change pas : s'il revient dans un groupe il se reconnecte, sauf si l'administrateur l'a suspendu.
+   */
+  const exclure = async (adresse: string): Promise<void> => {
+    const user = await (base as unknown as Kysely<{ auth_user: { id: string; email: string } }>).selectFrom('auth_user').select('id').where('email', '=', adresse).executeTakeFirst();
+    if (!user || !(await compteDe(user.id))) return;
+    await base.deleteFrom('jetons').where('compte_id', '=', user.id).execute();
+    await base.updateTable('lettres').set({ etat: 'a_confirmer', empreinte_confirmee: null, confirmee: null }).where('compte_id', '=', user.id).where('etat', '=', 'confirmee').execute();
+    await fermerSessions(user.id);
+    await noter(base, horloge, user.id, 'service', 'refusé par l’annuaire : agents coupés, envois à confirmer de nouveau');
+  };
+  const annuaire = mode === 'oidc' ? await oidc(config, base, exclure) : null;
 
   const refuser = (message: string): APIError => new APIError('BAD_REQUEST', { message });
   const cles = passkey({
@@ -131,6 +143,16 @@ export async function creerIdentite({ base, config, horloge, journaliser }: Depa
   };
   const fermerSessions = (id: string): Promise<void> => contexte.internalAdapter.deleteUserSessions(id);
 
+  /** Better Auth écrit une ligne par connexion commencée, même anonyme, et ne retire pas celles des clés abandonnées. */
+  let purge = -Infinity;
+  const purger = async (): Promise<void> => {
+    if (Math.abs(horloge() - purge) < 60) return;
+    purge = horloge();
+    await contexte.adapter.deleteMany({ model: 'verification', where: [{ field: 'expiresAt', operator: 'lt', value: new Date() }] });
+  };
+  /** Un administrateur écarté a pu garder des liens d'avance pour revenir. On ne sait pas de qui vient un lien : tous tombent. */
+  const annulerLiens = async (): Promise<void> => { await base.deleteFrom('invitations').where('prise', 'is', null).execute(); };
+
   return {
     mode,
     /** Au démarrage : sans aucun compte, un lien à usage unique pour le premier administrateur, dans le journal seulement. */
@@ -148,10 +170,11 @@ export async function creerIdentite({ base, config, horloge, journaliser }: Depa
     },
     /** Envoie vers l'annuaire. */
     async entrer(): Promise<Response> {
-      if (mode !== 'oidc') throw new Souci('Page inconnue.', 404);
+      if (mode !== 'oidc') throw new Souci('pageInconnue', 404);
+      await purger();
       const reponse = await api('/sign-in/social', new Headers(), { provider: 'oidc', callbackURL: `${config.URL_PUBLIQUE}/`, errorCallbackURL: `${config.URL_PUBLIQUE}/refus` });
       const lu = await reponse.json().catch(() => ({})) as { url?: string };
-      if (!lu.url) throw new Souci('L’annuaire ne répond pas. Réessayez dans un moment.');
+      if (!lu.url) throw new Souci('annuaireMuet');
       const entetes = new Headers(reponse.headers);
       entetes.delete('content-type');
       entetes.delete('content-length');
@@ -164,39 +187,46 @@ export async function creerIdentite({ base, config, horloge, journaliser }: Depa
     /** null : ce chemin n'est pas ouvert. */
     porte(requete: Request): Promise<Response> | null {
       const demande = `${requete.method} ${new URL(requete.url).pathname}`;
-      return (PORTES[mode] as readonly string[]).includes(demande) ? auth.handler(requete) : null;
+      return (PORTES[mode] as readonly string[]).includes(demande) ? purger().then(() => auth.handler(requete)) : null;
     },
     async cles(compteId: string): Promise<Cle[]> {
       if (mode !== 'passkey') return [];
       const lues = await contexte.adapter.findMany<{ id: string; name?: string | null; createdAt: Date | string }>({ model: 'passkey', where: [{ field: 'userId', value: compteId }] });
-      return lues.map((c) => ({ id: c.id, nom: c.name || 'Clé d’accès', cree: Math.floor(new Date(c.createdAt).getTime() / 1000) })).sort((a, b) => a.cree - b.cree);
+      return lues.map((c) => ({ id: c.id, nom: c.name ?? '', cree: Math.floor(new Date(c.createdAt).getTime() / 1000) })).sort((a, b) => a.cree - b.cree);
     },
     async retirerCle(compteId: string, id: string): Promise<void> {
       const siennes = await this.cles(compteId);
-      if (!siennes.some((c) => c.id === id)) throw new Souci('Cette clé n’existe pas.', 404);
-      if (siennes.length < 2) throw new Souci('C’est votre dernière clé : ajoutez-en une autre avant de la retirer.');
+      if (!siennes.some((c) => c.id === id)) throw new Souci('cleInconnue', 404);
+      if (siennes.length < 2) throw new Souci('derniereCle');
       await contexte.adapter.delete({ model: 'passkey', where: [{ field: 'id', value: id }, { field: 'userId', value: compteId }] });
       await noter(base, horloge, compteId, 'personne', 'clé d’accès retirée');
     },
     /** Toute la trace du compte : sessions, clés, lien avec l'annuaire, puis le compte et ce qui est à lui. */
     async supprimer(compteId: string): Promise<void> {
+      const compte = await compteDe(compteId);
       await supprimerUtilisateur(compteId);
       await base.deleteFrom('comptes').where('id', '=', compteId).execute();
+      // Son invitation porte son nom : le compte en a gardé l'identifiant.
+      await base.deleteFrom('invitations').where('id', '=', compteId).execute();
+      if (compte?.role === 'admin') await annulerLiens();
     },
     async suspendre(compteId: string, suspendu: boolean): Promise<void> {
       await base.updateTable('comptes').set({ etat: suspendu ? 'suspendu' : 'actif' }).where('id', '=', compteId).execute();
-      if (suspendu) await fermerSessions(compteId);
+      if (suspendu) {
+        await fermerSessions(compteId);
+        if ((await compteDe(compteId))?.role === 'admin') await annulerLiens();
+      }
       await noter(base, horloge, compteId, 'administrateur', suspendu ? 'compte suspendu' : 'compte réactivé');
     },
     inviter(nom: string, role: 'personne' | 'admin'): Promise<string> {
       const propre = nom.replace(/[\p{Cc}\p{Cf}]+/gu, ' ').trim().slice(0, 80);
-      if (!propre) throw new Souci('Donnez un nom.');
+      if (!propre) throw new Souci('donnezUnNom');
       return inviter(base, horloge, { nom: propre, role });
     },
     /** Le lien de récupération est écrit dans le journal de la personne : elle le verra. */
     async recuperer(compteId: string): Promise<string> {
       const compte = await compteDe(compteId);
-      if (!compte) throw new Souci('Ce compte n’existe pas.', 404);
+      if (!compte) throw new Souci('compteInconnu', 404);
       await base.deleteFrom('invitations').where('compte_id', '=', compteId).where('prise', 'is', null).execute();
       const secret = await inviter(base, horloge, { nom: compte.nom, role: compte.role, compteId });
       await noter(base, horloge, compteId, 'administrateur', 'lien de récupération créé par l’administrateur');

@@ -19,7 +19,7 @@ export class Porte {
     if (this.acteur.genre !== 'personne') throw new Interdit();
   }
   protected preparer(): void {
-    if (this.acteur.genre === 'agent' && this.acteur.niveau !== 'preparer') throw new Interdit('Cet agent peut seulement regarder.');
+    if (this.acteur.genre === 'agent' && this.acteur.niveau !== 'preparer') throw new Interdit('agentRegarde');
   }
   protected async noter(action: string, detail = '', db: Base | Transaction<Tables> = this.base): Promise<void> {
     const acteur = this.acteur.genre === 'agent' ? `agent : ${this.acteur.nom}` : this.acteur.genre;
@@ -29,7 +29,7 @@ export class Porte {
   protected verrouille<T>(faire: (t: Transaction<Tables>) => Promise<T>): Promise<T> {
     return this.base.transaction().execute(async (t) => {
       const r = await t.updateTable('comptes').set((e) => ({ verrou: e('verrou', '+', 1) })).where('id', '=', this.compteId).executeTakeFirst();
-      if (!Number(r.numUpdatedRows)) throw new Souci('Ce compte n’existe plus.', 404);
+      if (!Number(r.numUpdatedRows)) throw new Souci('compteParti', 404);
       return faire(t);
     });
   }

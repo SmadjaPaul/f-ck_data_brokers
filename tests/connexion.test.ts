@@ -1,8 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { hacher } from '../src/coeur/empreinte.js';
 import { DUREE_INVITATION } from '../src/identite/invitations.js';
-import { creer, DUREE_JETON, lister, NIVEAUX, retirer, verifier } from '../src/identite/jetons.js';
-import { banc, type Banc } from './banc.js';
+import { creer, DUREE_JETON, lister, NIVEAUX, PRESENCE, retirer, verifier } from '../src/identite/jetons.js';
+import { banc, installer, type Banc } from './banc.js';
+import { COURTIERS } from './outils.js';
 
 describe('annuaire OIDC, de bout en bout', () => {
   let b: Banc;
@@ -47,7 +48,7 @@ describe('annuaire OIDC, de bout en bout', () => {
     const chef = await b.entrer({ sub: 'chef', name: 'Cheffe', groups: ['chefs'] });
     const { n, id } = await b.entrer({ sub: 's4', name: 'Sam Exemple' });
     await chef.n.faire(`/admin/comptes/${id}/suspendre`);
-    expect((await n.aller('/')).headers.get('location')).toBe('/bienvenue');
+    expect((await n.aller('/')).headers.get('location')).toBe('/connexion');
     expect((await b.entrer({ sub: 's4', name: 'Sam Exemple' })).vers).not.toBe(`${b.config.URL_PUBLIQUE}/`);
     await chef.n.faire(`/admin/comptes/${id}/reactiver`);
     const retour = await b.entrer({ sub: 's4', name: 'Sam Exemple' });
@@ -55,6 +56,40 @@ describe('annuaire OIDC, de bout en bout', () => {
     await chef.n.faire(`/admin/comptes/${id}/supprimer`, { oui: '1' });
     expect((await retour.n.aller('/')).status).toBe(303);
     expect((await comptes()).map((c) => c.id)).not.toContain(id);
+  });
+  it('retiré des groupes : agents coupés et accords retirés dès le refus, sans toucher à une suspension', async () => {
+    const chef = await b.entrer({ sub: 'chef', name: 'Cheffe', groups: ['chefs'] });
+    const { n, id } = await b.entrer({ sub: 's6', name: 'Max Exemple' });
+    await installer(n, 'Max Exemple', [COURTIERS[0]!.id]);
+    const heure = () => b.temps.t;
+    const accorder = async () => {
+      await b.base.updateTable('lettres').set({ etat: 'confirmee', empreinte_confirmee: 'x' }).where('compte_id', '=', id).execute();
+      return (await creer(b.base, heure, id, 'robot')).secret;
+    };
+    const etat = async (secret: string) => [await verifier(b.base, heure, secret) !== null, (await b.base.selectFrom('lettres').select('etat').where('compte_id', '=', id).executeTakeFirstOrThrow()).etat];
+    let secret = await accorder();
+    // Une panne de l'annuaire refuse l'entrée sans rien couper.
+    b.annuaire.etat.panne = true;
+    expect((await b.entrer({ sub: 's6', name: 'Max Exemple' })).vers).toContain('/refus');
+    b.annuaire.etat.panne = false;
+    expect(await etat(secret)).toEqual([true, 'confirmee']);
+
+    expect((await b.entrer({ sub: 's6', name: 'Max Exemple', groups: ['voisins'] })).vers).toContain('/refus');
+    expect(await etat(secret)).toEqual([false, 'a_confirmer']);
+    expect((await n.aller('/')).status).toBe(303);
+    expect((await (await b.entrer({ sub: 's6', name: 'Max Exemple' })).n.aller('/')).status).toBe(200);
+
+    secret = await accorder();
+    await chef.n.faire(`/admin/comptes/${id}/suspendre`);
+    await b.entrer({ sub: 's6', name: 'Max Exemple', groups: [] });
+    await b.entrer({ sub: 's6', name: 'Max Exemple' });
+    expect((await b.base.selectFrom('comptes').select('etat').where('id', '=', id).executeTakeFirstOrThrow()).etat).toBe('suspendu');
+  });
+  it('sans session : droit à l’annuaire, sans boucle ; un refus et une déconnexion s’arrêtent sur une page', async () => {
+    const n = b.navigateur();
+    expect((await n.aller('/')).headers.get('location')).toBe('/connexion');
+    expect(new URL((await n.aller('/connexion')).headers.get('location')!).origin).toBe(new URL(b.config.OIDC_EMETTEUR!).origin);
+    for (const arret of ['/bienvenue', '/refus']) expect((await n.aller(arret)).headers.get('location'), arret).toBeNull();
   });
   it('se déconnecter ferme la session, tout supprimer efface aussi l’identité', async () => {
     const { n } = await b.entrer({ sub: 's5', name: 'Lou Exemple' });
@@ -147,6 +182,46 @@ describe('clé d’accès et invitations', () => {
   });
 });
 
+describe('clé d’accès : administrateurs et traces', () => {
+  const lienDe = (page: string) => /\/cle#([\w-]+)/.exec(page)![1]!;
+  async function depart() {
+    const b = await banc({ PASSKEY: '1' });
+    const chef = await b.enregistrerCle(b.journal.map((m) => /\/cle#([\w-]+)/.exec(m)?.[1]).find(Boolean)!);
+    const entrer = async (nom: string, admin = false) => {
+      const e = await b.enregistrerCle(lienDe(await chef.n.faire('/admin/inviter', { nom, ...(admin ? { admin: '1' } : {}) })));
+      return { ...e, id: (await b.base.selectFrom('comptes').select('id').where('nom', '=', nom).executeTakeFirstOrThrow()).id };
+    };
+    return { b, chef, entrer };
+  }
+  it('un administrateur suspendu ne compte pas, et ses liens gardés d’avance tombent', async () => {
+    const { b, chef, entrer } = await depart();
+    await entrer('Personne');
+    for (const geste of ['suspendre', 'supprimer']) {
+      const second = await entrer(`Second ${geste}`, true);
+      const reserve = lienDe(await second.n.faire('/admin/inviter', { nom: 'Porte dérobée', admin: '1' }));
+      await chef.n.faire(`/admin/comptes/${second.id}/${geste}`, { oui: '1' });
+      expect((await b.enregistrerCle(reserve)).statut, geste).toBeGreaterThanOrEqual(400);
+      expect((await chef.n.envoyer('/reglages/supprimer', { oui: '1' })).status, geste).toBe(400);
+    }
+    await b.fermer();
+  });
+  it('un compte supprimé ne laisse pas son nom ; les connexions abandonnées ne s’entassent pas', async () => {
+    const { b, chef, entrer } = await depart();
+    const p = await entrer('Nom à oublier');
+    await p.n.envoyer('/reglages/supprimer', { oui: '1' });
+    expect(JSON.stringify(await b.base.selectFrom('invitations').selectAll().execute())).not.toContain('Nom à oublier');
+
+    const attente = () => b.base.selectFrom('auth_verification' as never).selectAll().execute();
+    for (let i = 0; i < 5; i++) await b.appelCle(b.navigateur(), 'generate-authenticate-options', null);
+    expect((await attente()).length).toBeGreaterThanOrEqual(5);
+    await b.base.updateTable('auth_verification' as never).set({ expiresAt: new Date(0).toISOString() } as never).execute();
+    b.temps.t += 60;
+    await b.appelCle(chef.n, 'generate-authenticate-options', null);
+    expect(await attente()).toHaveLength(1);
+    await b.fermer();
+  });
+});
+
 describe('jetons des agents', () => {
   let b: Banc;
   beforeAll(async () => { b = await banc(); });
@@ -158,6 +233,10 @@ describe('jetons des agents', () => {
     for (const niveau of NIVEAUX) {
       const { secret, id: jeton } = await creer(b.base, heure, id, niveau, niveau);
       expect(await verifier(b.base, heure, secret)).toEqual({ compteId: id, nom: niveau, niveau });
+      // Avec un annuaire, un jeton s'endort si la personne ne se connecte plus.
+      const { vu } = await b.base.selectFrom('comptes').select('vu').where('id', '=', id).executeTakeFirstOrThrow();
+      expect(await verifier(b.base, () => vu + PRESENCE - 1, secret, PRESENCE)).not.toBeNull();
+      expect(await verifier(b.base, () => vu + PRESENCE, secret, PRESENCE)).toBeNull();
       expect(JSON.stringify(await b.base.selectFrom('jetons').selectAll().execute())).not.toContain(secret);
       await expect(retirer(b.base, heure, 'un-autre', jeton)).rejects.toThrow();
       await b.application.identite.suspendre(id, true);

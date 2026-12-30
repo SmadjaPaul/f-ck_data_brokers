@@ -4,8 +4,9 @@ import type { Base } from './base/ouvrir.js';
 import type { Config } from './config.js';
 import { catalogue, fiche } from './courtiers/catalogue.js';
 import { horloge as horlogeSysteme, type Horloge } from './horloge.js';
-import { verifier } from './identite/jetons.js';
+import { PRESENCE, verifier } from './identite/jetons.js';
 import { Espace } from './coeur/espace.js';
+import { LANGUES, type Langue } from './langues/index.js';
 import { rediger } from './lettres/index.js';
 import { creerMcp } from './mcp/index.js';
 import { CatalogueHibp, chercherCatalogue } from './suivi/fuites.js';
@@ -39,19 +40,20 @@ export function assembler({ config, base, horloge = horlogeSysteme, essai }: { c
     mcp: (outils, fuites, souci) => creerMcp({
       espacePour: (id, acteur) => new Espace(outils, id, acteur),
       suiviPour: (id, acteur) => new Suivi(base, id, acteur, horloge),
-      verifierJeton: (secret) => verifier(base, horloge, secret),
+      verifierJeton: (secret) => verifier(base, horloge, secret, config.OIDC_EMETTEUR ? PRESENCE : undefined),
       fuites, url: config.URL_PUBLIQUE, version, horloge, signaler: souci,
     }),
   };
 }
 
-function ficheWeb(id: string): Fiche | null {
+function ficheWeb(id: string, langue: Langue = 'fr'): Fiche | null {
+  const t = LANGUES[langue].fantomes;
   const f = fiche(id);
   return f && {
     demarche: f.demarche,
     obstacles: [
-      ...f.obstacles.map((o) => `${o.nom} : ${o.parade}${o.loi ? ` (${o.loi})` : ''}`),
-      ...f.sanctions.map((s) => `Déjà sanctionnée par ${s.autorite} (${s.date}) : ${s.motif}`),
+      ...f.obstacles.map((o) => t.obstacles[o.cle as keyof typeof t.obstacles]).map((o) => t.obstacle(o.nom, o.parade, o.loi ?? '')),
+      ...f.sanctions.map((s) => t.sanction(s.autorite, s.date, s.motif)),
     ],
     remarque: f.remarque || undefined,
     sources: [...f.sources.map((s) => s.url), ...f.sanctions.map((s) => s.source)],

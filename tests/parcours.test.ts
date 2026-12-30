@@ -81,6 +81,7 @@ describe('de la connexion à l’effacement', () => {
 
     // Un mois plus tard : des relances à confirmer, puis le dossier de plainte.
     s.temps.t += DELAI;
+    await s.entrer({ sub: 'a', name: 'Ana Exemple' }, n);
     await s.passer('relances');
     expect(await confirmerTout(n)).toBe(3);
     await s.passer('envoi');
@@ -95,7 +96,7 @@ describe('de la connexion à l’effacement', () => {
   });
 
   it('adresse commune : deux personnes, chacune ne reçoit que ses réponses', async () => {
-    const s = await service({ TRANSPORT: 'expediteur_unique', EXPEDITEUR: 'service@famille.example', SMTP_HOTE: HOTE, SMTP_PORT: '465', SMTP_UTILISATEUR: 'service', SMTP_MOT_DE_PASSE: 'secret-app', IMAP_HOTE: HOTE });
+    const s = await service({ TRANSPORT: 'expediteur_unique', MANDATAIRE: 'Maison Exemple', EXPEDITEUR: 'service@famille.example', SMTP_HOTE: HOTE, SMTP_PORT: '465', SMTP_UTILISATEUR: 'service', SMTP_MOT_DE_PASSE: 'secret-app', IMAP_HOTE: HOTE });
     const [a, z] = [await s.entrer({ sub: 'a', name: 'Ana Exemple' }), await s.entrer({ sub: 'z', name: 'Zoé Exemple' })];
     for (const { n } of [a, z]) {
       await n.faire('/profil', profil);

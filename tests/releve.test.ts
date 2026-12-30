@@ -32,7 +32,7 @@ async function branche(env: Record<string, string> = {}) {
     await toutConfirmer(espace);
     // Parties, sans passer par le serveur.
     await m.base.updateTable('lettres').set({ etat: 'partie' }).where('compte_id', '=', id).execute();
-    await m.base.updateTable('demandes').set({ etat: 'envoyee' }).where('compte_id', '=', id).execute();
+    await m.base.updateTable('demandes').set({ etat: 'envoyee', envoyee: m.temps.t }).where('compte_id', '=', id).execute();
     lances.push(id);
     const [lettre] = await espace.lettres();
     const [demande] = await espace.demandes();
@@ -63,6 +63,20 @@ describe('boîte personnelle (ImapFlow contre un faux serveur)', () => {
     expect((await b.releve({ parPassage: 3 })).lus).toBe(3);
     expect((await b.releve({ parPassage: 3 })).lus).toBe(2);
     expect(await a.espace.reponses()).toHaveLength(5);
+  });
+  it('nouveau mot de passe pour la même boîte : les réponses arrivées pendant la panne sont lues ; pour une autre, non', async () => {
+    for (const meme of [true, false]) {
+      const b = await branche();
+      const a = await b.personne('a');
+      await b.m.base.updateTable('lettres').set({ etat: 'confirmee', erreur: 'panne', pas_avant: b.m.temps.t + 999 }).execute();
+      b.imap.messages.push({ uid: 4, brut: mail({ 'Message-ID': '<panne@x.example>', Subject: a.demande.ref }) });
+      const l = liaison('a');
+      if (!meme) await b.m.base.deleteFrom('secrets').execute();
+      await b.transport.relier('a', l);
+      // La boîte répond : ce qu'elle retenait repart sans attendre.
+      expect((await a.espace.lettres())[0]).toMatchObject({ erreur: '', pas_avant: 0 });
+      expect((await b.releve()).lus).toBe(meme ? 1 : 0);
+    }
   });
   it('une réponse automatique ne refuse rien', async () => {
     const b = await branche();
@@ -145,7 +159,7 @@ describe('curseur', () => {
 });
 
 describe('boîte commune', () => {
-  const env = { TRANSPORT: 'expediteur_unique', EXPEDITEUR: 'service@famille.example', SMTP_HOTE: HOTE, SMTP_UTILISATEUR: 'service', SMTP_MOT_DE_PASSE: 'secret-app', IMAP_HOTE: HOTE };
+  const env = { TRANSPORT: 'expediteur_unique', MANDATAIRE: 'Maison Exemple', EXPEDITEUR: 'service@famille.example', SMTP_HOTE: HOTE, SMTP_UTILISATEUR: 'service', SMTP_MOT_DE_PASSE: 'secret-app', IMAP_HOTE: HOTE };
   it('chacun reçoit le sien ; le reste est seulement compté', async () => {
     const b = await branche(env);
     const [a, autre] = [await b.personne('a'), await b.personne('b')];
@@ -167,5 +181,21 @@ describe('boîte commune', () => {
     // Aucun contenu gardé.
     expect(Object.keys((await b.m.base.selectFrom('non_rattaches').selectAll().executeTakeFirstOrThrow())).sort()).toEqual(['id', 'recu']);
     expect((await b.releve()).lus).toBe(0);
+  });
+  it('boîte en panne : la personne le sait et aucune relance ne part à tort ; tout reprend avec la lecture', async () => {
+    const b = await branche(env);
+    const { espace } = await b.personne('a');
+    const panne = () => b.releve({ ouvrirBoite: () => Promise.reject(new Error('muette')) });
+    b.m.temps.t += 40 * 86_400;
+    await panne();
+    // Une coupure courte n'inquiète personne.
+    expect(await espace.boiteSourde()).toBe(false);
+    b.m.temps.t += 2 * 86_400;
+    await panne();
+    expect(await espace.boiteSourde()).toBe(true);
+    expect(await espace.preparerRelances()).toBe(0);
+    await b.releve();
+    expect(await espace.boiteSourde()).toBe(false);
+    expect(await espace.preparerRelances()).toBe(1);
   });
 });

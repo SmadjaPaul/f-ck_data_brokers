@@ -12,9 +12,10 @@ export function objetReponse(c: Contexte, premier: string): string {
 
 export const paragraphes = (...blocs: (string | false | undefined)[]): string => blocs.filter(Boolean).join('\n\n');
 export const puces = (lignes: readonly string[]): string => lignes.map((l) => `- ${l}`).join('\n');
-/** Jours entiers écoulés depuis le départ de la première lettre, au moins un. */
-export const joursDepuis = (c: Contexte, envoyee: number): number => Math.max(1, Math.floor((c.maintenant - envoyee) / JOUR));
-/** Délai laissé par le dernier avis. */
-export const DELAI_DERNIER_AVIS = 7 * JOUR;
+/**
+ * Délai laissé par le dernier avis, en jours. Une lettre peut attendre des jours sa confirmation : son texte ne dit
+ * jamais une date ou une durée comptée depuis sa préparation, elle serait fausse au départ.
+ */
+export const JOURS_DERNIER_AVIS = 7;
 /** Délai de réponse d'un mois (article 12), compté large. */
 export const UN_MOIS = 31 * JOUR;

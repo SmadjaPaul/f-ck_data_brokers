@@ -16,7 +16,7 @@ L'ordre suit une question : que faut-il pour qu'une personne envoie une premièr
 | | Protéger la maison : petits gestes de prévention | fait |
 | | Couper les fils : repérer les comptes qui partagent une adresse | fait |
 | **4. Avant une 1.0** | Un essai réel : une boîte mail, un annuaire, deux sociétés | à faire |
-| | Interface en d'autres langues | à faire |
+| | Interface en d'autres langues | fait (français, anglais) |
 | | OAuth intégré, pour les agents hébergés | à faire |
 | | Tests de mutation réguliers sur le cœur | fait |
 | **Plus tard** | Espace témoin, autres lois que le RGPD, fiches partagées | à décider |

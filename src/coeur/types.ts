@@ -51,8 +51,8 @@ export interface Contexte {
   objetInitial?: string | undefined;
   motif?: Motif | undefined;
   issue?: Issue | null | undefined;
-  /** L'adresse d'envoi est celle du service, qui écrit au nom de la personne. */
-  mandat?: boolean | undefined;
+  /** L'adresse d'envoi est celle du service : le nom de qui écrit au nom de la personne. */
+  mandat?: string | undefined;
 }
 export type Redacteur = (genre: GenreLettre, contexte: Contexte) => Texte;
 
@@ -80,6 +80,8 @@ export interface Transport {
   /** L'adresse d'où part la lettre et celle où revient la réponse. null : messagerie pas encore reliée. */
   identite(compteId: string, ref: string): Promise<{ expediteur: string; reponseA: string } | null>;
   envoyer(compteId: string, envoi: Envoi): Promise<Verdict>;
+  /** Vrai quand les réponses de cette personne ne se lisent plus depuis plus d'un jour. */
+  sourde?(compteId: string, maintenant: number): Promise<boolean>;
 }
 
 export interface CourrierRecu {

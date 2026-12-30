@@ -7,6 +7,7 @@ import type { Catalogue, Redacteur, Transport } from './coeur/types.js';
 import type { Config } from './config.js';
 import { horloge as horlogeSysteme, type Horloge } from './horloge.js';
 import { creerIdentite } from './identite/identite.js';
+import { PRESENCE } from './identite/jetons.js';
 import { creerInterne } from './interne.js';
 import { creerPlanificateur, type Relever } from './taches.js';
 import { creerWeb } from './web/app.js';
@@ -43,9 +44,9 @@ export async function creerApplication(p: Pieces) {
     journaliser(`erreur (${origine}) : ${e instanceof Error ? e.name : 'inconnue'} ${(e as NodeJS.ErrnoException | null)?.code ?? ''}`);
   };
 
-  const outils: Outils = { base, catalogue: p.catalogue, rediger: p.rediger, transport: p.transport, horloge, mandat: config.TRANSPORT === 'expediteur_unique', plafond: config.PLAFOND };
+  const outils: Outils = { base, catalogue: p.catalogue, rediger: p.rediger, transport: p.transport, horloge, mandat: config.TRANSPORT === 'expediteur_unique' ? config.MANDATAIRE : undefined, plafond: config.PLAFOND };
   mkdirSync(config.DONNEES, { recursive: true });
-  const file = new File({ base, transport: p.transport, horloge, repere: new Repere(join(config.DONNEES, 'repere')), plafond: config.PLAFOND, plafondGlobal: config.PLAFOND_GLOBAL, souci: (e) => souci('envoi', e) });
+  const file = new File({ base, transport: p.transport, horloge, repere: new Repere(join(config.DONNEES, 'repere')), plafond: config.PLAFOND, plafondGlobal: config.PLAFOND_GLOBAL, presence: config.OIDC_EMETTEUR ? PRESENCE : undefined, souci: (e) => souci('envoi', e) });
   if (await file.reprendre()) journaliser('La base est plus ancienne que le dernier envoi : tous les envois attendent une relecture.');
 
   const identite = await creerIdentite({ base, config, horloge, journaliser });

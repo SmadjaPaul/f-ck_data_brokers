@@ -5,10 +5,11 @@
 import { z } from 'zod';
 import { Souci } from '../erreurs.js';
 import { JOUR, type Horloge } from '../horloge.js';
+import { fr } from '../langues/fr/index.js';
 import { propre } from './commun.js';
 
 export const URL_CATALOGUE = 'https://haveibeenpwned.com/api/v3/breaches';
-export const ATTRIBUTION = { texte: 'Liste des fuites : Have I Been Pwned', lien: 'https://haveibeenpwned.com' } as const;
+export const ATTRIBUTION = { texte: fr.suivi.fuites.attribution, lien: 'https://haveibeenpwned.com' } as const;
 
 export interface Fuite {
   nom: string;
@@ -25,22 +26,24 @@ export interface SourceFuites {
   catalogue(): Promise<Fuite[]>;
 }
 
-const CATEGORIES: Record<string, [string, 1 | 2 | 3]> = {
-  passwords: ['mots de passe', 3], 'password hints': ['indices de mot de passe', 3], 'security questions and answers': ['questions secrètes', 3], 'auth tokens': ['jetons de connexion', 3],
-  'credit cards': ['cartes bancaires', 3], 'partial credit card data': ['données partielles de carte', 2], 'bank account numbers': ['comptes bancaires', 3], 'government issued ids': ['pièces d’identité', 3],
-  'passport numbers': ['numéros de passeport', 3], 'social security numbers': ['numéros de sécurité sociale', 3], 'personal health data': ['données de santé', 3], 'private messages': ['messages privés', 3],
-  'physical addresses': ['adresses postales', 2], 'phone numbers': ['numéros de téléphone', 2], 'dates of birth': ['dates de naissance', 2], 'geographic locations': ['lieux', 2], purchases: ['achats', 2],
-  'email addresses': ['adresses e-mail', 1], names: ['noms', 1], usernames: ['pseudos', 1], 'ip addresses': ['adresses IP', 1], genders: ['genre', 1], employers: ['employeurs', 1], 'job titles': ['métiers', 1],
+const { categories: NOMS, conseils: CONSEILS } = fr.suivi.fuites;
+/** Ce que chaque catégorie de Have I Been Pwned pèse ; son nom est dans les catalogues de `langues`. */
+export const GRAVITE_CATEGORIE: Record<keyof typeof NOMS, 1 | 2 | 3> = {
+  'passwords': 3, 'password hints': 3, 'security questions and answers': 3, 'auth tokens': 3, 'credit cards': 3, 'partial credit card data': 2, 'bank account numbers': 3,
+  'government issued ids': 3, 'passport numbers': 3, 'social security numbers': 3, 'personal health data': 3, 'private messages': 3,
+  'physical addresses': 2, 'phone numbers': 2, 'dates of birth': 2, 'geographic locations': 2, 'purchases': 2,
+  'email addresses': 1, 'names': 1, 'usernames': 1, 'ip addresses': 1, 'genders': 1, 'employers': 1, 'job titles': 1,
 };
+const connue = (c: string): c is keyof typeof NOMS => Object.hasOwn(NOMS, c);
 
 function conseils(classes: readonly string[]): string[] {
-  const a = (...c: string[]) => c.some((x) => classes.includes(x));
+  const a = (...c: (keyof typeof NOMS)[]) => c.some((x) => classes.includes(x));
   const dits: string[] = [];
-  if (a('passwords', 'password hints', 'security questions and answers', 'auth tokens')) dits.push('Changez le mot de passe de ce site, et partout où vous avez utilisé le même.', 'Activez la double authentification.');
-  if (a('credit cards', 'partial credit card data', 'bank account numbers')) dits.push('Surveillez vos relevés et prévenez votre banque au moindre débit inconnu.');
-  if (a('government issued ids', 'passport numbers', 'social security numbers')) dits.push('Méfiez-vous d’un compte ou d’un crédit ouvert à votre nom. En cas de doute, portez plainte.');
-  if (a('phone numbers', 'physical addresses', 'dates of birth')) dits.push('Attendez-vous à des appels ou messages qui connaissent vos informations. Passez par le numéro officiel.');
-  return dits.length ? dits : ['Attendez-vous à plus d’hameçonnage : n’ouvrez pas les liens reçus, allez sur le site vous-même.'];
+  if (a('passwords', 'password hints', 'security questions and answers', 'auth tokens')) dits.push(CONSEILS.changer, CONSEILS.double);
+  if (a('credit cards', 'partial credit card data', 'bank account numbers')) dits.push(CONSEILS.banque);
+  if (a('government issued ids', 'passport numbers', 'social security numbers')) dits.push(CONSEILS.identite);
+  if (a('phone numbers', 'physical addresses', 'dates of birth')) dits.push(CONSEILS.appels);
+  return dits.length ? dits : [CONSEILS.hameconnage];
 }
 
 const Catalogue = z.array(z.object({
@@ -64,8 +67,8 @@ function lire(brut: unknown): Fuite[] {
       titre: propre(f.Title, 120),
       domaine: propre(f.Domain ?? '', 100).toLowerCase(),
       date: propre(f.BreachDate ?? '', 10),
-      donnees: classes.map((c) => CATEGORIES[c]?.[0] ?? propre(c, 60)),
-      gravite: classes.reduce<1 | 2 | 3>((g, c) => Math.max(g, CATEGORIES[c]?.[1] ?? 1) as 1 | 2 | 3, 1),
+      donnees: classes.map((c) => (connue(c) ? NOMS[c] : propre(c, 60))),
+      gravite: classes.reduce<1 | 2 | 3>((g, c) => Math.max(g, connue(c) ? GRAVITE_CATEGORIE[c] : 1) as 1 | 2 | 3, 1),
       conseils: conseils(classes),
       lien: `https://haveibeenpwned.com/Breach/${encodeURIComponent(f.Name)}`,
     };
@@ -91,7 +94,7 @@ export class CatalogueHibp implements SourceFuites {
       this.garde = { fuites: lire(await this.chercher()), quand: this.horloge() };
     } catch {
       // Une panne n'est pas une bonne nouvelle : on le dit, on ne rend pas une liste vide.
-      throw new Souci('La liste des fuites est indisponible pour le moment. Cela ne veut pas dire que tout va bien.', 409);
+      throw new Souci('fuitesIndisponibles', 409);
     }
     return this.garde.fuites;
   }

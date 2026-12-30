@@ -7,7 +7,7 @@ process.umask(0o077);
 const [commande, fichier, ...reste] = process.argv.slice(2);
 
 try {
-  if ((commande !== 'sauvegarder' && commande !== 'restaurer') || !fichier || reste.length) throw new Souci('Usage : commandes.js sauvegarder <fichier> | restaurer <fichier>');
+  if ((commande !== 'sauvegarder' && commande !== 'restaurer') || !fichier || reste.length) throw new Souci('usage');
   const { DATABASE_URL } = lireConfig();
   if (commande === 'sauvegarder') {
     await sauvegarder(DATABASE_URL, fichier);

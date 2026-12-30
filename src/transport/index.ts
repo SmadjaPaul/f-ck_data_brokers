@@ -7,7 +7,7 @@ import type { Envoi, Transport, Verdict } from '../coeur/types.js';
 import { Souci } from '../erreurs.js';
 import { Coffre } from './coffre.js';
 import { envoyerSmtp, essayerSmtp, type Serveur } from './smtp.js';
-import { boiteImap, etatReleve, type AccesImap } from './boite.js';
+import { boiteImap, etatReleve, panneReleve, type AccesImap } from './boite.js';
 
 const serveur = (ports: number[]) => z.object({
   hote: z.string().trim().min(1).max(253),
@@ -77,32 +77,40 @@ export function creerTransport({ base, config, essai }: OutilsTransport) {
   }
 
   async function relier(compteId: string, valeur: unknown): Promise<void> {
-    if (commun) throw new Souci('Ici, les lettres partent de l’adresse du service : il n’y a rien à relier.', 409);
+    if (commun) throw new Souci('rienARelier', 409);
     const lu = Messagerie.safeParse(valeur);
     // Le champ et la raison, jamais la valeur : elle peut être un mot de passe.
-    if (!lu.success) throw new Souci(`Messagerie incomplète : ${lu.error.issues.map((i) => i.path.join(' ')).join(', ')}.`);
+    if (!lu.success) throw new Souci('messagerieIncomplete', 400, lu.error.issues.map((i) => i.path.join(' ')).join(', '));
     const m = lu.data;
     for (const s of [m.smtp, m.imap]) if (!isIP(s.hote)) s.hote = s.hote.toLowerCase();
     try {
       await essayerSmtp(reseau, m.smtp, {});
     } catch (e) {
-      throw e instanceof Souci ? e : new Souci('L’envoi (SMTP) ne marche pas : vérifiez le serveur, l’identifiant et le mot de passe d’application.');
+      throw e instanceof Souci ? e : new Souci('smtpEnPanne');
     }
     let depart;
     try {
       const boite = await boiteImap(reseau, { ...m.imap, parAdmin: false });
       try { depart = await boite.ouvrir(); } finally { await boite.fermer(); }
     } catch (e) {
-      throw e instanceof Souci ? e : new Souci('La réception (IMAP) ne marche pas : vérifiez le serveur, l’identifiant et le mot de passe d’application.');
+      throw e instanceof Souci ? e : new Souci('imapEnPanne');
     }
+    const avant = await messagerie(compteId);
+    const releve = etatReleve(base, compteId);
+    // La même boîte (nouveau mot de passe) : on reprend où on en était, sinon les réponses arrivées pendant la panne seraient perdues.
+    const reprend = avant?.imap.hote === m.imap.hote && avant.imap.utilisateur === m.imap.utilisateur && await releve.lire() !== null;
     await coffre.ecrire(compteId, SECRET, JSON.stringify(m));
-    // On ne lira que ce qui arrive à partir de maintenant : le reste de la boîte ne nous regarde pas.
-    await etatReleve(base, compteId).ecrire({ uidvalidity: depart.uidvalidity, uid: depart.prochain - 1 });
+    // Sinon, on ne lira que ce qui arrive à partir de maintenant : le reste de la boîte ne nous regarde pas.
+    if (!reprend) await releve.ecrire({ uidvalidity: depart.uidvalidity, uid: depart.prochain - 1 });
+    await panneReleve(base, compteId).effacer();
+    // La boîte vient de répondre : ce qu'une panne retenait repart sans attendre.
+    await base.updateTable('lettres').set({ erreur: '', pas_avant: 0 }).where('compte_id', '=', compteId).where('etat', '=', 'confirmee').execute();
   }
 
   async function delier(compteId: string): Promise<void> {
     await coffre.effacer(compteId, SECRET);
     await etatReleve(base, compteId).effacer();
+    await panneReleve(base, compteId).effacer();
   }
 
   async function etat(compteId: string): Promise<EtatMessagerie> {
@@ -113,7 +121,13 @@ export function creerTransport({ base, config, essai }: OutilsTransport) {
     return { mode: config.TRANSPORT, reliee: true, expediteur: m.expediteur, smtp: sans(m.smtp), imap: sans(m.imap) };
   }
 
+  /** Muette plus d'un jour : des réponses attendent peut-être, sans que personne ici le sache. */
+  async function sourde(compteId: string, maintenant: number): Promise<boolean> {
+    const depuis = await panneReleve(base, commun ? null : compteId).lire();
+    return depuis !== null && maintenant - depuis > 86_400;
+  }
+
   const comptesRelies = () => coffre.comptes(SECRET);
 
-  return { mode: config.TRANSPORT, adresseCommune: commun ? config.EXPEDITEUR! : null, identite, envoyer, relier, delier, etat, accesImap, comptesRelies, reseau } satisfies Transport & Record<string, unknown>;
+  return { mode: config.TRANSPORT, adresseCommune: commun ? config.EXPEDITEUR! : null, identite, envoyer, sourde, relier, delier, etat, accesImap, comptesRelies, reseau } satisfies Transport & Record<string, unknown>;
 }

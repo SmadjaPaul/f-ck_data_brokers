@@ -1,5 +1,6 @@
 // La page de clé d'accès : le seul endroit du service qui utilise du JavaScript.
 const bloc = document.getElementById('cle');
+// Les textes viennent du serveur, dans la langue de la personne : attributs data-* du bloc.
 const dire = (texte) => { document.getElementById('etat').textContent = texte; };
 const octets = (b64) => Uint8Array.from(atob(b64.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 const texte = (tampon) => btoa(String.fromCharCode(...new Uint8Array(tampon))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -52,12 +53,12 @@ lireLien();
 addEventListener('hashchange', lireLien);
 
 async function faire(action, suite) {
-  dire('Un instant…');
+  dire(bloc.dataset.attente);
   try {
     await action();
     location.assign(suite);
   } catch (e) {
-    dire(e.name === 'NotAllowedError' ? 'Annulé. Vous pouvez recommencer.' : 'Cela n’a pas marché. Le lien a peut-être expiré ou déjà servi.');
+    dire(e.name === 'NotAllowedError' ? bloc.dataset.annule : bloc.dataset.echec);
   }
 }
 
@@ -68,4 +69,4 @@ if (bloc && window.PublicKeyCredential) {
     if (geste === 'creer') faire(() => creer(champ.value.trim()), '/');
     if (geste === 'ajouter') faire(() => creer(''), '/reglages');
   });
-} else if (bloc) dire('Ce navigateur ne sait pas utiliser de clé d’accès.');
+} else if (bloc) dire(bloc.dataset.incompatible);

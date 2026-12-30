@@ -2,8 +2,9 @@ import { readFile } from 'node:fs/promises';
 import { Hono, type Context } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { Espace } from '../coeur/espace.js';
-import { Souci } from '../erreurs.js';
-import type { Session } from '../identite/identite.js';
+import { direSouci, Souci } from '../erreurs.js';
+import { NOM_PROVISOIRE, type Session } from '../identite/identite.js';
+import { choisirLangue, estLangue, LANGUES, type Langue } from '../langues/index.js';
 import { actionsAdmin, pagesAdmin } from './admin.js';
 import { actionsCourrier, pagesCourrier } from './courrier.js';
 import { maison } from './maison.js';
@@ -30,16 +31,28 @@ export interface Options {
 
 export function creerWeb(d: Dependances, options: Options = {}): Hono {
   const app = new Hono();
+  /** Ce que la personne connectée a choisi, pour la requête en cours. */
+  const choisies = new WeakMap<Context, Langue>();
   const origine = new URL(d.config.URL_PUBLIQUE).origin;
   /** Messages en attente, par session. Une seule copie du service : la mémoire suffit. */
   const flashs = new Map<string, Flash>();
 
-  const rendre = (c: Context, cadre: Cadre, statut: 200 | 400 | 403 | 404 | 409 | 429 | 500 = 200) => {
-    c.header('content-security-policy', csp(cadre.script ?? false));
-    return c.html(<MiseEnPage {...cadre} />, statut);
+  /** La langue de la personne connectée si elle en a choisi une, sinon celle du navigateur. */
+  const langueDe = (c: Context): Langue => choisies.get(c) ?? choisirLangue(c.req.header('accept-language'));
+  const textesDe = (c: Context) => LANGUES[langueDe(c)];
+  const connaitre = async (c: Context, session: Session) => {
+    const choisie = await new Espace(d.outils, session.compte.id, { genre: 'personne' }).langue();
+    if (estLangue(choisie)) choisies.set(c, choisie);
   };
-  const souci = (c: Context, texte: string, statut: 400 | 403 | 404 | 409 | 429 | 500, nom?: string) =>
-    rendre(c, { titre: 'Oups', nom, corps: <><h1>Oups</h1><p class="message mal" role="alert">{texte}</p><p><a class="bouton second" href="/">Revenir à la maison</a></p></> }, statut);
+
+  const rendre = (c: Context, cadre: Omit<Cadre, 'langue'>, statut: 200 | 400 | 403 | 404 | 409 | 429 | 500 = 200) => {
+    c.header('content-security-policy', csp(cadre.script ?? false));
+    return c.html(<MiseEnPage {...cadre} langue={langueDe(c)} />, statut);
+  };
+  const souci = (c: Context, texte: string, statut: 400 | 403 | 404 | 409 | 429 | 500) => {
+    const t = textesDe(c).commun;
+    return rendre(c, { titre: t.oups, corps: <><h1>{t.oups}</h1><p class="message mal" role="alert">{texte}</p><p><a class="bouton second" href="/">{t.revenir}</a></p></> }, statut);
+  };
 
   app.use(async (c, next) => {
     await next();
@@ -48,20 +61,20 @@ export function creerWeb(d: Dependances, options: Options = {}): Hono {
     if (origine.startsWith('https:')) c.res.headers.set('strict-transport-security', 'max-age=31536000');
   });
   app.onError((e, c) => {
-    if (e instanceof Souci) return souci(c, e.message, e.statut);
+    if (e instanceof Souci) return souci(c, direSouci(textesDe(c).soucis, e.code, e.params), e.statut);
     // Le type de l'erreur seulement : son message peut citer une adresse ou un texte.
     options.journaliser?.(`erreur web : ${e.name} ${(e as NodeJS.ErrnoException).code ?? ''}`);
-    return souci(c, 'Quelque chose s’est mal passé. Réessayez dans un moment.', 500);
+    return souci(c, textesDe(c).commun.erreur, 500);
   });
-  app.notFound((c) => souci(c, 'Cette page n’existe pas.', 404));
+  app.notFound((c) => souci(c, textesDe(c).commun.pageInconnue, 404));
 
   const { mcp } = options;
   if (mcp && d.config.MCP_ACTIF) app.all('/mcp', bodyLimit({ maxSize: 256 * 1024 }), (c) => mcp(c.req.raw));
 
-  app.use(bodyLimit({ maxSize: 256 * 1024, onError: (c) => souci(c, 'C’est trop long.', 400) }));
+  app.use(bodyLimit({ maxSize: 256 * 1024, onError: (c) => souci(c, textesDe(c).commun.tropLong, 400) }));
   // Aucun POST ne vient d'ailleurs que de nos pages.
   app.use(async (c, next) => {
-    if (!['GET', 'HEAD'].includes(c.req.method) && c.req.header('origin') !== origine) return souci(c, 'Cette demande ne vient pas de ce service.', 403);
+    if (!['GET', 'HEAD'].includes(c.req.method) && c.req.header('origin') !== origine) return souci(c, textesDe(c).commun.origine, 403);
     return next();
   });
 
@@ -75,48 +88,52 @@ export function creerWeb(d: Dependances, options: Options = {}): Hono {
 
   app.all('/api/auth/*', (c) => d.identite.porte(c.req.raw) ?? c.notFound());
   app.get('/connexion', (c) => (d.identite.mode === 'oidc' ? d.identite.entrer() : c.redirect('/cle', 303)));
-  app.get('/refus', (c) => souci(c, 'Connexion refusée. Votre compte n’a pas accès à ce service, ou il est suspendu : voyez avec la personne qui l’administre.', 403));
-  app.get('/bienvenue', (c) => rendre(c, {
-    titre: 'Bienvenue',
-    corps: (
-      <>
-        <Scene />
-        <h1>Chassez les fantômes de vos données</h1>
-        <p>Des sociétés gardent des informations sur vous. Ce service leur écrit et suit leurs réponses.</p>
-        <p>Rien ne part sans votre accord.</p>
-        <p><a class="bouton large" href="/connexion">Se connecter</a></p>
-      </>
-    ),
-  }));
+  app.get('/refus', (c) => souci(c, textesDe(c).commun.refus, 403));
+  app.get('/bienvenue', (c) => {
+    const t = textesDe(c).commun.bienvenue;
+    return rendre(c, {
+      titre: t.titre,
+      corps: (
+        <>
+          <Scene />
+          <h1>{t.accroche}</h1>
+          <p>{t.quoi}</p>
+          <p>{t.accord}</p>
+          <p><a class="bouton large" href="/connexion">{t.entrer}</a></p>
+        </>
+      ),
+    });
+  });
   app.get('/cle', async (c) => {
     if (d.identite.mode !== 'passkey') return c.notFound();
     const session = await d.identite.session(c.req.raw.headers);
+    const t = textesDe(c).commun.cle;
     return rendre(c, {
-      titre: 'Clé d’accès', script: true,
+      titre: t.titre, script: true,
       corps: (
-        <div id="cle">
+        <div id="cle" data-attente={t.attente} data-annule={t.annule} data-echec={t.echec} data-incompatible={t.incompatible}>
           <Scene />
           {session ? (
             <>
-              <h1>Ajouter une clé d’accès</h1>
-              <p>Pour entrer aussi depuis cet appareil.</p>
-              <button class="large" type="button" data-geste="ajouter">Ajouter une clé</button>
-              <p><a href="/reglages">Retour aux réglages</a></p>
-              <p class="petit">Vous avez reçu un lien pour un autre compte ? Déconnectez-vous d’abord.</p>
+              <h1>{t.ajouterTitre}</h1>
+              <p>{t.ajouterAide}</p>
+              <button class="large" type="button" data-geste="ajouter">{t.ajouter}</button>
+              <p><a href="/reglages">{t.retour}</a></p>
+              <p class="petit">{t.autreCompte}</p>
             </>
           ) : (
             <>
-              <h1>Entrer</h1>
-              <p>Avec la clé de cet appareil : empreinte, visage ou code.</p>
-              <button class="large" type="button" data-geste="entrer">Utiliser ma clé d’accès</button>
-              <details id="invitation"><summary>J’ai une invitation</summary>
-                <label for="code">Code d’invitation</label><input id="code" autocomplete="off" autocapitalize="none" />
-                <button class="second" type="button" data-geste="creer">Créer ma clé</button>
+              <h1>{t.entrerTitre}</h1>
+              <p>{t.entrerAide}</p>
+              <button class="large" type="button" data-geste="entrer">{t.entrer}</button>
+              <details id="invitation"><summary>{t.invitation}</summary>
+                <label for="code">{t.code}</label><input id="code" autocomplete="off" autocapitalize="none" />
+                <button class="second" type="button" data-geste="creer">{t.creer}</button>
               </details>
             </>
           )}
           <p id="etat" role="status"></p>
-          <noscript><p class="message mal">Cette page a besoin de JavaScript.</p></noscript>
+          <noscript><p class="message mal">{t.sansScript}</p></noscript>
         </div>
       ),
     });
@@ -127,6 +144,8 @@ export function creerWeb(d: Dependances, options: Options = {}): Hono {
     const v: Visite = {
       d,
       compte: session.compte,
+      langue: langueDe(c),
+      t: textesDe(c),
       espace: new Espace(d.outils, session.compte.id, { genre: 'personne' }),
       suivi: new Suivi(d.base, session.compte.id, { genre: 'personne' }, d.outils.horloge),
       param: (nom) => c.req.param(nom) ?? '',
@@ -146,21 +165,25 @@ export function creerWeb(d: Dependances, options: Options = {}): Hono {
   for (const page of PAGES) {
     app.get(page.chemin, async (c) => {
       const session = await d.identite.session(c.req.raw.headers);
-      if (!session) return c.redirect('/bienvenue', 303);
+      // Avec un annuaire, droit à la connexion : qui y est déjà connecté ne voit rien passer.
+      if (!session) return c.redirect(d.identite.mode === 'oidc' && c.req.method === 'GET' ? '/connexion' : '/bienvenue', 303);
+      await connaitre(c, session);
       if (!ouvert(page, session)) return c.notFound();
       const vue = await page.rendre(visite(c, session, {}));
       const flash = flashs.get(session.id);
       flashs.delete(session.id);
-      return rendre(c, { ...vue, nom: session.compte.nom, flash });
+      const nom = session.compte.nom === NOM_PROVISOIRE ? textesDe(c).commun.administrateur : session.compte.nom;
+      return rendre(c, { ...vue, nom, flash });
     });
   }
   for (const action of ACTIONS) {
     app.post(action.chemin, async (c) => {
       const session = await d.identite.session(c.req.raw.headers);
-      if (!session) return souci(c, 'Reconnectez-vous.', 403);
+      if (!session) return souci(c, textesDe(c).commun.reconnectez, 403);
+      await connaitre(c, session);
       const champs = await c.req.parseBody({ all: true });
       const recu = champs['csrf'];
-      if (typeof recu !== 'string' || !memeJeton(recu, jetonCsrf(d.identite.cleCsrf, session.id))) return souci(c, 'Cette page a expiré. Rechargez-la.', 403);
+      if (typeof recu !== 'string' || !memeJeton(recu, jetonCsrf(d.identite.cleCsrf, session.id))) return souci(c, textesDe(c).commun.expiree, 403);
       if (!ouvert(action, session)) return c.notFound();
       return c.redirect(await action.faire(visite(c, session, champs)), 303);
     });

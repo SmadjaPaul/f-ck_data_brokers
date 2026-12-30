@@ -1,6 +1,6 @@
 /*
  * Essai dans un vrai navigateur, hors de la suite npm : il lui faut Playwright et Chromium, installés à part.
- *   npx tsx outils/navigateur.ts [dossier-des-captures]
+ *   npx tsx outils/navigateur.ts [dossier-des-captures] [langue : fr par défaut, en…]
  * Clé d'accès de bout en bout (authentificateur virtuel), connexion par un faux annuaire, puis chaque écran.
  */
 import { mkdirSync } from 'node:fs';
@@ -9,6 +9,7 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { serve } from '@hono/node-server';
 import { creer } from '../src/identite/jetons.js';
+import { estLangue, LANGUES } from '../src/langues/index.js';
 import { banc, type Banc } from '../tests/banc.js';
 import { COURTIERS } from '../tests/outils.js';
 
@@ -26,7 +27,11 @@ interface Contexte { newPage(): Promise<Page>; newCDPSession(p: Page): Promise<{
 interface Navigateur { newContext(o?: object): Promise<Contexte>; close(): Promise<void> }
 const { chromium } = createRequire(import.meta.url)('playwright') as { chromium: { launch(o?: object): Promise<Navigateur> } };
 
-const captures = process.argv[2];
+const [captures, langue = 'fr'] = process.argv.slice(2);
+if (!estLangue(langue)) throw new Error(`langue inconnue : ${langue}`);
+const t = LANGUES[langue];
+/** Les apostrophes droites sont échappées dans la page. */
+const contient = async (page: Page, texte: string) => (await page.content()).replaceAll('&#39;', "'").includes(texte);
 const portLibre = () => new Promise<number>((ok) => { const s = createServer(); s.listen(0, () => { const { port } = s.address() as { port: number }; s.close(() => ok(port)); }); });
 const exiger = (vrai: boolean, quoi: string) => { if (!vrai) throw new Error(`raté : ${quoi}`); console.log(`ok  ${quoi}`); };
 
@@ -41,7 +46,7 @@ async function servir(env: Record<string, string>): Promise<{ b: Banc; url: stri
 const navigateur = await chromium.launch();
 const erreurs: string[] = [];
 async function ouvrir(): Promise<{ contexte: Contexte; page: Page }> {
-  const contexte = await navigateur.newContext({ viewport: { width: 390, height: 844 }, locale: 'fr-FR' });
+  const contexte = await navigateur.newContext({ viewport: { width: 390, height: 844 }, locale: t.commun.locale });
   const page = await contexte.newPage();
   page.on('console', (m) => { if (m.type() === 'error') erreurs.push(`${page.url()} : ${m.text()}`); });
   return { contexte, page };
@@ -85,7 +90,7 @@ try {
   await chef.page.goto(lien);
   await chef.page.click('[data-geste=creer]');
   await chef.page.waitForURL(cles.url + '/');
-  exiger((await chef.page.content()).includes('Présentez-vous'), 'premier administrateur créé avec une clé');
+  exiger(await contient(chef.page, t.maison.profil.titre), 'premier administrateur créé avec une clé');
   await chef.page.goto(cles.url + '/admin');
   await chef.page.fill('#nom', 'Camille Exemple');
   await chef.page.click('form[action="/admin/inviter"] button');
@@ -106,7 +111,7 @@ try {
   await authentificateur(cdp);
   await chef.page.click('[data-geste=ajouter]');
   await chef.page.waitForURL(cles.url + '/reglages');
-  exiger((await chef.page.content()).includes('Retirer'), 'seconde clé ajoutée');
+  exiger(await contient(chef.page, t.reglages.retirer), 'seconde clé ajoutée');
   const invitee = await ouvrir();
   await authentificateur(await invitee.contexte.newCDPSession(invitee.page));
   await invitee.page.goto(invitation);
@@ -132,7 +137,7 @@ try {
   await page.fill('#nom', 'Camille Exemple');
   await page.click('form[action="/profil"] button');
   await page.waitForURL(s.url + '/');
-  exiger((await page.content()).includes('Profil enregistré'), 'formulaire accepté (Origin et jeton d’un vrai navigateur)');
+  exiger(await contient(page, t.reglages.profil.enregistre), 'formulaire accepté (Origin et jeton d’un vrai navigateur)');
   await photographier(page, s.url, '03-messagerie', '/messagerie');
   await page.goto(s.url + '/messagerie');
   await page.fill('#motDePasse', 'mot de passe');

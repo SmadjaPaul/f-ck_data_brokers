@@ -168,3 +168,15 @@ describe('courrier hostile', () => {
     }), { numRuns: 150 });
   });
 });
+
+describe('effacement partiel', () => {
+  it.each([
+    'Votre adresse a été supprimée de notre liste de diffusion.', 'Vos données ont été supprimées de notre base marketing.', 'We have removed your data from our newsletter.', 'Your information has been removed from our mailing list.',
+    'Vos données ont été supprimées. Nous conservons vos données de facturation.', 'Your data has been deleted. We retain your billing records for tax purposes.', 'Nous avons supprimé votre compte client. Vos factures sont conservées dix ans.',
+  ])('ne clôt rien : %s', (texte) => { expect(lireReponse(texte)).toBe('autre'); });
+  it.each(['Vos données ont été supprimées de nos bases.', 'Your data has been deleted from our systems.', 'Vos données ont été supprimées. Nous ne conservons aucune copie.'])('clôt encore : %s', (texte) => { expect(lireReponse(texte)).toBe('effacee'); });
+  it('un simple retard de remise n’est pas un échec', () => {
+    expect(lireReponse('Delivery Status Notification (Delay)\n\nThe server will retry for 46 more hours.')).not.toBe('rebond');
+    expect(lireReponse('Delivery Status Notification (Failure)')).toBe('rebond');
+  });
+});
