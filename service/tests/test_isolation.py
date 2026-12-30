@@ -62,7 +62,7 @@ class Voisins(Essai):
                 with espionner('get'), espionner('getlist'):
                     reponse = self.b.n.poster(concret(chemin, self.a.valeurs), champs)
                 self.assertNotIn(reponse.status_code, (401, 403, 404, 405, 500), 'l’action n’a pas été jouée')
-                self.assertLessEqual(lus, {'csrf', *champs}, 'champ nouveau : déclarez-le dans CHAMPS (soutien.py)')
+                self.assertEqual(sorted(lus - {'csrf', *champs}), [], 'champ nouveau : déclarez-le dans CHAMPS (soutien.py)')
                 self.attendre()
         self.assertEqual(self.photo('camille'), avant)
         self.assertNotIn('camille@example.com', [str(m['From']) for m in self.messagerie.recus[partis:]])

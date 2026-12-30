@@ -2,40 +2,34 @@
 
 from __future__ import annotations
 
-import re
+import json
 import time
 
-from soutien import Agent, Essai
+from soutien import Essai
+
+from famille import courtiers
 
 
 class Escalade(Essai):
     def setUp(self) -> None:
         super().setUp()
-        self.n = self.navigateur()
-        self.n.remplir_profil()
-        self.relier(self.n)
-        self.n.faire('/preparer')
-        lettre = self.lettres(self.n)[0]
+        self.n = self.personne(boite=True, lettres=True)
+        lettre = self.des_lettres(self.n, 1)[0]
         self.ref = lettre.split('|')[0]
-        self.n.faire('/envois/confirmer', {'lettre': lettre, 'relu': '1'})
-        self.lancer('envoi')
+        self.confirmer(self.n, [lettre])
+        self.lancer(self.n)
         self.premiere = self.messagerie.recus[0]
-
-    def lancer(self, operation: str) -> None:
-        self.n.faire('/lancer', {'operation': operation})
-        self.attendre()
 
     def test_preuves_puis_recommande_puis_plainte(self) -> None:
         self.messagerie.repondre('camille@example.com', self.premiere, 'Bonjour,\n\nVos données ont été supprimées.\n\nCordialement')
-        self.lancer('lecture')
+        self.lancer(self.n, 'lecture')
         self.assertIn('Demander des preuves', self.n.lire('/demandes/' + self.ref))
-        jeton = re.search(r'fam_[\w-]+', self.n.faire('/agents', {'nom': 'essai', 'niveau': 'lire preparer'})).group(0)  # type: ignore[union-attr]
-        Agent(self.service, jeton).appeler('demander_preuves', ref=self.ref)  # un agent prépare
-        self.lancer('envoi')
+        self.agent(self.n).appeler('demander_preuves', ref=self.ref)  # un agent prépare
+        self.lancer(self.n)
         self.assertEqual(len(self.messagerie.recus), 1)  # rien ne part sans la personne
         lettre = next(v for v in self.lettres(self.n) if v.startswith(self.ref + '|preuves|'))
         self.n.faire('/envois/confirmer', {'lettre': lettre, 'relu': '1'})
-        self.lancer('envoi')
+        self.lancer(self.n)
         texte = self.messagerie.recus[1].get_content()
         self.assertIn('sauvegardes', texte)
         self.assertIn('article 19', texte)
@@ -59,22 +53,31 @@ class Escalade(Essai):
 
     def test_une_reponse_aux_preuves_arrete_l_escalade(self) -> None:
         self.messagerie.repondre('camille@example.com', self.premiere, 'Vos données ont été supprimées.')
-        self.lancer('lecture')
+        self.lancer(self.n, 'lecture')
         self.n.faire(f'/demandes/{self.ref}/preuves')
         self.n.faire('/envois/confirmer', {'lettre': next(v for v in self.lettres(self.n) if '|preuves|' in v), 'relu': '1'})
-        self.lancer('envoi')
+        self.lancer(self.n)
         self.vieillir('camille', 32)
         self.messagerie.repondre('camille@example.com', self.messagerie.recus[1], 'Effacement fait le 3 mars. Sauvegardes purgées le 3 avril. Aucun destinataire.')
-        self.lancer('lecture')
+        self.lancer(self.n, 'lecture')
         self.assertIn('trop tôt', self.n.lire(f'/demandes/{self.ref}/plainte'))
 
+    def sanctionnee(self) -> tuple[dict[str, str], str]:
+        """Une société sanctionnée à qui écrire, prise dans les données livrées : sa sanction et la référence de sa demande."""
+        sanctions = json.loads(courtiers.SANCTIONS.read_text(encoding='utf-8'))['sanctions']
+        for trouvee in (c for s in sanctions for d in s['domaines'] for c in self.actions().chercher(d.split('.')[0])['courtiers'] if c['sanction']):
+            self.n.faire('/preparer', {'cle': trouvee['cle']})
+            demandes = [d for d in self.actions().etat()['demandes'] if d['cle'] == trouvee['cle'] and d['code_etat'] == 'draft' and d['ref'] != self.ref]
+            if demandes:
+                return trouvee['sanction'], demandes[0]['ref']
+        self.fail('aucune société sanctionnée à qui écrire dans les listes livrées')
+
     def test_societe_deja_sanctionnee(self) -> None:
-        self.n.faire('/preparer', {'cle': 'more-kaspr'})
-        lettre = next(v for v in self.lettres(self.n) if v.split('|')[0] != self.ref and 'Kaspr' in self.n.lire('/demandes/' + v.split('|')[0]))
-        ref = lettre.split('|')[0]
-        self.assertIn('Déjà sanctionnée (CNIL, 2024)', self.n.lire('/demandes/' + ref))
-        self.n.faire('/envois/confirmer', {'lettre': lettre, 'relu': '1'})
-        self.lancer('envoi')
+        sanction, ref = self.sanctionnee()
+        for attendu in (sanction['autorite'], sanction['date'][:4]):
+            self.assertIn(attendu, self.n.lire('/demandes/' + ref))
+        self.confirmer(self.n, [next(v for v in self.lettres(self.n) if v.startswith(ref + '|'))])
+        self.lancer(self.n)
         self.assertNotIn('Passer aux grands moyens', self.n.lire('/demandes/' + ref))  # le délai d'un mois vaut aussi pour elle
         self.vieillir('camille', 32)
         page = self.n.lire('/demandes/' + ref)
@@ -83,7 +86,7 @@ class Escalade(Essai):
 
     def test_nouveau_tour_apres_six_mois(self) -> None:
         self.messagerie.repondre('camille@example.com', self.premiere, 'Vos données ont été supprimées.')
-        self.lancer('lecture')
+        self.lancer(self.n, 'lecture')
         avant = len(self.lettres(self.n))
         self.service.planificateur.passer()
         self.assertEqual(len(self.lettres(self.n)), avant)

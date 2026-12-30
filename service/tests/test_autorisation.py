@@ -2,63 +2,20 @@
 
 from __future__ import annotations
 
-import base64
-import hashlib
 import html
 import re
-import secrets
 import time
 from typing import Any
-from urllib.parse import parse_qs, urlsplit
-
-import httpx
-from soutien import URL, Agent, Essai, Navigateur
+from soutien import RESSOURCE, RETOUR, URL, Agent, Client, Essai, Navigateur, champ, parametres
 from starlette.testclient import TestClient
 
 from famille.config import CLAUDE, ConfigInvalide, charger
 from famille.mcp import OUTILS
 
-RETOUR = CLAUDE[0]
-RESSOURCE = URL + '/mcp'
-ECRITURES = [nom for nom, outil in OUTILS.items() if not outil[3]]
-
-
-class Client:
-    """Un agent : il s'inscrit, envoie la personne à la page d'accord, puis échange le code."""
-
-    def __init__(self, essai: Essai, retour: str = RETOUR, nom: str = 'Claude') -> None:
-        self.web, self.retour = TestClient(essai.service.public, base_url=URL, follow_redirects=False), retour
-        self.inscription = self.web.post('/oauth/inscrire', json={'client_name': nom, 'redirect_uris': [retour]})
-        self.id = self.inscription.json().get('client_id', '')
-        self.verifieur = secrets.token_urlsafe(48)
-
-    def demande(self, **autres: str) -> dict[str, str]:
-        defi = base64.urlsafe_b64encode(hashlib.sha256(self.verifieur.encode()).digest()).rstrip(b'=').decode()
-        champs = {'response_type': 'code', 'client_id': self.id, 'redirect_uri': self.retour, 'code_challenge': defi, 'code_challenge_method': 'S256',
-                  'resource': RESSOURCE, 'state': 'etat-1', 'scope': 'lire preparer', **autres}
-        return {c: v for c, v in champs.items() if v}
-
-    def code(self, n: Navigateur, niveau: str = 'lire preparer') -> str:
-        reponse = n.poster('/oauth/autoriser', {**self.demande(), 'niveau': niveau, 'choix': 'oui'})
-        return parametres(reponse)['code']
-
-    def echanger(self, code: str, **autres: str) -> httpx.Response:
-        return self.web.post('/oauth/jeton', data={'grant_type': 'authorization_code', 'client_id': self.id, 'code': code, 'redirect_uri': self.retour,
-                                                   'code_verifier': self.verifieur, 'resource': RESSOURCE, **autres})
-
-    def renouveler(self, jeton: str) -> httpx.Response:
-        return self.web.post('/oauth/jeton', data={'grant_type': 'refresh_token', 'client_id': self.id, 'refresh_token': jeton, 'resource': RESSOURCE})
-
-
-def parametres(reponse: httpx.Response) -> dict[str, str]:
-    return {c: v[0] for c, v in parse_qs(urlsplit(reponse.headers['location']).query).items()}
-
-
 class Autorisations(Essai):
     def setUp(self) -> None:
         super().setUp()
-        self.n = self.navigateur()
-        self.n.remplir_profil()
+        self.n = self.personne()
         # La limite de débit a son propre test ; ailleurs elle ne doit pas répondre à la place de ce qu'on vérifie.
         self.service.autorisation.LIMITES = dict.fromkeys(self.service.autorisation.LIMITES, 10_000)
 
@@ -112,15 +69,14 @@ class Autorisations(Essai):
         page_agents = self.n.lire('/agents')
         self.assertIn('Regarder et préparer · claude.ai', page_agents)
         self.assertNotIn('Leurs derniers gestes', page_agents)
-        cle = next(iter(re.findall(r'name="cle" value="([^"]+)"', self.n.lire('/courtiers?q=mediaposte'))))
+        cle = self.courtiers()[0]['cle']
         Agent(self.service, suite['access_token']).appeler('ecarter', cle=cle)
         self.assertIn('Courtier écarté', self.n.lire('/agents'))
 
     def test_deux_personnes(self) -> None:
-        d = self.navigateur('dominique', 'Dominique Modele')
-        d.remplir_profil()
+        d = self.personne('dominique', 'Dominique Modele')
         (_, a), (_, b) = self.relie(), self.relie(n=d)
-        cle = next(iter(re.findall(r'name="cle" value="([^"]+)"', self.n.lire('/courtiers?q=mediaposte'))))
+        cle = self.courtiers()[0]['cle']
         self.n.faire('/preparer', {'cle': cle})
         ref = self.lettres(self.n)[0].split('|')[0]
         self.assertIn('Camille', Agent(self.service, a['access_token']).appeler('lire_demande', ref=ref)['corps'])
@@ -131,7 +87,7 @@ class Autorisations(Essai):
         client_a, client_b = Client(self), Client(self)
         code = client_a.code(self.n)
         self.assertEqual(client_b.echanger(code, code_verifier=client_a.verifieur).json(), {'error': 'invalid_grant'})
-        accord = re.search(r'name="accord" value="([^"]+)"', self.n.lire('/agents')).group(1)  # type: ignore[union-attr]
+        accord = champ(self.n.lire('/agents'), 'accord')
         d.faire('/agents/couper', {'accord': accord})
         self.assertEqual(self.ouvre(a['access_token']), 200)
 
@@ -171,14 +127,6 @@ class Autorisations(Essai):
         self.service.comptes.base.execute('UPDATE codes SET expire = expire - 61')
         self.assertEqual(client.echanger(code).json(), {'error': 'invalid_grant'})
 
-    def test_accord_forge(self) -> None:
-        champs = {**Client(self).demande(), 'choix': 'oui'}
-        self.assertEqual(self.n.poster('/oauth/autoriser', {**champs, 'csrf': 'faux'}).status_code, 403)
-        self.assertEqual(self.n.poster('/oauth/autoriser', champs, headers={'origin': 'https://pirate.example.net'}).status_code, 403)
-        sans = TestClient(self.service.public, base_url=URL, follow_redirects=False)
-        self.assertEqual(sans.post('/oauth/autoriser', data=champs).status_code, 401)
-        self.assertEqual(self.service.comptes.base.execute('SELECT count(*) FROM accords').fetchone()[0], 0)
-
     def test_nom_de_client_non_fiable(self) -> None:
         client = Client(self, nom='<script>alert(1)</script>\u202e' + 'x' * 500)
         nom = client.inscription.json()['client_name']
@@ -213,20 +161,9 @@ class Autorisations(Essai):
         self.assertEqual(client.renouveler(jetons['refresh_token']).json(), {'error': 'invalid_grant'})
 
     def test_regarder_seulement(self) -> None:
+        """Les refus outil par outil sont dans test_catalogues : ici, le niveau que l'accord porte."""
         _, jetons = self.relie('lire')
         self.assertEqual(jetons['scope'], 'lire')
-        jeton_fam = re.search(r'fam_[\w-]+', self.n.faire('/agents', {'nom': 'essai', 'niveau': 'lire'})).group(0)  # type: ignore[union-attr]
-        for jeton in (jetons['access_token'], jeton_fam):
-            agent = Agent(self.service, jeton)
-            noms = {o['name'] for o in agent.brut('tools/list').json()['result']['tools']}
-            self.assertEqual(noms, set(OUTILS) - set(ECRITURES))
-            self.assertLessEqual({'lire_reponses', 'envoyer_confirmes', 'analyser_radar', 'preparer'}, set(ECRITURES))
-            for nom in ECRITURES:
-                reponse = agent.brut('tools/call', {'name': nom, 'arguments': {}})
-                self.assertEqual(reponse.status_code, 403, nom)
-                self.assertIn('error="insufficient_scope"', reponse.headers['www-authenticate'])
-            self.assertTrue(agent.appeler('etat'))
-        self.assertFalse([n for n in OUTILS if 'confirmer' == n or n.startswith('confirmer_')])
         client = Client(self)  # qui ne demande que « lire » ne peut pas recevoir plus
         accord = self.n.poster('/oauth/autoriser', {**client.demande(scope='lire'), 'niveau': 'lire preparer', 'choix': 'oui'})
         self.assertEqual(client.echanger(parametres(accord)['code']).json()['scope'], 'lire')
@@ -238,7 +175,7 @@ class Autorisations(Essai):
         self.assertEqual(client.web.post('/oauth/revoquer', data={'client_id': client.id, 'token': a['refresh_token']}).status_code, 200)
         self.assertEqual(self.ouvre(a['access_token']), 401)
         client, b = self.relie()
-        self.n.faire('/agents/couper', {'accord': re.search(r'name="accord" value="([^"]+)"', self.n.lire('/agents')).group(1)})  # type: ignore[union-attr]
+        self.n.faire('/agents/couper', {'accord': champ(self.n.lire('/agents'), 'accord')})
         self.assertEqual(self.ouvre(b['access_token']), 401)
         self.assertEqual(client.renouveler(b['refresh_token']).json(), {'error': 'invalid_grant'})
         client, c = self.relie()
@@ -283,11 +220,11 @@ class Autorisations(Essai):
         self.assertEqual(self.ouvre(self.emetteur.signer({'aud': RESSOURCE, 'sub': 'camille'})), 401)
 
     def test_jeton_sans_niveau_ne_fait_que_regarder(self) -> None:
-        jeton = re.search(r'fam_[\w-]+', self.n.faire('/agents', {'nom': 'essai'})).group(0)  # type: ignore[union-attr]
+        jeton = self.jeton(self.n, '')
         self.assertEqual(self.service.comptes.agent(jeton)[2], 'lire')  # type: ignore[index]
 
     def test_ancienne_base(self) -> None:
-        jeton = re.search(r'fam_[\w-]+', self.n.faire('/agents', {'nom': 'essai', 'niveau': 'lire preparer'})).group(0)  # type: ignore[union-attr]
+        jeton = self.jeton(self.n)
         self.service.comptes.base.execute('ALTER TABLE jetons DROP COLUMN portee')
         self.demarrer()
         self.assertEqual(len(Agent(self.service, jeton).brut('tools/list').json()['result']['tools']), len(OUTILS))

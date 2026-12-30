@@ -4,7 +4,6 @@ Rien n'est recopié : les listes sont lues dans le code. Ce qui ne suit pas la r
 
 from __future__ import annotations
 
-import html
 import inspect
 import json
 import re
@@ -20,25 +19,17 @@ from famille import bouclier, courtiers, fiches, mcp, web
 from famille.actions import Actions
 from famille.erreurs import Interdit
 from famille.radar import service
-from soutien import ARGUMENTS, NIVEAU_PLEIN, URL, Essai, arguments, concret
+from soutien import ARGUMENTS, NIVEAU_PLEIN, SIGLES, URL, Agent, Client, Essai, arguments, concret, visible
 
 # Les routes qui répondent sans session : l'entrée, et ce qui n'a rien de personnel.
 PUBLIQUES = {'/connexion': 'entrée', '/retour': 'entrée', '/oauth/autoriser': 'vérifie la demande avant la connexion', '/.well-known/oauth-authorization-server': 'découverte',
              '/.well-known/oauth-protected-resource': 'découverte', '/.well-known/oauth-protected-resource/mcp': 'découverte'}
 # Les envois sans formulaire : un programme s'y présente avec son propre secret, jamais avec le cookie de la personne.
 MACHINES = {'/mcp': 'jeton porteur', '/oauth/inscrire': 'inscription ouverte (RFC 7591)', '/oauth/jeton': 'code ou jeton de renouvellement', '/oauth/revoquer': 'jeton à révoquer'}
-SIGLES = re.compile(r'\b(SMTP|IMAP|RGPD|MCP|CNIL)\b')
 # Pages qui nomment un sigle à dessein, hors d'un <details>.
 SIGLES_PERMIS = {'/demandes/{ref}/plainte': 'la plainte part à la CNIL, nommée en toutes lettres', '/demandes/{ref}/recommande': 'idem, dans le texte à poster',
                  '/courtiers/{cle}': 'parades et sources parlent de la CNIL', '/messagerie': 'les noms des serveurs à recopier',
                  '/radar/{constat:int}/lettre': 'le texte à envoyer au site cite la loi'}
-
-
-def visible(page: str) -> str:
-    """Ce qui se lit sans rien déplier."""
-    while (court := re.sub(r'<details(?:(?!<details).)*?</details>', '', page, flags=re.S)) != page:
-        page = court
-    return html.unescape(re.sub(r'<[^>]+>', ' ', page))
 
 
 class Routes(Essai):
@@ -111,17 +102,20 @@ class Niveaux(Essai):
         self.lectures = {nom for nom, outil in mcp.OUTILS.items() if outil[3]}
 
     def test_regarder_refuse_tout_outil_de_preparation(self) -> None:
-        agent = self.agent(self.a.n, 'lire')
-        self.assertEqual({o['name'] for o in agent.brut('tools/list').json()['result']['tools']}, self.lectures)
-        avant, partis = self.photo('camille'), len(self.messagerie.recus)
-        for nom in set(mcp.OUTILS) - self.lectures:
-            with self.subTest(nom):
-                reponse = agent.brut('tools/call', {'name': nom, 'arguments': arguments(nom, self.valeurs)})
-                self.assertEqual(reponse.status_code, 403)
-                self.assertIn('error="insufficient_scope"', reponse.headers['www-authenticate'])
-        self.attendre()
-        self.assertEqual((self.photo('camille'), len(self.messagerie.recus)), (avant, partis))
-        self.assertTrue(agent.appeler('etat'))
+        """Que l'agent soit entré par un jeton collé ou par OAuth."""
+        client = Client(self)
+        par_oauth = Agent(self.service, client.echanger(client.code(self.a.n, 'lire')).json()['access_token'])
+        for entree, agent in (('jeton', self.agent(self.a.n, 'lire')), ('oauth', par_oauth)):
+            self.assertEqual({o['name'] for o in agent.brut('tools/list').json()['result']['tools']}, self.lectures)
+            avant, partis = self.photo('camille'), len(self.messagerie.recus)
+            for nom in set(mcp.OUTILS) - self.lectures:
+                with self.subTest(nom, entree=entree):
+                    reponse = agent.brut('tools/call', {'name': nom, 'arguments': arguments(nom, self.valeurs)})
+                    self.assertEqual(reponse.status_code, 403)
+                    self.assertIn('error="insufficient_scope"', reponse.headers['www-authenticate'])
+            self.attendre()
+            self.assertEqual((self.photo('camille'), len(self.messagerie.recus)), (avant, partis))
+            self.assertTrue(agent.appeler('etat'))
 
     def test_un_outil_de_lecture_ne_change_rien(self) -> None:
         avant, partis = self.photo('camille'), len(self.messagerie.recus)

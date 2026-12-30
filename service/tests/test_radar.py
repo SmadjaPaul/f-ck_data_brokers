@@ -9,8 +9,9 @@ from typing import Any
 from unittest import mock
 
 import httpx
-from soutien import PASSE, Agent, Essai
+from soutien import PASSE, Essai, champ, champs
 
+from famille import fiches
 from famille.radar import service, sources
 from famille.radar.sources import Cible, Constat
 
@@ -53,9 +54,9 @@ class Radar(Essai):
             d.base.execute('UPDATE analyses SET quand = quand - ?', (avance,))
             return service.analyser(d, self.config)
 
-    def surveiller(self, genre: str, **champs: str) -> str:
-        page = self.n.faire('/radar/ajouter', {'genre': genre, **champs})
-        numero = re.findall(r'name="surveille" value="(\d+)"', page)
+    def surveiller(self, genre: str, **saisie: str) -> str:
+        page = self.n.faire('/radar/ajouter', {'genre': genre, **saisie})
+        numero = champs(page, 'surveille')
         return numero[-1] if numero else page
 
     def test_rien_sans_preuve_ni_accord(self) -> None:
@@ -91,8 +92,7 @@ class Radar(Essai):
         self.attendre()
         self.assertEqual([c['etape'] for c in self.constats()], ['trier', 'trier'])
         deux, une = self.constats()
-        jeton = re.search(r'fam_[\w-]+', self.n.faire('/agents', {'nom': 'essai', 'niveau': 'lire preparer'})).group(0)  # type: ignore[union-attr]
-        agent = Agent(self.service, jeton)
+        agent = self.agent(self.n)
         with self.assertRaisesRegex(AssertionError, 'n’a pas encore dit'):
             agent.appeler('conseiller', constat=deux['id'], choix='effacer', motif='x')
         self.n.faire('/radar/trier', {'constat': une['id'], 'tri': 'homonyme'})
@@ -129,8 +129,7 @@ class Radar(Essai):
         self.assertEqual(self.analyser()['analyses'], 0)  # pas deux analyses dans la même heure
 
     def test_page_signalee_par_un_agent(self) -> None:
-        jeton = re.search(r'fam_[\w-]+', self.n.faire('/agents', {'nom': 'essai', 'niveau': 'lire preparer'})).group(0)  # type: ignore[union-attr]
-        Agent(self.service, jeton).appeler('signaler_page', url='https://forum.example.org/42', titre='Un sujet', contenus=['telephone'])
+        self.agent(self.n).appeler('signaler_page', url='https://forum.example.org/42', titre='Un sujet', contenus=['telephone'])
         page, c = self.n.lire('/radar'), self.constats()[0]
         self.assertEqual(c['etape'], 'trier')  # l'agent trouve, la personne dit si c'est elle
         self.assertIn('Signalée par votre agent essai', page)
@@ -143,7 +142,8 @@ class Radar(Essai):
 
     def test_page_signalee_chez_un_courtier_connu(self) -> None:
         self.n.remplir_profil()
-        self.assertIn('Page ajoutée', self.n.faire('/radar/signaler', {'url': 'https://www.mediaposte.fr/fiche/1', 'titre': 'Ma fiche', 'contenu': ['adresse', 'telephone']}))
+        domaine = self.actions().fiche_courtier(self.courtier_par_mail())['domaine']
+        self.assertIn('Page ajoutée', self.n.faire('/radar/signaler', {'url': f'https://www.{domaine}/fiche/1', 'titre': 'Ma fiche', 'contenu': ['adresse', 'telephone']}))
         c = self.constats()[0]
         self.assertEqual((c['gravite'], c['choix'], c['etape']), (3, 'demander', 'decider'))
         self.assertIn('est un courtier connu', self.n.faire('/radar/decider', {'constat': c['id'], 'choix': 'demander'}))
@@ -152,10 +152,10 @@ class Radar(Essai):
             self.assertIn('Collez l’adresse complète', self.n.faire('/radar/signaler', {'url': mauvaise, 'titre': 'x'}))
 
     def test_une_page_mene_a_la_demarche_du_site(self) -> None:
-        self.n.faire('/radar/signaler', {'url': 'https://www.pappers.fr/dirigeant/x', 'titre': 'Ma fiche', 'contenu': ['adresse']})
-        constat = re.search(r'name="constat" value="(\d+)"', self.n.lire('/radar')).group(1)  # type: ignore[union-attr]
-        self.n.faire('/radar/decider', {'constat': constat, 'choix': 'demander'})
-        self.assertIn('/courtiers/site-pappers.fr', self.n.lire('/radar'))
+        domaine = next(iter(fiches.catalogue()))  # n'importe quel site dont on connaît la démarche
+        self.n.faire('/radar/signaler', {'url': f'https://www.{domaine}/dirigeant/x', 'titre': 'Ma fiche', 'contenu': ['adresse']})
+        self.n.faire('/radar/decider', {'constat': champ(self.n.lire('/radar'), 'constat'), 'choix': 'demander'})
+        self.assertIn('/courtiers/' + fiches.SITE + fiches.fiche(domaine)['domaines'][0], self.n.lire('/radar'))
 
 
 class Codes(Essai):
@@ -170,7 +170,7 @@ class Codes(Essai):
     def test_code(self) -> None:
         n = self.navigateur()
         page = n.faire('/radar/ajouter', {'genre': 'courriel', 'valeur': 'Autre@Example.org'})
-        numero = re.search(r'name="surveille" value="(\d+)"', page).group(1)  # type: ignore[union-attr]
+        numero = champ(page, 'surveille')
         lettre = self.messagerie.recus[0]
         self.assertEqual(str(lettre['To']), 'autre@example.org')
         code = re.search(r'\d{8}', lettre.get_content()).group(0)  # type: ignore[union-attr]

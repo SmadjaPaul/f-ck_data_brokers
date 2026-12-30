@@ -60,10 +60,10 @@ CHAMPS = {'relu': '1', 'professionnels': '1', 'retablir': '', 'obstacle': 'autre
           'niveau': 'lire', 'neuve': '1', 'definitif': '1', 'plafond': '3', 'relances_auto': '1', 'pause': '', 'mot': 'supprimer', 'choix': 'garder', 'genre': 'courriel', 'valeur': 'x@example.com',
           'naissance': '1985-07', 'code': '0', 'traite': '1', 'url': 'https://forum.example.org/x', 'titre': 'x', 'contenu': 'photo', 'tri': 'homonyme', 'courriel': 'x@example.com', 'autres': '',
           'ville': 'Lyon', 'pays': '', 'lieu': 'france', 'reponse_seule': '', 'cle': '', 'ref': '', 'libelle': 'request', 'lettre': '', 'note': '1', 'envoi': '1', 'reponse': '1', 'surveille': '1',
-          'jeton': '', 'accord': '0', 'constat': '1'}
+          'jeton': '', 'accord': '0', 'constat': '1', 'service': 'Boutique', 'pivot': 'pseudo', 'sorte': 'libre', 'fil': '1', 'etat': 'change'}
 ARGUMENTS: dict[str, Any] = {'ref': 'req-00000000', 'cle': 'inconnu', 'texte': 'constat', 'obstacle': 'autre', 'source': '', 'nom': 'Dominique Modele', 'courriel': 'dominique@example.com',
                              'autres': '', 'ville': 'Lyon', 'pays': '', 'lieu': 'france', 'cles': [], 'professionnels': False, 'retablir': False, 'url': 'https://forum.example.org/x',
-                             'titre': 'x', 'contenus': ['photo'], 'constat': 1, 'choix': 'garder', 'motif': 'Un motif.'}
+                             'titre': 'x', 'contenus': ['photo'], 'constat': 1, 'choix': 'garder', 'motif': 'Un motif.', 'fil': 1}
 
 
 def concret(chemin: str, valeurs: dict[str, str]) -> str:
@@ -98,6 +98,16 @@ class Habitant:
     def secrets(self) -> tuple[str, ...]:
         """Ce qui ne doit apparaître chez personne d'autre."""
         return self.n.personne['name'].split()[0].lower(), self.n.personne['email'], MARQUES[self.sujet][0], PASSE
+
+
+SIGLES = re.compile(r'\b(SMTP|IMAP|RGPD|MCP|CNIL)\b')
+
+
+def visible(page: str) -> str:
+    """Ce qui se lit sans rien déplier."""
+    while (court := re.sub(r'<details(?:(?!<details).)*?</details>', '', page, flags=re.S)) != page:
+        page = court
+    return html.unescape(re.sub(r'<[^>]+>', ' ', page))
 
 
 def champs(page: str, nom: str) -> list[str]:
@@ -421,7 +431,7 @@ class Essai(unittest.TestCase):
         self.attendre()
 
     def habitant(self, sujet: str = 'camille', nom: str = 'Camille Exemple') -> Habitant:
-        """Profil, boîte, lettres préparées, une partie, une confirmée, une réponse lue, des notes, une surveillance, une page au radar, deux agents."""
+        """Profil, boîte, lettres préparées, une partie, une confirmée, une réponse lue, des notes, une surveillance, une page au radar, un fil, deux agents."""
         n = self.personne(sujet, nom, boite=True, lettres=True)
         privee, commune = MARQUES[sujet]
         self.confirmer(n, self.lettres(n)[:1])
@@ -439,14 +449,27 @@ class Essai(unittest.TestCase):
         self.confirmer(n, [lettre])
         surveille = champ(n.faire('/radar/ajouter', {'genre': 'courriel', 'valeur': n.personne['email']}), 'surveille')
         n.faire('/radar/signaler', {'url': 'https://forum.example.org/' + privee, 'titre': 'Page ' + privee, 'contenu': 'photo'})
+        n.faire('/pivots/ajouter', {'service': 'Forum ' + privee, 'pivot': 'pseudo', 'sorte': 'libre'})
         agent = self.agent(n, nom='agent ' + privee)
         client = Client(self)
         client.echanger(client.code(n))
         page = n.lire('/agents')
         valeurs = {'ref': ref, 'cle': cle, 'note': note, 'lettre': lettre, 'libelle': 'request', 'surveille': surveille,
                    'constat': str(self.actions(sujet).radar()['constats'][0]['id']), 'jeton': champ(page, 'jeton'), 'accord': champ(page, 'accord'),
-                   'reponse': '1', 'envoi': '1', 'courriel': n.personne['email']}
+                   'reponse': '1', 'envoi': '1', 'fil': '1', 'courriel': n.personne['email']}
         return Habitant(sujet, n, agent, valeurs)
+
+    def des_lettres(self, n: Navigateur, combien: int) -> list[str]:
+        """Les premières lettres à confirmer ; le dit clairement si les listes livrées n'en donnent plus assez."""
+        lettres = self.lettres(n)
+        self.assertGreaterEqual(len(lettres), combien, f'ce test demande {combien} lettres à confirmer')
+        return lettres[:combien]
+
+    def courtier_par_mail(self, sujet: str = 'camille') -> str:
+        """Un courtier de la sélection à qui le moteur écrit par e-mail."""
+        cles = [c['cle'] for c in self.courtiers(sujet)]
+        connus = json.loads((self.dossier(sujet) / 'moteur' / 'state.json').read_text())['brokers']
+        return next(c for c in cles if connus[c].get('email'))
 
     def courtiers(self, sujet: str = 'camille') -> list[dict[str, Any]]:
         """La sélection conseillée à cette personne : les tests prennent leurs sociétés ici, sans en nommer aucune."""

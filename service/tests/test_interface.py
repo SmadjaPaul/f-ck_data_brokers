@@ -6,21 +6,12 @@ import html
 import re
 from typing import Any
 
-from soutien import Essai
+from soutien import SIGLES, Essai, visible
 
 from famille import ouvrier, web
 
-SIGLES = re.compile(r'\b(SMTP|IMAP|RGPD|MCP|CNIL)\b')
-
-
 def demande(code: str, **autres: Any) -> dict[str, Any]:
     return {'code_etat': code, 'etat': '', 'plainte_deposee_le': 0, 'plainte': '', 'envoyee_le': 0, 'en_retard': False, 'attend_confirmation': False, 'attend_envoi': False, **autres}
-
-
-def visible(page: str) -> str:
-    while (court := re.sub(r'<details(?:(?!<details).)*?</details>', '', page, flags=re.S)) != page:
-        page = court
-    return html.unescape(re.sub(r'<[^>]+>', ' ', page))
 
 
 class Interface(Essai):
@@ -37,32 +28,33 @@ class Interface(Essai):
         n = self.navigateur()
 
         def suite() -> str:
-            return re.search(r'<section class="suite"><h2>(.*?)</h2>', n.lire('/')).group(1)  # type: ignore[union-attr]
-        self.assertEqual(suite(), 'Commencez par votre profil')
+            """La clé de l'action conseillée, après avoir vérifié que la page montre bien celle-là, et elle seule."""
+            voulue = web.prochaine_action(self.actions().etat(), self.actions().radar())
+            self.assertEqual([html.unescape(t) for t in re.findall(r'<section class="suite"><h2>(.*?)</h2>', n.lire('/'))], [voulue['titre']])
+            return voulue['cle']
+        self.assertEqual(suite(), 'profil')
         n.remplir_profil()
-        self.assertEqual(suite(), 'Reliez votre boîte mail')
+        self.assertEqual(suite(), 'boite')
         self.relier(n)
-        self.assertEqual(suite(), 'Repérez les fantômes')
+        self.assertEqual(suite(), 'reperer')
         n.faire('/preparer')
-        self.assertEqual(suite(), 'Confirmez la chasse')
+        self.assertEqual(suite(), 'confirmer')
         lettres = self.lettres(n)
         n.faire('/envois/confirmer', {'lettre': lettres, 'relu': '1'})
         for f in re.findall(r'name="ref" value="([^"]+)"', n.lire('/formulaires')):
             n.faire('/formulaires/fait', {'ref': f})
-        self.assertEqual(suite(), 'Rien à faire, la maison est calme')
+        self.assertEqual(suite(), 'rien')
         n.faire('/lancer', {'operation': 'envoi'})
         self.attendre()
         self.vieillir('camille', 32)
         ref = lettres[0].split('|')[0]
         n.faire(f'/demandes/{ref}/classer', {'issue': 'refused'})
-        self.assertEqual(suite(), 'Un fantôme coriace')
+        self.assertEqual(suite(), 'coriace')
         n.faire(f'/demandes/{ref}/classer', {'issue': 'done'})
         self.assertIn('<strong>1</strong> attrapé sur', n.lire('/'))
 
     def test_la_confirmation_reste_honnete_et_les_sigles_en_coulisses(self) -> None:
-        n = self.navigateur()
-        n.remplir_profil()
-        n.faire('/preparer')
+        n = self.personne(lettres=True)
         lettre = self.lettres(n)[0]
         ref = lettre.split('|')[0]
         nom = html.unescape(re.search(r'<h1>(.*?)</h1>', n.lire('/demandes/' + ref)).group(1))  # type: ignore[union-attr]
@@ -72,7 +64,3 @@ class Interface(Essai):
         n.faire('/radar/signaler', {'url': 'https://forum.example.org/1', 'titre': 'Une page', 'contenu': ['adresse']})
         for chemin in ('/', '/demandes', '/demandes/' + ref, '/radar'):
             self.assertIsNone(SIGLES.search(visible(n.lire(chemin))), chemin)
-
-    def test_le_navigateur_garde_l_origine_des_formulaires(self) -> None:
-        """Avec « no-referrer », un vrai navigateur envoie « Origin: null » et tous les boutons sont refusés."""
-        self.assertEqual(self.navigateur().web.get('/').headers['referrer-policy'], 'same-origin')

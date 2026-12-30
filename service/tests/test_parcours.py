@@ -13,7 +13,9 @@ class Parcours(Essai):
         page = n.faire('/preparer')
         self.assertIn('Rien n’est parti', page)
         lettres = self.lettres(n)
-        self.assertGreater(len(lettres), 10)
+        ecrites = [d for d in self.actions().etat()['demandes'] if d['code_etat'] == 'draft']
+        self.assertEqual(len(lettres), len(ecrites))  # une lettre à relire par demande écrite
+        self.assertGreaterEqual(len(lettres), 2)
 
         # Un mauvais mot de passe est refusé, et n'est jamais réaffiché.
         refus = self.relier(n, 'mauvais-secret')
@@ -22,25 +24,21 @@ class Parcours(Essai):
         self.assertIn('Messagerie reliée', self.relier(n))
 
         # Sans confirmation, « envoyer » ne fait rien partir.
-        n.faire('/lancer', {'operation': 'envoi'})
-        self.attendre()
+        self.lancer(n)
         self.assertEqual(self.messagerie.recus, [])
 
         # Deux lettres confirmées : deux lettres partent, pas une de plus.
         self.assertIn('2 lettre(s) confirmées', n.faire('/envois/confirmer', {'lettre': lettres[:2], 'relu': '1'}))
-        n.faire('/lancer', {'operation': 'envoi'})
-        self.attendre()
+        self.lancer(n)
         self.assertEqual(len(self.messagerie.recus), 2)
-        n.faire('/lancer', {'operation': 'envoi'})
-        self.attendre()
+        self.lancer(n)
         self.assertEqual(len(self.messagerie.recus), 2)
         self.assertEqual(str(self.messagerie.recus[0]['From']), 'camille@example.com')
 
         # Une réponse arrive en français ; l'autre société se tait.
         premiere, muette = self.messagerie.recus
         self.messagerie.repondre('camille@example.com', premiere, 'Bonjour,\n\nVos données ont été supprimées de nos fichiers.\n\nCordialement')
-        n.faire('/lancer', {'operation': 'lecture'})
-        self.attendre()
+        self.lancer(n, 'lecture')
         self.assertIn('dit avoir supprimé vos données', n.lire('/reponses'))
 
         # Un mois plus tard : une seule relance, seule à partir sans nouvelle confirmation.
@@ -64,9 +62,7 @@ class Parcours(Essai):
                 self.assertNotIn(PASSE.encode(), fichier.read_bytes(), fichier.name)
 
     def test_lettre_en_francais(self) -> None:
-        n = self.navigateur()
-        n.remplir_profil()
-        n.faire('/preparer')
+        n = self.personne(lettres=True)
         page = n.lire('/envois')
         self.assertIn('Demande d’accès, d’opposition et d’effacement (RGPD, articles 15, 17 et 21)', page)
         self.assertIn('Je m’oppose', page)

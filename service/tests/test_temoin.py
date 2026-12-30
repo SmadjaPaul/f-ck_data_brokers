@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import html
+import inspect
 import re
 import time
 
-from soutien import Agent, Essai
+from soutien import Essai
 
 from famille import dossier
 from famille.actions import Actions
@@ -24,25 +25,15 @@ class Temoin(Essai):
     def devenir(self, n=None) -> str:
         return (n or self.n).faire('/temoin', {'neuve': '1', 'definitif': '1'})
 
-    def lancer(self, operation: str = 'envoi') -> None:
-        self.n.faire('/lancer', {'operation': operation})
-        self.attendre()
-
-    def agent(self) -> Agent:
-        return Agent(self.service, re.search(r'fam_[\w-]+', self.n.faire('/agents', {'nom': 'essai', 'niveau': 'lire preparer'})).group(0))  # type: ignore[union-attr]
-
-    def actions(self, genre: str = 'personne') -> Actions:
-        return Actions(self.service.comptes, self.compte('camille'), genre)  # type: ignore[arg-type]
-
     def installer(self) -> None:
         self.assertIn('maintenant un témoin', self.devenir())
         self.n.faire('/profil', {'nom': 'Zébulon Tartempion', 'courriel': 'camille@example.com', 'lieu': 'france'})
         self.relier(self.n)
         self.n.faire('/preparer')
 
-    def confirmer(self, combien: int) -> list[str]:
-        lettres = self.lettres(self.n)[:combien]
-        self.n.faire('/envois/confirmer', {'lettre': lettres, 'relu': '1'})
+    def confirmer_des(self, combien: int) -> list[str]:
+        lettres = self.des_lettres(self.n, combien)
+        self.confirmer(self.n, lettres)
         return [v.split('|')[0] for v in lettres]
 
     def verdicts(self) -> dict[str, str]:
@@ -51,13 +42,13 @@ class Temoin(Essai):
     def test_reserve_a_la_personne_et_seulement_avant_tout_envoi(self) -> None:
         for genre in ('agent', 'tache'):
             with self.assertRaises(Interdit):
-                self.actions(genre).devenir_temoin()
+                self.actions(genre=genre).devenir_temoin()
         self.n.remplir_profil()
         self.relier(self.n)
         self.n.faire('/preparer')
         self.assertIn('Cochez les deux cases', self.n.faire('/temoin', {'neuve': '1'}))
-        self.confirmer(1)
-        self.lancer()
+        self.confirmer_des(1)
+        self.lancer(self.n)
         self.assertIn('déjà parties', self.devenir())
         self.assertFalse(self.actions().temoin())
 
@@ -72,12 +63,12 @@ class Temoin(Essai):
         with self.assertRaisesRegex(Souci, 'une adresse'):
             self.actions().definir_profil(nom='Zébulon Tartempion', courriel='camille@example.com', autres='c@example.org', lieu='france')
         with self.assertRaises(Interdit):
-            self.actions('agent').definir_profil(nom='Autre', courriel='camille@example.com', lieu='france')
+            self.actions(genre='agent').definir_profil(nom='Autre', courriel='camille@example.com', lieu='france')
 
     def test_la_lettre_demande_sans_rien_affirmer(self) -> None:
         self.installer()
-        self.confirmer(5)
-        self.lancer()
+        self.confirmer_des(5)
+        self.lancer(self.n)
         for lettre in self.messagerie.recus:
             tout = str(lettre['Subject']) + lettre.get_content()
             self.assertIn('camille@example.com', tout)
@@ -89,13 +80,13 @@ class Temoin(Essai):
 
     def test_verdicts_aucune_suite_et_interdictions_apres_un_mois(self) -> None:
         self.installer()
-        refs = self.confirmer(4)
-        self.lancer()
+        refs = self.confirmer_des(4)
+        self.lancer(self.n)
         recus = {re.search(r'req-[0-9a-f]{8}', str(m['Subject'])).group(0): m for m in self.messagerie.recus}  # type: ignore[union-attr]
         self.assertEqual(set(self.verdicts()[r] for r in refs), {'attente'})
         for ref, texte in zip(refs, (SUPPRIME, RIEN, PIECE)):
             self.messagerie.repondre('camille@example.com', recus[ref], texte)
-        self.lancer('lecture')
+        self.lancer(self.n, 'lecture')
         self.vieillir('camille', 32)
         self.assertEqual([self.verdicts()[r] for r in refs], ['suspecte', 'coherente', 'piece', 'silence'])
         self.assertEqual({i['label'] for i in self.actions()._moteur('vue')['file']} - {'request'}, set())
@@ -112,7 +103,7 @@ class Temoin(Essai):
         self.assertEqual({d['plainte'] for d in etat['demandes']}, {''})
         self.assertNotIn('echec', str([t['resultat'] for t in etat['taches']]))
 
-        ref, agent = refs[3], self.agent()
+        ref, agent = refs[3], self.agent(self.n)
         for outil, args in (('relancer', {}), ('demander_preuves', {'ref': refs[0]}), ('texte_recommande', {'ref': ref}), ('texte_plainte', {'ref': ref}), ('analyser_radar', {}),
                             ('signaler_page', {'url': 'https://forum.example.org/1', 'titre': 'x', 'contenus': []}), ('lettre_page', {'constat': 1})):
             with self.assertRaisesRegex(AssertionError, 'témoin'):
@@ -121,7 +112,7 @@ class Temoin(Essai):
             with self.assertRaisesRegex(Interdit, 'témoin'):
                 getattr(self.actions(), action)(*args)
         with self.assertRaisesRegex(Interdit, 'témoin'):
-            self.actions('tache').preparer()
+            self.actions(genre='tache').preparer()
         for action in ('relancer', 'plainte', 'recommande', 'demander_preuves'):  # le sous-processus refuse aussi
             with self.assertRaisesRegex(Souci, 'témoin'):
                 self.actions()._moteur(action, **({} if action == 'relancer' else {'ref': ref}))
@@ -136,11 +127,11 @@ class Temoin(Essai):
 
     def test_un_renvoi_vers_le_formulaire_reste_sans_suite(self) -> None:
         self.installer()
-        ref = self.confirmer(1)[0]
-        self.lancer()
+        ref = self.confirmer_des(1)[0]
+        self.lancer(self.n)
         for texte in ('Merci d’utiliser notre formulaire en ligne pour exercer vos droits.', PIECE, 'Nous refusons votre demande.'):
             self.messagerie.repondre('camille@example.com', self.messagerie.recus[0], texte)
-        self.lancer('lecture')
+        self.lancer(self.n, 'lecture')
         vue = self.actions()._moteur('vue')
         self.assertEqual([i['label'] for i in vue['file'] if i['ref'] == ref], [])
         self.assertNotIn(ref, [f['ref'] for f in vue['formulaires']])
@@ -152,13 +143,13 @@ class Temoin(Essai):
 
     def test_le_signal_passe_par_une_note_partagee_sans_nom(self) -> None:
         self.installer()
-        ref = self.confirmer(1)[0]
-        self.lancer()
+        ref = self.confirmer_des(1)[0]
+        self.lancer(self.n)
         self.assertIn('Aucun signal', self.n.faire(f'/demandes/{ref}/signal'))
         self.messagerie.repondre('camille@example.com', self.messagerie.recus[0], SUPPRIME)
-        self.lancer('lecture')
+        self.lancer(self.n, 'lecture')
         with self.assertRaises(Interdit):
-            self.actions('agent').noter_signal(ref)
+            self.actions(genre='agent').noter_signal(ref)
         self.assertIn('Noter ce signal', self.n.lire('/demandes/' + ref))
         cle = self.actions().demande(ref)['cle']
         page = '/courtiers/' + cle
@@ -186,19 +177,32 @@ class Temoin(Essai):
         self.installer()
         etat = self.actions().etat()
         self.assertLessEqual(len(etat['demandes']), dossier.TEMOIN_EN_TOUT)
-        self.assertEqual(etat['plafond'], 5)
-        self.confirmer(8)
-        self.lancer()
-        self.assertEqual(len(self.messagerie.recus), 5)
+        self.assertEqual(etat['plafond'], dossier.TEMOIN_PAR_JOUR)
+        self.confirmer_des(8)
+        self.lancer(self.n)
+        self.assertEqual(len(self.messagerie.recus), dossier.TEMOIN_PAR_JOUR)
         self.vieillir('camille', 2)
         with self.service.comptes.dossier(self.compte('camille').id) as d:  # 30 déjà parties : plus rien ne sort
-            for i in range(25):
+            for i in range(dossier.TEMOIN_EN_TOUT - dossier.TEMOIN_PAR_JOUR):
                 d.base.execute("INSERT INTO envois (ref, libelle, destinataire, empreinte, debut, etat) VALUES (?, 'request', 'x', 'x', 0, 'parti')", (f'ancien{i}',))
-        self.lancer()
-        self.assertEqual(len(self.messagerie.recus), 5)
+        self.lancer(self.n)
+        self.assertEqual(len(self.messagerie.recus), dossier.TEMOIN_PAR_JOUR)
 
-    def test_la_politique_de_referent_laisse_partir_l_origine(self) -> None:
-        self.assertEqual(self.n.web.get('/').headers['referrer-policy'], 'same-origin')
+    def test_chaque_action_est_classee_pour_un_temoin(self) -> None:
+        """Ce qu'un témoin ne peut pas faire ; le reste lui est permis. Une action nouvelle se range dans l'un des deux."""
+        interdites = {'plainte', 'recommande', 'relancer', 'demander_preuves', 'recommande_poste', 'plainte_deposee', 'analyser', 'signaler', 'conseiller', 'lettre_page', 'trier',
+                      'decider', 'supprimer_page', 'surveiller', 'prouver', 'accorder', 'ne_plus_surveiller', 'traiter'}
+        permises = {'etat', 'demande', 'chercher', 'definir_profil', 'preparer', 'ecarter', 'lire_boite', 'envoyer', 'plafond', 'noter', 'temoin', 'refuser_au_temoin', 'fiche_courtier',
+                    'noter_obstacle', 'radar', 'protections', 'proposer_protection', 'choisir_protection', 'fils', 'proposer_coupure', 'noter_remplacement', 'ajouter_fil', 'marquer_fil',
+                    'retirer_fil', 'actions_des_agents', 'confirmer', 'retirer_confirmation', 'ecarter_courrier', 'marquer_envoye', 'trancher', 'classer', 'marquer_lu', 'partager_note',
+                    'reprendre_note', 'supprimer_note', 'devenir_temoin', 'noter_signal', 'regler', 'relier_messagerie', 'oublier_messagerie', 'tout_supprimer'}
+        publiques = {n: f for n, f in vars(Actions).items() if inspect.isfunction(f) and not n.startswith('_')}
+        self.assertEqual(set(publiques) ^ (interdites | permises), set(), 'classez cette action')
+        self.devenir()
+        for nom in interdites:
+            vides = [None for p in list(inspect.signature(publiques[nom]).parameters.values())[1:] if p.default is p.empty]
+            with self.subTest(nom), self.assertRaisesRegex(Interdit, 'témoin'):
+                getattr(self.actions(), nom)(*vides)
 
     def test_un_compte_ordinaire_n_est_pas_touche(self) -> None:
         self.n.remplir_profil()

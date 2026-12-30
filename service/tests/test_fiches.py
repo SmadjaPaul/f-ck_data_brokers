@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
+import html
 import json
-import re
 from unittest import mock
 
 from famille import courtiers, fiches, lettres_fr
 from famille.actions import Actions
 from famille.erreurs import Interdit, Souci
-from soutien import Agent, Essai
+from soutien import Essai, champ
 
 FICHE = {'nom': 'Exemple', 'domaines': ['example.com'], 'demarche': ['Écrivez-leur.'], 'obstacles': ['silence'], 'remarque': '',
          'sources': [{'url': 'https://example.com/aide', 'genre': 'officiel', 'lu_le': '2026-12-01'}]}
@@ -18,23 +18,18 @@ FICHE = {'nom': 'Exemple', 'domaines': ['example.com'], 'demarche': ['Écrivez-l
 class Notes(Essai):
     def setUp(self) -> None:
         super().setUp()
-        self.a, self.b = self.navigateur('camille', 'Camille Exemple'), self.navigateur('dominique', 'Dominique Modele')
-        for n in (self.a, self.b):
-            n.remplir_profil()
-        self.cle = next(iter(re.findall(r'name="cle" value="([^"]+)"', self.a.lire('/courtiers?q=mediaposte'))))
+        self.a, self.b = self.personne(), self.personne('dominique', 'Dominique Modele')
+        self.cle = self.courtiers()[0]['cle']
         self.page = '/courtiers/' + self.cle
-
-    def agent(self, n: object) -> Agent:
-        return Agent(self.service, re.search(r'fam_[\w-]+', n.faire('/agents', {'nom': 'essai', 'niveau': 'lire preparer'})).group(0))  # type: ignore[attr-defined, union-attr]
 
     def noter(self, texte: str, obstacle: str = 'silence', **autres: str) -> str:
         return self.a.faire(self.page + '/noter', {'obstacle': obstacle, 'texte': texte, **autres})
 
     def note(self) -> str:
-        return re.search(r'name="note" value="(\d+)"', self.a.lire(self.page)).group(1)  # type: ignore[union-attr]
+        return champ(self.a.lire(self.page), 'note')
 
     def test_privee_puis_partagee_sans_auteur_puis_reprise(self) -> None:
-        self.assertIn('Comment s’y prendre', self.a.lire('/courtiers?q=mediaposte'))
+        self.assertIn('href="' + self.page + '"', self.a.lire('/courtiers'))
         self.assertIn('Vous seul·e la voyez', self.noter('Ils répondent par courrier papier.'))
         self.assertNotIn('courrier papier', self.b.lire(self.page))
         self.assertIn('sans votre nom', self.a.faire(self.page + '/partager', {'note': self.note()}))
@@ -96,10 +91,15 @@ class Notes(Essai):
         self.assertNotIn('texte', note)
 
     def test_un_site_sans_lettre_a_sa_demarche(self) -> None:
-        self.assertIn('/courtiers/site-geneanet.org', self.a.lire('/courtiers?q=geneanet'))
-        self.assertIn('arbre', self.a.lire('/courtiers/site-geneanet.org'))
-        self.assertIn('Note enregistrée', self.a.faire('/courtiers/site-geneanet.org/noter', {'obstacle': 'refus', 'texte': 'Refus au premier message.'}))
-        self.assertNotIn('site-kaspr.io', self.a.lire('/courtiers?q=kaspr'))  # le moteur lui écrit déjà
+        sites = self.actions().chercher()['a_faire_soi_meme']
+        cle = next((s['cle'] for s in sites if fiches.fiche(s['cle'].removeprefix(fiches.SITE))['demarche']), '')
+        self.assertTrue(cle, 'aucun site à faire soi-même dans les fiches livrées')
+        page = '/courtiers/' + cle
+        self.assertIn(page, self.a.lire('/courtiers'))
+        self.assertIn(self.actions().fiche_courtier(cle)['demarche'][0], html.unescape(self.a.lire(page)))
+        self.assertIn('Note enregistrée', self.a.faire(page + '/noter', {'obstacle': 'refus', 'texte': 'Refus au premier message.'}))
+        deja = set(self.actions()._moteur('chercher', texte='')['domaines'])  # le moteur leur écrit déjà
+        self.assertFalse([s for s in sites if deja & set(fiches.fiche(s['cle'].removeprefix(fiches.SITE))['domaines'])])
         self.assertIn('pas dans la liste', self.a.lire('/courtiers/site-inconnu.example'))
 
     def test_parade_selon_la_reponse_recue(self) -> None:

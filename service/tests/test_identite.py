@@ -7,7 +7,7 @@ import json
 import re
 import time
 
-from soutien import CLIENT, EMETTEUR, URL, Agent, Essai, Navigateur
+from soutien import CLIENT, EMETTEUR, URL, Agent, Essai, Navigateur, champ
 from starlette.testclient import TestClient
 
 from famille.config import ConfigInvalide, charger
@@ -41,8 +41,6 @@ class Identites(Essai):
 
     def test_sans_session(self) -> None:
         nu = TestClient(self.service.public, base_url=URL, follow_redirects=False)
-        self.assertEqual(nu.get('/demandes').status_code, 401)
-        self.assertEqual(nu.post('/envois/confirmer', data={'relu': '1'}).status_code, 401)
         self.assertEqual(nu.post('/mcp', json={}).status_code, 401)
         self.assertIn('resource_metadata=', nu.post('/mcp', json={}).headers['www-authenticate'])
         self.assertEqual(nu.get('/.well-known/oauth-protected-resource').json()['authorization_servers'], [URL, EMETTEUR])
@@ -59,12 +57,6 @@ class Identites(Essai):
         self.assertEqual(page.headers['cache-control'], 'no-store')
         self.assertIn('max-age', page.headers['strict-transport-security'])
 
-    def test_requetes_forgees(self) -> None:
-        n = self.navigateur()
-        self.assertEqual(n.poster('/reglages', {'plafond': '3', 'csrf': 'faux'}).status_code, 403)
-        self.assertEqual(n.poster('/reglages', {'plafond': '3'}, headers={'origin': 'https://pirate.example.net'}).status_code, 403)
-        self.assertEqual(n.poster('/reglages', {'plafond': '3'}, headers={'origin': URL}).status_code, 303)
-
     def test_deconnexion(self) -> None:
         n = self.navigateur()
         cookie = dict(n.web.cookies)
@@ -74,7 +66,7 @@ class Identites(Essai):
 
     def test_jetons_d_agent(self) -> None:
         n = self.navigateur()
-        jeton = re.search(r'fam_[\w-]+', n.faire('/agents', {'nom': 'essai', 'niveau': 'lire preparer'})).group(0)  # type: ignore[union-attr]
+        jeton = self.jeton(n)
         self.assertNotIn(jeton, n.lire('/agents'))
         self.assertEqual(Agent(self.service, jeton).brut('tools/list').status_code, 200)
         self.assertEqual(Agent(self.service, jeton).brut('tools/list', origin='https://pirate.example.net').status_code, 403)
@@ -86,7 +78,7 @@ class Identites(Essai):
         self.assertEqual(Agent(self.service, jeton).brut('tools/list').status_code, 401)
         n.entrer()
         self.assertEqual(Agent(self.service, jeton).brut('tools/list').status_code, 200)
-        n.faire('/agents/revoquer', {'jeton': re.search(r'name="jeton" value="([^"]+)"', n.lire('/agents')).group(1)})  # type: ignore[union-attr]
+        n.faire('/agents/revoquer', {'jeton': champ(n.lire('/agents'), 'jeton')})
         self.assertEqual(Agent(self.service, jeton).brut('tools/list').status_code, 401)
 
     def test_jeton_oidc_au_mcp(self) -> None:
@@ -128,8 +120,7 @@ class Configuration(Essai):
 
 class Sante(Essai):
     def test_sondes_et_metriques(self) -> None:
-        n = self.navigateur('camille', 'Camille Exemple')
-        n.remplir_profil()
+        self.personne()
         self.service.planificateur.passer()
         interne = TestClient(self.service.interne)
         self.assertEqual((interne.get('/healthz').status_code, interne.get('/readyz').status_code), (200, 200))
