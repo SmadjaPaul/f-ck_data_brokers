@@ -26,7 +26,7 @@ const POLITESSE = re(
 const DEMANDES: [GenreReponse, RegExp][] = [
   ['rebond', re(
     `n'a (?:pas )?pu (?:etre )?(?:remis|distribue|delivre)`, `adresse (?:e-?mail |electronique )?(?:introuvable|inexistante|n'existe pas)`, `echec (?:de la )?(?:remise|distribution)`,
-    `\\bundeliverable\\b`, `delivery (?:status notification|has failed|failed|incomplete)`, `(?:could not|couldn't) be delivered`, `undelivered mail`, `address not found`,
+    `\\bundeliverable\\b`, `delivery (?:status notification(?! \\(delay)|has failed|failed|incomplete)`, `(?:could not|couldn't) be delivered`, `undelivered mail`, `address not found`,
     `mailbox (?:unavailable|not found|is full)`, `user unknown`, `no such (?:user|recipient|address)`, `recipient address rejected`, `unzustellbar`, `konnte nicht zugestellt`)],
   ['piece_identite', re(
     `(?:piece|carte|justificatif|document|preuve|titre|copie)s? (?:(?:nationale?|officielle?) )?d'identite`, `passeport`, `justifi(?:er|ez|catif) (?:de )?votre identite`,
@@ -90,6 +90,9 @@ const PAS_FAIT = re(
   `\\b(?:will|shall|would|may|might|can|should|must|going to|once|after(?! (?:a |our |careful )?(?:review|checking|investigation)\\b)|if|unless|until|when|whether|pending|not|cannot|except|excluding|apart from|other than|but|however|partial|partially|only|some|within|soon|shortly|being|process of|yet)\\b|n't\\b`,
   `\\b(?:none|never|neither|nor|nothing|unable|jamais|ni)\\b|\\bno (?:data|information|records?)\\b|\\bn'(?:a|ont)\\b|\\baucune? de\\b`,
   `\\b(?:werden|wird|sobald|falls|wenn|nicht|ausser|bis auf|jedoch|aber|allerdings|teilweise|soweit|nur)\\b`,
+  // Il reste quelque chose, ou une seule liste d'envoi est concernée.
+  `(?<!\\bne )\\b(?:conservons|gardons)\\b|\\bsont conservee?s\\b|\\bwe (?:retain|keep)\\b|\\bbewahren\\b`,
+  `\\b(?:de (?:notre|nos)|from (?:our|the))${F(20)}\\b(?:newsletters?|lettres? d'information|diffusion|mailing|marketing|prospection)\\b`,
 );
 const OPPOSE = re(
   `(?:opposition|desinscription|desabonnement)${F(60)}(?:prise en compte|enregistree|effective)`, `(?:ajoutee?|inscrite?)${F(40)}liste (?:d'opposition|repoussoir)`, `ne (?:recevrez|serez) plus`,

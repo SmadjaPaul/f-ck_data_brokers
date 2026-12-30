@@ -32,6 +32,12 @@ describe('lettres', () => {
       }
     }
   });
+  it('une lettre confirmée des jours après sa préparation dit encore vrai', () => {
+    for (const genre of GENRES_LETTRE) for (const langue of LANGUES) for (const motif of MOTIFS) {
+      const c = contexte({ motif }, langue);
+      for (const jours of [1, 10, 90]) expect(rediger(genre, { ...c, maintenant: c.maintenant + jours * 86_400 }), genre).toEqual(rediger(genre, c));
+    }
+  });
   it('la réponse reprend l’objet de la première lettre', () => {
     for (const langue of LANGUES) {
       const premier = rediger('demande', contexte({}, langue)).objet;

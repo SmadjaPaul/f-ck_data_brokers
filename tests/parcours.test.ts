@@ -81,6 +81,7 @@ describe('de la connexion à l’effacement', () => {
 
     // Un mois plus tard : des relances à confirmer, puis le dossier de plainte.
     s.temps.t += DELAI;
+    await s.entrer({ sub: 'a', name: 'Ana Exemple' }, n);
     await s.passer('relances');
     expect(await confirmerTout(n)).toBe(3);
     await s.passer('envoi');

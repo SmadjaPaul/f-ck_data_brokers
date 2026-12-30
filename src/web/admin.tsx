@@ -54,12 +54,14 @@ const administration: Page = {
   },
 };
 
-async function autre(v: Visite): Promise<{ id: string; nom: string }> {
-  const compte = await v.d.base.selectFrom('comptes').select(['id', 'nom']).where('id', '=', v.param('id')).executeTakeFirst();
+async function autre(v: Visite): Promise<{ id: string; nom: string; role: string }> {
+  const compte = await v.d.base.selectFrom('comptes').select(['id', 'nom', 'role']).where('id', '=', v.param('id')).executeTakeFirst();
   if (!compte) throw new Souci('Ce compte n’existe pas.', 404);
   if (compte.id === v.compte.id) throw new Souci('Pour votre propre compte, passez par les réglages.');
   return compte;
 }
+
+const liens = (v: Visite, c: { role: string }) => (cleDAcces(v.d) && c.role === 'admin' ? ' Les invitations pas encore utilisées sont annulées aussi.' : '');
 
 export const pagesAdmin: Page[] = [administration];
 
@@ -77,7 +79,7 @@ export const actionsAdmin: Action[] = [
     async faire(v) {
       const c = await autre(v);
       await v.d.identite.suspendre(c.id, geste === 'suspendre');
-      v.dire(geste === 'suspendre' ? 'Compte suspendu.' : 'Compte réactivé.');
+      v.dire(geste === 'suspendre' ? `Compte suspendu.${liens(v, c)}` : 'Compte réactivé.');
       return '/admin';
     },
   })),
@@ -95,7 +97,7 @@ export const actionsAdmin: Action[] = [
       const c = await autre(v);
       if (v.champ('oui') !== '1') throw new Souci('Cochez la case pour confirmer.');
       await v.d.identite.supprimer(c.id);
-      v.dire('Compte supprimé.');
+      v.dire(`Compte supprimé.${liens(v, c)}`);
       return '/admin';
     },
   },

@@ -178,6 +178,7 @@ const agents: Page = {
               <button class="large">Créer son jeton</button>
             </Geste>
           )}
+          {actif && !cleDAcces(v.d) && <p class="petit">Sans connexion de votre part pendant 30 jours, vos agents et vos envois attendent votre retour.</p>}
           <h2>Déjà reliés</h2>
           {jetons.length === 0 && <p class="calme">Aucun agent pour l’instant.</p>}
           <ul class="cartes">{jetons.map((j) => (
@@ -273,8 +274,9 @@ export const actionsReglages: Action[] = [
       if (v.champ('oui') !== '1') throw new Souci('Cochez la case pour confirmer.');
       // Sans annuaire, un service sans administrateur ne pourrait plus inviter personne.
       if (cleDAcces(v.d) && v.compte.role === 'admin') {
-        const autres = await v.d.base.selectFrom('comptes').select('role').where('id', '!=', v.compte.id).execute();
-        if (autres.length && !autres.some((c) => c.role === 'admin')) throw new Souci('Vous êtes le seul administrateur : supprimez d’abord les autres comptes.');
+        const autres = await v.d.base.selectFrom('comptes').select(['role', 'etat']).where('id', '!=', v.compte.id).execute();
+        // Un administrateur suspendu ne peut réactiver personne, pas même lui.
+        if (autres.length && !autres.some((c) => c.role === 'admin' && c.etat === 'actif')) throw new Souci('Vous êtes le seul administrateur : supprimez d’abord les autres comptes.');
       }
       v.cookies(await v.d.identite.deconnecter(v.entetes));
       await v.d.identite.supprimer(v.compte.id);

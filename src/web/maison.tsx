@@ -30,7 +30,9 @@ async function suite(v: Visite): Promise<Suite> {
   const reponse = (await e.reponses()).find((r) => !r.lue && r.demande_id);
   if (reponse) return { titre: 'Une réponse est arrivée', texte: 'Un fantôme a répondu.', bouton: aller(`/demandes/${reponse.demande_id}`, 'Lire la réponse') };
   const coriace = demandes.find((d) => d.etat === 'a_agir');
-  if (coriace) return { titre: 'Un fantôme coriace', texte: `${e.courtier(coriace.courtier).nom} attend quelque chose de vous.`, bouton: aller(`/demandes/${coriace.id}`, 'Voir quoi') };
+  if (coriace) return { titre: 'Un fantôme coriace', texte: `${v.d.outils.catalogue.trouver(coriace.courtier)?.nom ?? coriace.courtier} attend quelque chose de vous.`, bouton: aller(`/demandes/${coriace.id}`, 'Voir quoi') };
+  const bloquee = lettres.find((l) => l.etat === 'confirmee' && l.erreur);
+  if (bloquee) return { titre: 'Une lettre ne part pas', texte: `${bloquee.erreur} Le service réessaie.`, ...(v.d.config.TRANSPORT === 'boite_personnelle' ? { bouton: aller('/messagerie', 'Voir ma messagerie') } : {}) };
   const neuves = await conseillees(v);
   if (neuves.length) {
     return {

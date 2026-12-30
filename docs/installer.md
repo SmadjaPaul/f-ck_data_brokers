@@ -71,7 +71,7 @@ OIDC_GROUPES=famille            # « * » : tout compte de l'annuaire
 OIDC_GROUPES_ADMIN=admins
 ```
 
-Retirer quelqu'un des groupes bloque sa prochaine connexion, mais pas ses agents ni ses lettres déjà confirmées : suspendez aussi son compte, page « Administration ».
+Retirer quelqu'un des groupes ferme sa porte à la prochaine connexion : ses agents sont alors coupés et ses lettres confirmées attendent un nouvel accord. S'il n'essaie pas de revenir, ses agents et ses envois s'arrêtent 30 jours après sa dernière connexion. **Pour un effet immédiat, suspendez aussi son compte**, page « Administration » : l'annuaire ne lève jamais une suspension.
 
 ## Kubernetes
 

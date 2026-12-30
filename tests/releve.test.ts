@@ -64,6 +64,20 @@ describe('boîte personnelle (ImapFlow contre un faux serveur)', () => {
     expect((await b.releve({ parPassage: 3 })).lus).toBe(2);
     expect(await a.espace.reponses()).toHaveLength(5);
   });
+  it('nouveau mot de passe pour la même boîte : les réponses arrivées pendant la panne sont lues ; pour une autre, non', async () => {
+    for (const meme of [true, false]) {
+      const b = await branche();
+      const a = await b.personne('a');
+      await b.m.base.updateTable('lettres').set({ etat: 'confirmee', erreur: 'panne', pas_avant: b.m.temps.t + 999 }).execute();
+      b.imap.messages.push({ uid: 4, brut: mail({ 'Message-ID': '<panne@x.example>', Subject: a.demande.ref }) });
+      const l = liaison('a');
+      if (!meme) await b.m.base.deleteFrom('secrets').execute();
+      await b.transport.relier('a', l);
+      // La boîte répond : ce qu'elle retenait repart sans attendre.
+      expect((await a.espace.lettres())[0]).toMatchObject({ erreur: '', pas_avant: 0 });
+      expect((await b.releve()).lus).toBe(meme ? 1 : 0);
+    }
+  });
   it('une réponse automatique ne refuse rien', async () => {
     const b = await branche();
     const a = await b.personne('a');

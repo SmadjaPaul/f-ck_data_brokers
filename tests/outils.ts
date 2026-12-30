@@ -52,7 +52,8 @@ export async function monde(plus: Partial<{ plafond: number; plafondGlobal: numb
   const temps = { t: 1_800_000_000 };
   const transport = new FauxTransport();
   const outils: Outils = { base, catalogue, transport, horloge: () => temps.t, mandat: false, plafond: plus.plafond ?? 20, rediger: (genre, c) => ({ objet: `${genre} [${c.ref}]`, corps: `${genre} de ${c.profil.nom} à ${c.courtier.nom} ${c.motif ?? ''}` }) };
-  const repere = new Repere(join(mkdtempSync(join(tmpdir(), 'repere-')), 'repere'));
+  const chemin = join(mkdtempSync(join(tmpdir(), 'repere-')), 'repere');
+  const repere = new Repere(chemin);
   const file = () => new File({ base, transport, horloge: () => temps.t, repere, plafond: plus.plafond ?? 20, plafondGlobal: plus.plafondGlobal ?? 200 });
   const personne = async (id: string) => {
     await base.insertInto('comptes').values({ id, nom: `Personne ${id}`, courriel: `${id}@example.org`, role: 'personne', cree: temps.t, vu: temps.t }).execute();
@@ -61,7 +62,7 @@ export async function monde(plus: Partial<{ plafond: number; plafondGlobal: numb
     return espace;
   };
   const comme = (id: string, acteur: Acteur) => new Espace(outils, id, acteur);
-  return { base, url, temps, transport, outils, repere, file, personne, comme };
+  return { base, url, temps, transport, outils, repere, chemin, file, personne, comme };
 }
 export const FUITE: Fuite = { nom: 'Fuite', titre: 'Forum exemple', domaine: 'forum.example', date: '2025-01-01', donnees: ['mots de passe'], gravite: 3, conseils: ['Changez-le.'], lien: 'https://fuites.example/Fuite' };
 export const fausseSource: SourceFuites = { attribution: { texte: 'Fausses fuites', lien: 'https://fuites.example' }, catalogue: async () => [FUITE] };

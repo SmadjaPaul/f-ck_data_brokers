@@ -9,7 +9,7 @@ export async function fauxAnnuaire(client = { id: 'fantomes', secret: 'secret-de
   const { publicKey, privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
   const codes = new Map<string, { membre: Membre; defi: string; nonce: string; redirection: string }>();
   const acces = new Map<string, Membre>();
-  const etat = { membre: { sub: 'personne' } as Membre, emetteur: '', avecDefi: 0 };
+  const etat = { membre: { sub: 'personne' } as Membre, emetteur: '', avecDefi: 0, panne: false };
   const b64 = (x: unknown) => Buffer.from(JSON.stringify(x)).toString('base64url');
   const jeton = (corps: object) => {
     const tete = `${b64({ alg: 'RS256', kid: 'k' })}.${b64(corps)}`;
@@ -62,6 +62,7 @@ export async function fauxAnnuaire(client = { id: 'fantomes', secret: 'secret-de
         // Les groupes ne sont donnés qu'ici, comme chez plusieurs annuaires.
         case '/moi': {
           const membre = acces.get(req.headers.authorization?.slice(7) ?? '');
+          if (etat.panne) return repondre(503, {});
           return membre ? repondre(200, membre) : repondre(401, {});
         }
         default: return repondre(404, {});

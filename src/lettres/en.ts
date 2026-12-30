@@ -1,5 +1,5 @@
 import type { Contexte, GenreLettre, Motif, Redacteur, Texte } from '../coeur/types.js';
-import { DELAI_DERNIER_AVIS, joursDepuis, ligne, objetReponse, paragraphes, puces } from './commun.js';
+import { JOURS_DERNIER_AVIS, ligne, objetReponse, paragraphes, puces } from './commun.js';
 
 const format = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' });
 export const date = (instant: number): string => format.format(instant * 1000);
@@ -64,7 +64,7 @@ const kinds: Record<GenreLettre, (c: Contexte) => Texte> = {
     'Article 12 gives you one month from receipt to answer in writing. If you hold nothing about me, one sentence confirming it is enough. If you refuse any part of this request, please give the precise reason.'),
 
   relance: (c) => letter(c, objetReponse(c, firstSubject(c)),
-    `I am following up on ${recall(c)}.${c.envoyee ? ` I sent it ${joursDepuis(c, c.envoyee)} days ago.` : ''} I have not received confirmation that it has been carried out.`,
+    `I am following up on ${recall(c)}. I have not received confirmation that it has been carried out.`,
     'The one-month period in Article 12(3) of the GDPR has passed. Please act on the request now and confirm what was done and when, or state the precise reason for any refusal.',
     `If I hear nothing, I may lodge a complaint with ${authority(c.profil.pays)} under Article 77.`,
     'If you hold nothing about me, one sentence confirming it is enough.'),
@@ -81,8 +81,8 @@ const kinds: Record<GenreLettre, (c: Contexte) => Texte> = {
 
   dernier_avis: (c) => letter(c, objetReponse(c, firstSubject(c)),
     `I am writing one last time about ${recall(c)}, which has not been resolved.`,
-    `I would rather settle this with you directly. Please act on the request, or offer me by email a way to verify it, before ${date(c.maintenant + DELAI_DERNIER_AVIS)}.`,
-    `After that date I will lodge a complaint with ${authority(c.profil.pays)}, with my request and our correspondence.`,
+    `I would rather settle this with you directly. Please act on the request, or offer me by email a way to verify it, within ${JOURS_DERNIER_AVIS} days of this message.`,
+    `After that, I will lodge a complaint with ${authority(c.profil.pays)}, with my request and our correspondence.`,
     'If you hold nothing about me, one sentence confirming it will close this request.'),
 };
 

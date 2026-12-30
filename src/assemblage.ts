@@ -4,7 +4,7 @@ import type { Base } from './base/ouvrir.js';
 import type { Config } from './config.js';
 import { catalogue, fiche } from './courtiers/catalogue.js';
 import { horloge as horlogeSysteme, type Horloge } from './horloge.js';
-import { verifier } from './identite/jetons.js';
+import { PRESENCE, verifier } from './identite/jetons.js';
 import { Espace } from './coeur/espace.js';
 import { rediger } from './lettres/index.js';
 import { creerMcp } from './mcp/index.js';
@@ -39,7 +39,7 @@ export function assembler({ config, base, horloge = horlogeSysteme, essai }: { c
     mcp: (outils, fuites, souci) => creerMcp({
       espacePour: (id, acteur) => new Espace(outils, id, acteur),
       suiviPour: (id, acteur) => new Suivi(base, id, acteur, horloge),
-      verifierJeton: (secret) => verifier(base, horloge, secret),
+      verifierJeton: (secret) => verifier(base, horloge, secret, config.OIDC_EMETTEUR ? PRESENCE : undefined),
       fuites, url: config.URL_PUBLIQUE, version, horloge, signaler: souci,
     }),
   };

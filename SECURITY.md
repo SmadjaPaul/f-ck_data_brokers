@@ -23,4 +23,6 @@ Seule la dernière version est corrigée.
 - **Ce qu'un agent lit** part chez le fournisseur de son modèle, et un courrier piégé peut tenter de l'influencer.
 - **Les lettres** passent par votre fournisseur de messagerie, et arrivent chez des sociétés qui les gardent.
 - **Un jeton d'agent ou une session volés** donnent accès à l'espace de la personne.
+- **Une personne retirée des groupes de l'annuaire** garde sa session (12 heures au plus). Ses agents et ses envois s'arrêtent dès que l'annuaire lui refuse l'entrée, ou 30 jours après sa dernière connexion ; les réponses à ses lettres sont lues tant que le compte existe. Suspendez le compte pour couper tout de suite.
+- **Une base restaurée** ne connaît pas les demandes préparées après la sauvegarde : elles semblent jamais envoyées. Regardez vos messages envoyés avant de les préparer de nouveau.
 - La limitation de débit ne remplace pas la protection de votre entrée HTTP contre un afflux de requêtes.

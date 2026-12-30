@@ -16,8 +16,9 @@ interface Entrant { nom: string; courriel: string; role: 'personne' | 'admin' }
 /**
  * L'annuaire externe. La personne est désignée par « émetteur + sujet », jamais par son adresse e-mail :
  * Better Auth reçoit une adresse factice tirée de ces deux-là et ne relie jamais deux comptes.
+ * `exclure` reçoit cette adresse quand l'annuaire vient de dire que la personne n'a plus sa place ici.
  */
-export async function oidc(config: Config, base: Base) {
+export async function oidc(config: Config, base: Base, exclure: (adresse: string) => Promise<void>) {
   const emetteur = config.OIDC_EMETTEUR!.replace(/\/+$/, '');
   const adresse = `${emetteur}/.well-known/openid-configuration`;
   const decouvrir = async () => Decouverte.parse(await (await fetch(adresse, { signal: AbortSignal.timeout(10_000) })).json());
@@ -48,18 +49,24 @@ export async function oidc(config: Config, base: Base) {
         if (!tokens.idToken) return null;
         const jeton = lire(tokens.idToken);
         let plus: object = {};
+        let complet = true;
         const { userinfo_endpoint: infos } = await decouvrir();
         if (infos && tokens.accessToken) {
           const reponse = await fetch(infos, { headers: { authorization: `Bearer ${tokens.accessToken}` }, signal: AbortSignal.timeout(10_000) });
           const lues = reponse.ok ? Revendications.safeParse(await reponse.json()) : null;
           if (lues?.success && lues.data.sub === jeton.sub) plus = lues.data;
+          else complet = false;
         }
         const tout = Revendications.parse({ ...jeton, ...plus });
         const groupes = [tout.groups ?? []].flat().filter((g): g is string => typeof g === 'string');
         const admin = dedans(config.OIDC_GROUPES_ADMIN, groupes);
         // Sans le bon groupe : refus, à chaque connexion, et aucun compte créé.
-        if (!admin && !dedans(config.OIDC_GROUPES, groupes)) return null;
         const email = `${hacher(`${jeton.iss}#${jeton.sub}`).slice(0, 40)}@oidc.invalid`;
+        if (!admin && !dedans(config.OIDC_GROUPES, groupes)) {
+          // Une panne de l'annuaire refuse l'entrée, mais ne coupe rien.
+          if (complet) await exclure(email);
+          return null;
+        }
         const nom = (tout.name ?? tout.preferred_username ?? 'Sans nom').replace(/[\p{Cc}\p{Cf}]+/gu, ' ').slice(0, 80);
         entrants.set(email, { nom, courriel: (tout.email ?? '').slice(0, 320), role: admin ? 'admin' : 'personne' });
         return { id: jeton.sub, sub: jeton.sub, email, emailVerified: false, name: nom };
