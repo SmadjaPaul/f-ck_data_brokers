@@ -29,20 +29,30 @@ export class FauxTransport implements Transport {
   }
 }
 
+const adresse = (serveur: string, nom: string) => { const u = new URL(serveur); u.pathname = '/' + nom; return u.toString(); };
+async function creer(serveur: string, modele?: string): Promise<string> {
+  const nom = `essai_${process.pid}_${Math.random().toString(36).slice(2)}`;
+  const client = new pg.Client({ connectionString: serveur });
+  await client.connect();
+  try { await client.query(`CREATE DATABASE ${nom}${modele ? ` TEMPLATE ${modele}` : ''}`); } finally { await client.end(); }
+  return nom;
+}
+/** Une base PostgreSQL migrée une fois par fichier de tests, puis copiée : rejouer les migrations à chaque base est trop lent. */
+let modele: Promise<string> | undefined;
+async function preparerModele(serveur: string): Promise<string> {
+  const nom = await creer(serveur);
+  const base = ouvrir(adresse(serveur, nom));
+  try { await migrer(base); } finally { await base.destroy(); }
+  return nom;
+}
 /** SQLite, ou PostgreSQL si TEST_POSTGRES est posé : une base neuve à chaque appel. */
 export async function baseNeuve(): Promise<{ base: Base; url: string }> {
   const serveur = process.env['TEST_POSTGRES'];
-  let url = `sqlite:${join(mkdtempSync(join(tmpdir(), 'fantomes-')), 'service.db')}`;
   if (serveur) {
-    const nom = `essai_${process.pid}_${Math.random().toString(36).slice(2)}`;
-    const client = new pg.Client({ connectionString: serveur });
-    await client.connect();
-    await client.query(`CREATE DATABASE ${nom}`);
-    await client.end();
-    const u = new URL(serveur);
-    u.pathname = '/' + nom;
-    url = u.toString();
+    const url = adresse(serveur, await creer(serveur, await (modele ??= preparerModele(serveur))));
+    return { base: ouvrir(url), url };
   }
+  const url = `sqlite:${join(mkdtempSync(join(tmpdir(), 'fantomes-')), 'service.db')}`;
   const base = ouvrir(url);
   await migrer(base);
   return { base, url };
