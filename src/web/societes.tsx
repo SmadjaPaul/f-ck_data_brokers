@@ -132,6 +132,10 @@ const demande: Page = {
     const attend = (etatLettre: Lettre['etat']) => lettres.some((l) => l.etat === etatLettre);
     const motif = MOTIFS.includes(reponses[0]?.genre ?? '') ? reponses[0]!.genre : null;
     const escalade = await e.peutEscalader(d);
+    const renvoi = await e.aRenvoyer(d);
+    const relance = !!c?.courriel && await e.peutRelancer(d);
+    // La dernière lettre de son genre, refusée : le dire, sinon rien ne le montre.
+    const refusee = lettres.find((l, i) => l.etat === 'refusee' && !lettres.slice(i + 1).some((n) => n.genre === l.genre));
     const nonLue = reponses.some((r) => !r.lue);
     const csrf = csrfDe(v);
     const classer = (
@@ -155,10 +159,14 @@ const demande: Page = {
           <ol class="frise" aria-label={t.avancement}>
             {t.etapes.map((nom, i) => <li class={i < etat.pas || etat.pas === 2 ? 'fait' : ''} aria-current={i === etat.pas ? 'step' : undefined}>{nom}</li>)}
           </ol>
+          {refusee && d.etat !== 'brouillon' && d.etat !== 'close' && <p class="message">{v.t.mots.etats.refusee.phrase}</p>}
           {attend('a_verifier') ? <a class="bouton" href="/verifier">{t.verifierEnvoi}</a>
             : attend('a_confirmer') ? <a class="bouton" href="/envois">{t.relire}</a>
-              : enPanne(d, lettres) && c?.courriel ? <Geste action="/demandes/preparer" csrf={csrf}><input type="hidden" name="societe" value={d.courtier} /><button>{t.aNouveau}</button></Geste>
-                : null}
+              : renvoi ? <Geste action={`/demandes/${d.id}/renvoyer`} csrf={csrf}><p>{v.t.mots.genreReponse.rebond}</p><button>{t.aNouveau}</button></Geste>
+                : enPanne(d, lettres) && c?.courriel ? <Geste action="/demandes/preparer" csrf={csrf}><input type="hidden" name="societe" value={d.courtier} /><button>{t.aNouveau}</button></Geste>
+                  : relance ? suiteBouton('relance', t.relancer)
+                    : null}
+          {refusee && d.etat === 'brouillon' && <Geste action={`/lettres/${refusee.id}/ecarter`} csrf={csrf}><button class="second">{t.laisser}</button></Geste>}
           {reponses.length > 0 && (
             <>
               <h2>{t.reponses(reponses.length)}</h2>
@@ -224,8 +232,16 @@ export const actionsSocietes: Action[] = [
       const { id } = await v.espace.demande(v.param('id'));
       const genre = v.champ('genre');
       const motif = v.champ('motif');
-      if (genre !== 'reponse' && genre !== 'preuves' && genre !== 'dernier_avis') throw new Souci('suiteInconnue');
+      if (genre !== 'relance' && genre !== 'reponse' && genre !== 'preuves' && genre !== 'dernier_avis') throw new Souci('suiteInconnue');
       const faite = await v.espace.preparerSuite(id, genre, MOTIFS.includes(motif) ? motif as Motif : undefined);
+      v.dire(faite ? v.t.fantomes.lettrePrete : v.t.fantomes.lettreAttend);
+      return '/envois';
+    },
+  },
+  {
+    chemin: '/demandes/:id/renvoyer', qui: 'personne',
+    async faire(v) {
+      const faite = await v.espace.renvoyer(v.param('id'));
       v.dire(faite ? v.t.fantomes.lettrePrete : v.t.fantomes.lettreAttend);
       return '/envois';
     },

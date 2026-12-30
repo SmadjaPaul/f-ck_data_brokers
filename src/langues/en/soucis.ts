@@ -15,6 +15,8 @@ export const soucis: typeof fr = {
   plusDeDoute: 'There is no longer any doubt about this letter.',
   preuvesTropTot: 'Proof is asked for once the company says it is done.',
   avisTropTot: 'Too early: the company still has time to answer.',
+  relanceImpossible: 'No follow-up to prepare for now.',
+  rienARenvoyer: 'No letter to send again.',
   aQuoiRepondre: 'Say what to answer.',
   pasEncorePartie: 'This request has not been sent yet.',
   noteVide: 'The note is empty.',

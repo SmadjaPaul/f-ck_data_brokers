@@ -59,9 +59,9 @@ describe('droits', () => {
   type Droit = 'lire' | 'preparer' | 'personne' | 'service';
   /** Toute méthode d'Espace est rangée ici : une nouvelle doit dire qui peut l'appeler. */
   const DROITS: Record<string, Droit> = {
-    compte: 'lire', profil: 'lire', preferences: 'lire', courtiers: 'lire', courtier: 'lire', demandes: 'lire', demande: 'lire', lettres: 'lire', lettre: 'lire', peutEscalader: 'lire', reponses: 'lire', notes: 'lire', journal: 'lire', langue: 'lire', boiteSourde: 'lire',
+    compte: 'lire', profil: 'lire', preferences: 'lire', courtiers: 'lire', courtier: 'lire', demandes: 'lire', demande: 'lire', lettres: 'lire', lettre: 'lire', peutEscalader: 'lire', peutRelancer: 'lire', aRenvoyer: 'lire', reponses: 'lire', notes: 'lire', journal: 'lire', langue: 'lire', boiteSourde: 'lire',
     changerProfil: 'preparer', preparerDemandes: 'preparer', reecrire: 'preparer', ecarter: 'preparer', preparerRelances: 'preparer', preparerSuite: 'preparer', ajouterNote: 'preparer',
-    changerLangue: 'personne', changerPreferences: 'personne', finirRevue: 'personne', confirmer: 'personne', trancher: 'personne', classer: 'personne', marquerLue: 'personne', supprimerTout: 'personne',
+    changerLangue: 'personne', changerPreferences: 'personne', finirRevue: 'personne', confirmer: 'personne', trancher: 'personne', classer: 'personne', marquerLue: 'personne', supprimerTout: 'personne', renvoyer: 'personne',
     recevoir: 'service',
   };
   const INTERNES = ['constructor', 'personne', 'preparer', 'noter', 'reglage', 'regler', 'ecrire', 'verrouiller', 'annuler', 'passer', 'repondre', 'rattacher', 'leverDoute'];
@@ -71,7 +71,7 @@ describe('droits', () => {
     const { m, a, premiere } = await partie();
     const args: Record<string, unknown[]> = {
       changerProfil: [{ nom: 'X', courriels: ['x@example.org'], pays: 'FR' }], preparerDemandes: [[S(1)]], ecarter: [premiere.id], preparerSuite: [premiere.demande_id, 'reponse', 'refus'], ajouterNote: [S(0), 'x'],
-      changerPreferences: [{ pause: true }], confirmer: [[]], trancher: [premiere.id, true], classer: [premiere.demande_id, 'effacee'], marquerLue: ['x'], recevoir: [courrier({}), () => 'effacee'],
+      changerPreferences: [{ pause: true }], confirmer: [[]], trancher: [premiere.id, true], renvoyer: [premiere.demande_id], classer: [premiere.demande_id, 'effacee'], marquerLue: ['x'], recevoir: [courrier({}), () => 'effacee'],
     };
     const etat = async () => Promise.all((['demandes', 'lettres', 'reglages', 'notes', 'journal', 'comptes'] as const).map((t) => m.base.selectFrom(t).selectAll().execute()));
     const avant = await etat();
