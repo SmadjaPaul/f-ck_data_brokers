@@ -80,13 +80,13 @@ async function etat({ espace, page, horloge }: Contexte) {
 /** Un agent complète ce qui manque. Remplacer ou retirer une valeur revient à la personne : une réponse piégée ne doit pas pouvoir réécrire son identité. */
 function completer(avant: Profil | null, a: { nom?: string | undefined; courriels?: string[] | undefined; ville?: string | undefined; codePostal?: string | undefined; pays?: string | undefined }): Profil | null {
   for (const champ of ['nom', 'ville', 'codePostal', 'pays'] as const) {
-    if (a[champ] !== undefined && avant?.[champ] && a[champ] !== avant[champ]) throw new Souci(`« ${champ} » est déjà rempli : seule la personne peut le changer, sur la page web.`);
+    if (a[champ] !== undefined && avant?.[champ] && a[champ] !== avant[champ]) throw new Souci('dejaRempli', 400, champ);
   }
   const nom = avant?.nom ?? a.nom;
   const courriels = [...new Set([...(avant?.courriels ?? []), ...(a.courriels ?? [])])];
   const pays = avant?.pays ?? a.pays;
-  if (!nom || !courriels.length || !pays) throw new Souci('Il faut au moins le nom, une adresse e-mail et le pays.');
-  if (courriels.length > 10) throw new Souci('Dix adresses e-mail au plus.');
+  if (!nom || !courriels.length || !pays) throw new Souci('profilMinimal');
+  if (courriels.length > 10) throw new Souci('dixAdresses');
   const apres: Profil = { nom, courriels, pays, ville: avant?.ville ?? a.ville, codePostal: avant?.codePostal ?? a.codePostal };
   const pareil = avant && courriels.length === avant.courriels.length && apres.ville === avant.ville && apres.codePostal === avant.codePostal;
   return pareil ? null : apres;

@@ -1,52 +1,65 @@
-import { Souci } from '../erreurs.js';
-import { CONSEILS, IDENTIFIANTS, pseudonyme, SORTES } from '../suivi/fils.js';
-import { CHOIX, DECISIONS, lettrePage, recherches, TRIS, type Choix } from '../suivi/radar.js';
-import type { Fil, SorteFil } from '../base/schema.js';
+import { direSouci, Souci } from '../erreurs.js';
+import { jour, redire, type Textes } from '../langues/index.js';
+import { IDENTIFIANTS, pseudonyme, SORTES } from '../suivi/fils.js';
+import type { GesteVu } from '../suivi/gestes.js';
+import { CHOIX, DECISIONS, lettrePage, recherches, TRIS } from '../suivi/radar.js';
+import type { Fil } from '../base/schema.js';
 import { Geste } from './mise-en-page.js';
-import { jour, lienSur, pluriel } from './mots.js';
+import { lienSur } from './mots.js';
 import { csrfDe } from './securite.js';
 import type { Action, Page, Visite } from './types.js';
 
-const CHOIX_DIT: Record<Choix, string> = { garder: 'Garder', effacer: 'Effacer moi-même', demander: 'Demander l’effacement' };
-const GRAVITE = ['', 'Peu gênant', 'Gênant', 'Sensible'] as const;
 const un = <T extends string>(valeurs: readonly T[], recu: string): T => {
   const trouve = valeurs.find((x) => x === recu);
-  if (trouve === undefined) throw new Souci('Ce choix n’existe pas.');
+  if (trouve === undefined) throw new Souci('choixAbsent');
   return trouve;
 };
 const Lien = ({ url, texte }: { url: string; texte: string }) => <a href={lienSur(url)} rel="noreferrer noopener">{texte}</a>;
 
-const etatTrace = (t: { tri: string; decision: string }): [string, string] =>
-  t.tri === 'homonyme' ? ['Pas moi', ''] : !t.tri ? ['À trier', 'p-ambre'] : t.decision === 'fait' ? ['Réglé', 'p-bien'] : t.decision === 'garder' ? ['Gardé', 'p-bien'] : t.decision ? ['À faire', 'p-ambre'] : ['À décider', 'p-ambre'];
+const etatTrace = (e: Textes['suivi']['traces']['etats'], t: { tri: string; decision: string }): [string, string] =>
+  t.tri === 'homonyme' ? [e.pasMoi, ''] : !t.tri ? [e.aTrier, 'p-ambre'] : t.decision === 'fait' ? [e.regle, 'p-bien'] : t.decision === 'garder' ? [e.garde, 'p-bien'] : t.decision ? [e.aFaire, 'p-ambre'] : [e.aDecider, 'p-ambre'];
+
+/** Un geste de prévention dans la langue voulue. Sans traduction, il reste tel qu'écrit dans les données. */
+export function geste(textes: Textes, g: GesteVu): GesteVu {
+  const t = textes.gestes[g.cle];
+  if (!t) return g;
+  // Le lien du guide des alias de l'installation s'ajoute devant ceux des données.
+  const ajoutes = g.liens.length - t.liens.length;
+  return {
+    ...g, titre: t.titre, pourquoi: t.pourquoi, etapes: t.etapes, duree: t.duree, attention: t.attention, source: t.source,
+    liens: g.liens.map((l, i) => ({ url: l.url, nom: i < ajoutes ? textes.suivi.bouclier.guideAlias : t.liens[i - ajoutes]! })),
+  };
+}
 
 const traces: Page = {
   chemin: '/traces', qui: 'personne',
   async rendre(v) {
+    const t = v.t.suivi.traces;
     const liste = await v.suivi.radar.liste();
     const profil = await v.espace.profil();
     const miennes = liste.filter((t) => t.tri !== 'homonyme');
     const autres = liste.filter((t) => t.tri === 'homonyme');
-    const cartes = (l: typeof liste) => <ul class="cartes">{l.map((t) => { const [mot, ton] = etatTrace(t); return <li><a class="fiche" href={`/traces/${t.id}`}><strong>{t.titre}</strong><span class={`pastille ${ton}`}>{mot}</span></a></li>; })}</ul>;
+    const cartes = (l: typeof liste) => <ul class="cartes">{l.map((x) => { const [mot, ton] = etatTrace(t.etats, x); return <li><a class="fiche" href={`/traces/${x.id}`}><strong>{x.titre}</strong><span class={`pastille ${ton}`}>{mot}</span></a></li>; })}</ul>;
     return {
-      titre: 'Mes traces', onglet: 'plus',
+      titre: t.titre, onglet: 'plus',
       corps: (
         <>
-          <h1>Mes traces sur Internet</h1>
-          <p>Cherchez-vous, puis notez ici les pages qui parlent de vous. Ce service ne cherche rien à votre place.</p>
+          <h1>{t.h1}</h1>
+          <p>{t.aide}</p>
           {cartes(miennes)}
-          <details open={!liste.length}><summary>Où chercher</summary>
-            {profil ? <><p class="petit">Chaque lien ouvre un moteur de recherche avec votre nom.</p><ul class="menu">{recherches(profil).map((r) => <li><Lien url={r.url} texte={r.nom} /></li>)}</ul></>
-              : <p><a href="/profil">Remplissez d’abord votre profil.</a></p>}
+          <details open={!liste.length}><summary>{t.ou}</summary>
+            {profil ? <><p class="petit">{t.moteur}</p><ul class="menu">{recherches(profil, [], v.t.suivi.radar).map((r) => <li><Lien url={r.url} texte={r.nom} /></li>)}</ul></>
+              : <p><a href="/profil">{t.profilDabord}</a></p>}
           </details>
-          <details><summary>Noter une page</summary>
+          <details><summary>{t.noter}</summary>
             <Geste action="/traces/ajouter" csrf={csrfDe(v)}>
-              <label for="titre">De quoi s’agit-il ?</label><input id="titre" name="titre" required maxlength={150} placeholder="Ma fiche dans un annuaire" />
-              <label for="lien">Adresse de la page</label><input id="lien" name="lien" type="url" required maxlength={1000} placeholder="https://" />
-              <label for="detail">Ce qu’on y voit (facultatif)</label><input id="detail" name="detail" maxlength={300} placeholder="adresse, téléphone, photo…" />
-              <button class="large">Noter</button>
+              <label for="titre">{t.quoi}</label><input id="titre" name="titre" required maxlength={150} placeholder={t.exempleTitre} />
+              <label for="lien">{t.adresse}</label><input id="lien" name="lien" type="url" required maxlength={1000} placeholder="https://" />
+              <label for="detail">{t.voit}</label><input id="detail" name="detail" maxlength={300} placeholder={t.exempleDetail} />
+              <button class="large">{t.bouton}</button>
             </Geste>
           </details>
-          {autres.length > 0 && <details><summary>{pluriel(autres.length, 'page sur un homonyme', 'pages sur des homonymes')}</summary>{cartes(autres)}</details>}
+          {autres.length > 0 && <details><summary>{t.homonymes(autres.length)}</summary>{cartes(autres)}</details>}
         </>
       ),
     };
@@ -56,43 +69,45 @@ const traces: Page = {
 const trace: Page = {
   chemin: '/traces/:id', qui: 'personne',
   async rendre(v) {
+    const d = v.t.suivi.traces;
     const t = await v.suivi.radar.trace(v.param('id'));
     const profil = await v.espace.profil();
     const csrf = csrfDe(v);
-    const lettre = t.decision === 'demander' && profil ? lettrePage(profil, t) : null;
+    const lettre = t.decision === 'demander' && profil ? lettrePage(profil, t, v.t.suivi.radar) : null;
+    const montre = t.montre.map((x) => redire(v.t, (y) => y.suivi.radar.indices, x));
     return {
       titre: t.titre, onglet: 'plus',
       corps: (
         <>
-          <p class="retour"><a href="/traces">‹ Mes traces</a></p>
+          <p class="retour"><a href="/traces">{d.retour}</a></p>
           <h1>{t.titre}</h1>
           <p><Lien url={t.lien} texte={t.lien} /></p>
           {t.detail && <p>{t.detail}</p>}
-          <p class="petit">{GRAVITE[t.gravite]}{t.montre.length ? ` : ${t.montre.join(', ')}` : ''} · noté par {t.source}</p>
-          {!t.tri && <section class="suite"><h2>C’est bien vous ?</h2><Geste action={`/traces/${t.id}/trier`} csrf={csrf}><div class="gestes"><button name="tri" value="moi">Oui, c’est moi</button><button class="second" name="tri" value="homonyme">Non, un homonyme</button></div></Geste></section>}
+          <p class="petit">{d.gravite[t.gravite]}{montre.length ? d.montre(montre.join(', ')) : ''} · {d.notePar(t.source === 'vous' ? v.t.mots.vous : t.source)}</p>
+          {!t.tri && <section class="suite"><h2>{d.cEstVous}</h2><Geste action={`/traces/${t.id}/trier`} csrf={csrf}><div class="gestes"><button name="tri" value="moi">{d.ouiMoi}</button><button class="second" name="tri" value="homonyme">{d.nonHomonyme}</button></div></Geste></section>}
           {t.tri === 'moi' && (
             <section class="suite">
-              <h2>{t.decision && t.decision !== 'fait' ? `Choisi : ${CHOIX_DIT[t.decision].toLowerCase()}` : t.decision === 'fait' ? 'C’est réglé' : 'Qu’en faire ?'}</h2>
-              {t.avis && !t.decision && <p class="conseil">{t.avis.agent} conseille « {CHOIX_DIT[t.avis.choix].toLowerCase()} » : {t.avis.motif}</p>}
+              <h2>{t.decision && t.decision !== 'fait' ? d.choisi(d.choix[t.decision]) : t.decision === 'fait' ? d.regle : d.queFaire}</h2>
+              {t.avis && !t.decision && <p class="conseil">{d.conseille(t.avis.agent, d.choix[t.avis.choix], t.avis.motif)}</p>}
               <Geste action={`/traces/${t.id}/decider`} csrf={csrf}>
                 <div class="gestes">
-                  {!t.decision && CHOIX.map((c) => <button class="second" name="decision" value={c}>{CHOIX_DIT[c]}</button>)}
-                  {(t.decision === 'effacer' || t.decision === 'demander') && <button name="decision" value="fait">C’est fait</button>}
-                  {t.decision && <button class="second" name="decision" value="">Changer d’avis</button>}
+                  {!t.decision && CHOIX.map((c) => <button class="second" name="decision" value={c}>{d.choix[c]}</button>)}
+                  {(t.decision === 'effacer' || t.decision === 'demander') && <button name="decision" value="fait">{d.fait}</button>}
+                  {t.decision && <button class="second" name="decision" value="">{d.changerAvis}</button>}
                 </div>
               </Geste>
             </section>
           )}
           {lettre && (
             <>
-              <h2>La lettre à envoyer</h2>
-              <p>Envoyez-la vous-même au contact indiqué sur le site (souvent dans « mentions légales »).</p>
+              <h2>{d.lettre}</h2>
+              <p>{d.envoyez}</p>
               <pre class="copier">{lettre.objet}{'\n\n'}{lettre.corps}</pre>
-              <p class="petit">{lettre.dereferencement.texte} <Lien url={lettre.dereferencement.lien} texte="Le guide de la CNIL" /></p>
+              <p class="petit">{lettre.dereferencement.texte} <Lien url={lettre.dereferencement.lien} texte={d.guideCnil} /></p>
             </>
           )}
-          {t.tri === 'homonyme' && <Geste action={`/traces/${t.id}/trier`} csrf={csrf}><button class="second" name="tri" value="">Finalement, à revoir</button></Geste>}
-          <Geste action={`/traces/${t.id}/retirer`} csrf={csrf}><button class="second danger">Retirer de ma liste</button></Geste>
+          {t.tri === 'homonyme' && <Geste action={`/traces/${t.id}/trier`} csrf={csrf}><button class="second" name="tri" value="">{d.revoir}</button></Geste>}
+          <Geste action={`/traces/${t.id}/retirer`} csrf={csrf}><button class="second danger">{d.retirer}</button></Geste>
         </>
       ),
     };
@@ -102,27 +117,28 @@ const trace: Page = {
 const bouclier: Page = {
   chemin: '/bouclier', qui: 'personne',
   async rendre(v) {
+    const t = v.t.suivi.bouclier;
     const niveaux = await v.suivi.gestes.tableau(v.d.config.GUIDE_ALIAS_URL);
     const { faits, total, rang, prochain } = await v.suivi.gestes.resume();
     return {
-      titre: 'Mon bouclier', onglet: 'plus',
+      titre: t.titre, onglet: 'plus',
       corps: (
         <>
-          <h1>Mon bouclier</h1>
-          <div class="score"><label for="gestes"><strong>{rang}</strong> · {faits} sur {total}</label><progress id="gestes" max={total} value={faits}>{faits}</progress></div>
-          <p>De petits gestes pour laisser moins de traces.</p>
+          <h1>{t.titre}</h1>
+          <div class="score"><label for="gestes"><strong>{redire(v.t, (x) => x.suivi.bouclier.rangs, rang)}</strong> · {t.surTotal(faits, total)}</label><progress id="gestes" max={total} value={faits}>{faits}</progress></div>
+          <p>{t.aide}</p>
           {niveaux.map((n) => (
             <>
-              <h2>{n.nom}</h2>
-              <ul class="cartes">{n.gestes.map((g) => (
+              <h2>{redire(v.t, (x) => x.suivi.bouclier.niveaux, n.nom)}</h2>
+              <ul class="cartes">{n.gestes.map((x) => geste(v.t, x)).map((g) => (
                 <li>
                   <details open={g.cle === prochain?.cle}><summary>{g.fait ? '✓ ' : ''}{g.titre} <span class="petit">· {g.duree}</span></summary>
                     <p>{g.pourquoi}</p>
                     <ol>{g.etapes.map((e) => <li>{e}</li>)}</ol>
                     {g.attention && <p class="message">{g.attention}</p>}
                     {g.liens.map((l) => <p><Lien url={l.url} texte={l.nom} /></p>)}
-                    <Geste action="/bouclier/cocher" csrf={csrfDe(v)}><input type="hidden" name="geste" value={g.cle} />{g.fait ? <button class="second" name="fait" value="0">Pas encore fait</button> : <button name="fait" value="1">C’est fait</button>}</Geste>
-                    <p class="petit">{g.source} Vérifié le {g.verifie_le}.</p>
+                    <Geste action="/bouclier/cocher" csrf={csrfDe(v)}><input type="hidden" name="geste" value={g.cle} />{g.fait ? <button class="second" name="fait" value="0">{t.pasEncore}</button> : <button name="fait" value="1">{t.fait}</button>}</Geste>
+                    <p class="petit">{t.verifie(g.source, g.verifie_le)}</p>
                   </details>
                 </li>
               ))}</ul>
@@ -134,69 +150,70 @@ const bouclier: Page = {
   },
 };
 
-const SORTE: Record<SorteFil, string> = { libre: 'Sans importance', achats: 'Achats et services', important: 'Important : banque, État, santé, travail' };
-const ETAT_FIL: Record<Fil['etat'], [string, string]> = { relie: ['Relié', ''], pret: ['Prêt', 'p-ambre'], coupe: ['Séparé', 'p-bien'] };
+const TON_FIL: Record<Fil['etat'], string> = { relie: '', pret: 'p-ambre', coupe: 'p-bien' };
 
 const fils: Page = {
   chemin: '/fils', qui: 'personne',
   async rendre(v) {
+    const t = v.t.suivi.fils;
+    const dit = (table: (x: Textes) => Readonly<Record<string, string>>, texte: string) => redire(v.t, table, texte);
     const liste = await v.suivi.fils.liste();
-    const lues = await v.suivi.radar.fuites(v.d.fuites).catch((e: unknown) => { if (e instanceof Souci) return e.message; throw e; });
+    const lues = await v.suivi.radar.fuites(v.d.fuites).catch((e: unknown) => { if (e instanceof Souci) return direSouci(v.t.soucis, e.code, e.params); throw e; });
     const fuites = typeof lues === 'string' ? [] : lues.fuites;
     const r = await v.suivi.fils.resume(fuites.flatMap((f) => f.fils));
     const p = r.prochain;
-    const nom = pseudonyme();
+    const nom = pseudonyme(t);
     const guide = v.d.config.GUIDE_ALIAS_URL;
     const csrf = csrfDe(v);
     return {
-      titre: 'Mes comptes en ligne', onglet: 'plus',
+      titre: t.titre, onglet: 'plus',
       corps: (
         <>
-          <h1>Mes comptes en ligne</h1>
-          <p>Partout la même adresse ? Les sociétés recoupent vos comptes grâce à elle. Donnez une adresse différente à chaque site.</p>
+          <h1>{t.titre}</h1>
+          <p>{t.aide}</p>
           {p && (
             <section class="suite">
               <h2>{p.fil.service}</h2>
-              <p>{p.fuite ? 'Ce service a connu une fuite. ' : ''}{p.partages > 1 ? `Même identifiant que ${pluriel(p.partages - 1, 'autre compte', 'autres comptes')}. ` : ''}{p.conseil}</p>
-              {lienSur(guide) && <p><Lien url={guide!} texte="Comment créer une adresse de remplacement" /></p>}
-              <Geste action={`/fils/${p.fil.id}/etat`} csrf={csrf}><button name="etat" value="coupe">C’est changé</button></Geste>
+              <p>{p.fuite ? t.fuite : ''}{p.partages > 1 ? t.partage(p.partages - 1) : ''}{t.conseils[p.fil.sorte]}</p>
+              {lienSur(guide) && <p><Lien url={guide!} texte={t.creerAlias} /></p>}
+              <Geste action={`/fils/${p.fil.id}/etat`} csrf={csrf}><button name="etat" value="coupe">{t.change}</button></Geste>
             </section>
           )}
           {typeof lues === 'string' && <p class="message">{lues}</p>}
           {fuites.length > 0 && typeof lues !== 'string' && (
             <>
-              <h2>Fuites connues de ces services</h2>
-              <p class="petit">Cela ne dit pas que votre compte en fait partie.</p>
+              <h2>{t.fuites}</h2>
+              <p class="petit">{t.pasForcement}</p>
               <ul class="cartes">{fuites.slice(0, 20).map((f) => (
-                <li><details><summary>{f.titre} · {f.date.slice(0, 4)}</summary><p>Ce qui a fuité : {f.donnees.join(', ')}.</p><ul>{f.conseils.map((c) => <li>{c}</li>)}</ul></details></li>
+                <li><details><summary>{f.titre} · {f.date.slice(0, 4)}</summary><p>{t.aFuite(f.donnees.map((x) => dit((y) => y.suivi.fuites.categories, x)).join(', '))}</p><ul>{f.conseils.map((c) => <li>{dit((y) => y.suivi.fuites.conseils, c)}</li>)}</ul></details></li>
               ))}</ul>
-              <p class="petit"><Lien url={lues.attribution.lien} texte={lues.attribution.texte} /></p>
+              <p class="petit"><Lien url={lues.attribution.lien} texte={dit((y) => ({ attribution: y.suivi.fuites.attribution }), lues.attribution.texte)} /></p>
             </>
           )}
-          <details open={!liste.length}><summary>Ajouter un compte</summary>
+          <details open={!liste.length}><summary>{t.ajouter}</summary>
             <Geste action="/fils/declarer" csrf={csrf}>
-              <label for="service">Nom du site</label><input id="service" name="service" required maxlength={60} placeholder="Ma boutique" />
-              <label for="site">Son adresse web (facultatif)</label><input id="site" name="site" maxlength={200} autocapitalize="none" placeholder="boutique.example" />
-              <label for="identifiant">Vous y utilisez</label><select id="identifiant" name="identifiant">{IDENTIFIANTS.map((i) => <option value={i}>{i}</option>)}</select>
-              <p class="aide">Jamais votre adresse, votre numéro ni un mot de passe.</p>
-              <button class="large">Ajouter</button>
+              <label for="service">{t.nomSite}</label><input id="service" name="service" required maxlength={60} placeholder={t.exempleNom} />
+              <label for="site">{t.adresseSite}</label><input id="site" name="site" maxlength={200} autocapitalize="none" placeholder="boutique.example" />
+              <label for="identifiant">{t.utilisez}</label><select id="identifiant" name="identifiant">{IDENTIFIANTS.map((i) => <option value={i}>{dit((y) => y.suivi.fils.identifiants, i)}</option>)}</select>
+              <p class="aide">{t.jamais}</p>
+              <button class="large">{t.bouton}</button>
             </Geste>
           </details>
-          {liste.length > 0 && <h2>{r.coupes} sur {r.total} séparés</h2>}
+          {liste.length > 0 && <h2>{t.separes(r.coupes, r.total)}</h2>}
           <ul class="cartes">{liste.map((f) => (
             <li>
-              <details><summary>{f.service} <span class={`pastille ${ETAT_FIL[f.etat][1]}`}>{ETAT_FIL[f.etat][0]}</span></summary>
-                <p>{CONSEILS[f.sorte]}</p><p class="petit">{f.identifiant}, ajouté le {jour(f.cree)}</p>
+              <details><summary>{f.service} <span class={`pastille ${TON_FIL[f.etat]}`}>{t.etats[f.etat]}</span></summary>
+                <p>{t.conseils[f.sorte]}</p><p class="petit">{t.ajouteLe(dit((y) => ({ ...y.suivi.fils.identifiants, aPreciser: y.suivi.fils.aPreciser }), f.identifiant), jour(v.t, f.cree))}</p>
                 <Geste action={`/fils/${f.id}/corriger`} csrf={csrf}>
-                  <label for={`s-${f.id}`}>Genre de compte</label><select id={`s-${f.id}`} name="sorte">{SORTES.map((s) => <option value={s} selected={s === f.sorte}>{SORTE[s]}</option>)}</select>
-                  <button class="second">Enregistrer</button>
+                  <label for={`s-${f.id}`}>{t.genre}</label><select id={`s-${f.id}`} name="sorte">{SORTES.map((s) => <option value={s} selected={s === f.sorte}>{t.sortes[s]}</option>)}</select>
+                  <button class="second">{t.enregistrer}</button>
                 </Geste>
-                <Geste action={`/fils/${f.id}/etat`} csrf={csrf}>{f.etat === 'coupe' ? <button class="second" name="etat" value="relie">Encore la même adresse</button> : <button class="second" name="etat" value="coupe">Adresse changée</button>}</Geste>
-                <Geste action={`/fils/${f.id}/retirer`} csrf={csrf}><button class="second danger">Retirer de la liste</button></Geste>
+                <Geste action={`/fils/${f.id}/etat`} csrf={csrf}>{f.etat === 'coupe' ? <button class="second" name="etat" value="relie">{t.encore}</button> : <button class="second" name="etat" value="coupe">{t.changee}</button>}</Geste>
+                <Geste action={`/fils/${f.id}/retirer`} csrf={csrf}><button class="second danger">{t.retirer}</button></Geste>
               </details>
             </li>
           ))}</ul>
-          <details><summary>Un nom d’emprunt</summary><p class="phrase">{nom.affiche} · {nom.pseudo}</p><p class="petit">{nom.rappel} Rechargez la page pour un autre.</p></details>
+          <details><summary>{t.emprunt}</summary><p class="phrase">{nom.affiche} · {nom.pseudo}</p><p class="petit">{nom.rappel} {t.autre}</p></details>
         </>
       ),
     };
@@ -205,51 +222,51 @@ const fils: Page = {
 
 export const pagesSuivi: Page[] = [traces, trace, bouclier, fils];
 
-const geste = (chemin: string, faire: (v: Visite) => Promise<string>): Action => ({ chemin, qui: 'personne', faire });
+const action = (chemin: string, faire: (v: Visite) => Promise<string>): Action => ({ chemin, qui: 'personne', faire });
 export const actionsSuivi: Action[] = [
-  geste('/traces/ajouter', async (v) => {
+  action('/traces/ajouter', async (v) => {
     const { id, nouvelle } = await v.suivi.radar.ajouter({ titre: v.champ('titre'), lien: v.champ('lien'), detail: v.champ('detail') });
-    if (!nouvelle) v.dire('Cette page était déjà notée.');
+    if (!nouvelle) v.dire(v.t.suivi.traces.deja);
     return `/traces/${id}`;
   }),
-  geste('/traces/:id/trier', async (v) => {
+  action('/traces/:id/trier', async (v) => {
     await v.suivi.radar.trier(v.param('id'), un(TRIS, v.champ('tri')));
     return `/traces/${v.param('id')}`;
   }),
-  geste('/traces/:id/decider', async (v) => {
+  action('/traces/:id/decider', async (v) => {
     await v.suivi.radar.decider(v.param('id'), un(DECISIONS, v.champ('decision')));
     return `/traces/${v.param('id')}`;
   }),
-  geste('/traces/:id/retirer', async (v) => {
+  action('/traces/:id/retirer', async (v) => {
     await v.suivi.radar.retirer(v.param('id'));
-    v.dire('Retirée de votre liste.');
+    v.dire(v.t.suivi.traces.retiree);
     return '/traces';
   }),
-  geste('/bouclier/cocher', async (v) => {
+  action('/bouclier/cocher', async (v) => {
     if (un(['0', '1'], v.champ('fait')) === '1') {
       await v.suivi.gestes.cocher(v.champ('geste'));
-      v.dire('Bravo, un fantôme de moins.');
+      v.dire(v.t.suivi.bouclier.bravo);
     } else await v.suivi.gestes.decocher(v.champ('geste'));
     return '/bouclier';
   }),
-  geste('/fils/declarer', async (v) => {
+  action('/fils/declarer', async (v) => {
     const { nouveau } = await v.suivi.fils.declarer({ service: v.champ('service'), sites: v.champ('site') ? [v.champ('site')] : [], identifiant: v.champ('identifiant') });
-    v.dire(nouveau ? 'Compte ajouté.' : 'Ce compte était déjà là.');
+    v.dire(nouveau ? v.t.suivi.fils.ajoute : v.t.suivi.fils.deja);
     return '/fils';
   }),
-  geste('/fils/:id/etat', async (v) => {
+  action('/fils/:id/etat', async (v) => {
     await v.suivi.fils[un(['coupe', 'relie'], v.champ('etat')) === 'coupe' ? 'couper' : 'relier'](v.param('id'));
-    v.dire('C’est noté.');
+    v.dire(v.t.suivi.fils.note);
     return '/fils';
   }),
-  geste('/fils/:id/corriger', async (v) => {
+  action('/fils/:id/corriger', async (v) => {
     await v.suivi.fils.corriger(v.param('id'), { sorte: un(SORTES, v.champ('sorte')) });
-    v.dire('C’est noté.');
+    v.dire(v.t.suivi.fils.note);
     return '/fils';
   }),
-  geste('/fils/:id/retirer', async (v) => {
+  action('/fils/:id/retirer', async (v) => {
     await v.suivi.fils.retirer(v.param('id'));
-    v.dire('Compte retiré de la liste.');
+    v.dire(v.t.suivi.fils.retire);
     return '/fils';
   }),
 ];

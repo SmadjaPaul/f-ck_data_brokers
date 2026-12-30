@@ -56,7 +56,7 @@ function adresseInterne(adresse: string): boolean {
   return isIP(adresse) !== 0 && !adresse.includes('%') && !JAMAIS.check(adresse, type) && (PRIVEES.check(adresse, type) || adressePublique(adresse));
 }
 
-const REFUS = 'Cette adresse de serveur n’est pas autorisée.';
+const REFUS = 'adresseInterdite';
 
 /** Le nom en une seule écriture, ou un refus : « 2130706433 » ou « 0x7f.1 » sont des IP déguisées. */
 export function normaliserHote(brut: string): string {
@@ -95,7 +95,7 @@ export function creerReseau(config: Pick<Config, 'HOTES_INTERNES_AUTORISES' | 'C
     try {
       return (await Promise.race([lookup(hote, { all: true, verbatim: true }), trop])).map((a) => a.address);
     } catch {
-      throw new Souci('Ce nom de serveur est introuvable.');
+      throw new Souci('serveurIntrouvable');
     } finally { clearTimeout(minuteur); }
   }
 
@@ -123,7 +123,7 @@ export function creerReseau(config: Pick<Config, 'HOTES_INTERNES_AUTORISES' | 'C
       const hote = normaliserHote(url.hostname);
       // Une redirection vers un autre hôte ne vient pas de l'administrateur.
       const options = { parAdmin: admin.parAdmin === true && url.hostname === depart };
-      if (url.username || url.password || (url.protocol !== 'https:' && !(url.protocol === 'http:' && interne(type, hote, options)))) throw new Souci('Seules les adresses https sont permises.');
+      if (url.username || url.password || (url.protocol !== 'https:' && !(url.protocol === 'http:' && interne(type, hote, options)))) throw new Souci('httpsSeulement');
       const port = Number(url.port) || (url.protocol === 'https:' ? 443 : 80);
       const ip = await resoudre(type, hote, port, options);
       const viser: LookupFunction = (_h, choix, rendre) => {
@@ -142,7 +142,7 @@ export function creerReseau(config: Pick<Config, 'HOTES_INTERNES_AUTORISES' | 'C
       const suivante = [301, 302, 303, 307, 308].includes(statut) ? reponse.headers.location : undefined;
       if (suivante) {
         reponse.destroy();
-        if (saut >= (o.redirections ?? 3)) throw new Souci('Trop de redirections.');
+        if (saut >= (o.redirections ?? 3)) throw new Souci('tropDeRedirections');
         const neuve = new URL(suivante, url);
         if (statut === 303 || ((statut === 301 || statut === 302) && methode === 'POST')) {
           methode = 'GET';
@@ -152,7 +152,7 @@ export function creerReseau(config: Pick<Config, 'HOTES_INTERNES_AUTORISES' | 'C
         }
         if (neuve.origin !== url.origin) {
           // Ni les jetons ni le corps ne suivent vers un autre serveur.
-          if (corps !== undefined) throw new Souci('Redirection refusée.');
+          if (corps !== undefined) throw new Souci('redirectionRefusee');
           entetes = Object.fromEntries(Object.entries(entetes).filter(([k]) => ['accept', 'user-agent'].includes(k)));
         }
         url = neuve;
@@ -164,7 +164,7 @@ export function creerReseau(config: Pick<Config, 'HOTES_INTERNES_AUTORISES' | 'C
         taille += m.length;
         if (taille > tailleMax) {
           reponse.destroy();
-          throw new Souci('La réponse du serveur est trop grosse.');
+          throw new Souci('reponseTropGrosse');
         }
         morceaux.push(m);
       }

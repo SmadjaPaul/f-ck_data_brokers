@@ -26,10 +26,10 @@ async function noter(base: Base, horloge: Horloge, compteId: string, action: str
 export async function creer(base: Base, horloge: Horloge, compteId: string, nom: string, niveau: Niveau = 'lire'): Promise<{ id: string; secret: string; expire: number }> {
   // Le nom finit dans le journal et sur les notes : une seule ligne, sans caractères de contrôle.
   const propre = nom.replace(/[\p{Cc}\p{Cf}]+/gu, ' ').trim().slice(0, 60);
-  if (!propre) throw new Souci('Donnez un nom à cet agent.');
-  if (!NIVEAUX.includes(niveau)) throw new Souci('Ce niveau n’existe pas.');
+  if (!propre) throw new Souci('nomAgent');
+  if (!NIVEAUX.includes(niveau)) throw new Souci('niveauInconnu');
   const maintenant = horloge();
-  if ((await lister(base, horloge, compteId)).length >= MAXIMUM) throw new Souci('Trop d’agents : coupez-en d’abord.');
+  if ((await lister(base, horloge, compteId)).length >= MAXIMUM) throw new Souci('tropDAgents');
   const secret = PREFIXE + randomBytes(32).toString('base64url');
   const id = nouvelId();
   const expire = maintenant + DUREE_JETON;
@@ -53,7 +53,7 @@ export async function verifier(base: Base, horloge: Horloge, secret: string, pre
 
 export async function retirer(base: Base, horloge: Horloge, compteId: string, id: string): Promise<void> {
   const retire = await base.deleteFrom('jetons').where('compte_id', '=', compteId).where('id', '=', id).returning('nom').executeTakeFirst();
-  if (!retire) throw new Souci('Cet agent n’existe pas.', 404);
+  if (!retire) throw new Souci('agentInconnu', 404);
   await noter(base, horloge, compteId, 'agent coupé', retire.nom);
 }
 

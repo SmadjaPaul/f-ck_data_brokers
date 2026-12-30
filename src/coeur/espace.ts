@@ -29,7 +29,7 @@ export class Espace {
     if (this.acteur.genre !== 'personne') throw new Interdit();
   }
   private preparer(): void {
-    if (this.acteur.genre === 'agent' && this.acteur.niveau !== 'preparer') throw new Interdit('Cet agent peut seulement regarder.');
+    if (this.acteur.genre === 'agent' && this.acteur.niveau !== 'preparer') throw new Interdit('agentRegarde');
   }
   private async noter(action: string, detail = '', db: Base | Transaction<Tables> = this.o.base): Promise<void> {
     const acteur = this.acteur.genre === 'agent' ? `agent : ${this.acteur.nom}` : this.acteur.genre;
@@ -39,7 +39,7 @@ export class Espace {
   // Compte et réglages
   async compte(): Promise<Compte> {
     const compte = await this.o.base.selectFrom('comptes').selectAll().where('id', '=', this.compteId).executeTakeFirst();
-    if (!compte) throw new Souci('Ce compte n’existe plus.', 404);
+    if (!compte) throw new Souci('compteParti', 404);
     return compte;
   }
   private async reglage<T>(cle: string, defaut: T): Promise<T> {
@@ -51,6 +51,13 @@ export class Espace {
     await this.o.base.insertInto('reglages').values({ compte_id: this.compteId, cle, valeur: v }).onConflict((c) => c.columns(['compte_id', 'cle']).doUpdateSet({ valeur: v })).execute();
   }
   profil(): Promise<Profil | null> { return this.reglage<Profil | null>('profil', null); }
+  /** La langue de l'interface, si la personne en a choisi une. Elle ne change pas celle des lettres. */
+  langue(): Promise<string | null> { return this.reglage<string | null>('langue', null); }
+  async changerLangue(langue: string): Promise<void> {
+    this.personne();
+    await this.regler('langue', langue);
+    await this.noter('réglages modifiés');
+  }
   async changerProfil(profil: Profil): Promise<void> {
     this.preparer();
     await this.regler('profil', profil);
@@ -82,7 +89,7 @@ export class Espace {
   }
   courtier(id: string): Courtier {
     const courtier = this.o.catalogue.trouver(id);
-    if (!courtier) throw new Souci('Cette société n’est pas dans la liste.', 404);
+    if (!courtier) throw new Souci('societeInconnue', 404);
     return courtier;
   }
 
@@ -92,7 +99,7 @@ export class Espace {
   }
   async demande(id: string, db: Base | Transaction<Tables> = this.o.base): Promise<Demande> {
     const demande = await db.selectFrom('demandes').selectAll().where('compte_id', '=', this.compteId).where('id', '=', id).executeTakeFirst();
-    if (!demande) throw new Souci('Cette demande n’existe pas.', 404);
+    if (!demande) throw new Souci('demandeInconnue', 404);
     return demande;
   }
   lettres(filtre: { demande?: string; etats?: readonly Lettre['etat'][] } = {}, db: Base | Transaction<Tables> = this.o.base): Promise<Lettre[]> {
@@ -103,15 +110,15 @@ export class Espace {
   }
   async lettre(id: string): Promise<Lettre> {
     const lettre = await this.o.base.selectFrom('lettres').selectAll().where('compte_id', '=', this.compteId).where('id', '=', id).executeTakeFirst();
-    if (!lettre) throw new Souci('Cette lettre n’existe pas.', 404);
+    if (!lettre) throw new Souci('lettreInconnue', 404);
     return lettre;
   }
 
   /** Prépare une première lettre pour chaque société choisie. Rien ne part. */
   async preparerDemandes(ids: readonly string[]): Promise<number> {
     this.preparer();
-    if (!(await this.profil())) throw new Souci('Dites d’abord qui vous êtes : votre nom et vos adresses e-mail.');
-    if (!(await this.o.transport.identite(this.compteId, nouvelleRef()))) throw new Souci('Reliez d’abord votre messagerie.');
+    if (!(await this.profil())) throw new Souci('presentezVous');
+    if (!(await this.o.transport.identite(this.compteId, nouvelleRef()))) throw new Souci('relierMessagerie');
     let faites = 0;
     for (const id of new Set(ids)) {
       const courtier = this.courtier(id);
@@ -131,9 +138,9 @@ export class Espace {
     const courtier = this.courtier(demande.courtier);
     const profil = await this.profil();
     const identite = await this.o.transport.identite(this.compteId, demande.ref);
-    if (!profil) throw new Souci('Dites d’abord qui vous êtes.');
-    if (!identite) throw new Souci('Reliez d’abord votre messagerie.');
-    if (!courtier.courriel) throw new Souci('Cette société n’a pas d’adresse e-mail connue : passez par son formulaire.');
+    if (!profil) throw new Souci('presentezVousCourt');
+    if (!identite) throw new Souci('relierMessagerie');
+    if (!courtier.courriel) throw new Souci('sansCourriel');
     const premiere = await this.o.base.selectFrom('lettres').selectAll().where('compte_id', '=', this.compteId).where('demande_id', '=', demande.id).where('genre', '=', 'demande').where('etat', 'in', PARTIES).executeTakeFirst();
     const contexte: Contexte = {
       profil, courtier, ref: demande.ref, maintenant: this.o.horloge(), envoyee: demande.envoyee ?? undefined, objetInitial: premiere?.objet, motif, issue: demande.issue, mandat: this.o.mandat,
@@ -216,13 +223,13 @@ export class Espace {
     const { etat } = await this.lettre(id);
     if (etat === 'annulee') return;
     if (agent && etat === 'confirmee') throw new Interdit();
-    throw new Souci('Cette lettre est déjà partie ou en cours d’envoi.', 409);
+    throw new Souci('dejaPartie', 409);
   }
   /** Envoi incertain : la personne a regardé ses messages envoyés et tranche. */
   async trancher(id: string, partie: boolean): Promise<void> {
     this.personne();
     const lettre = await this.lettre(id);
-    if (lettre.etat !== 'a_verifier') throw new Souci('Il n’y a plus de doute sur cette lettre.', 409);
+    if (lettre.etat !== 'a_verifier') throw new Souci('plusDeDoute', 409);
     await this.o.base.transaction().execute(async (t) => {
       const r = await t.updateTable('lettres').set(partie ? { etat: 'partie' } : { etat: 'a_confirmer', empreinte_confirmee: null, debut: null })
         .where('compte_id', '=', this.compteId).where('id', '=', id).where('etat', '=', 'a_verifier').executeTakeFirst();
@@ -259,10 +266,10 @@ export class Espace {
   async preparerSuite(demandeId: string, genre: 'reponse' | 'preuves' | 'dernier_avis', motif?: Motif): Promise<boolean> {
     this.preparer();
     const demande = await this.demande(demandeId);
-    if (genre === 'preuves' && !(demande.etat === 'close' && demande.issue !== 'abandon')) throw new Souci('On demande des preuves une fois que la société dit avoir fini.');
-    if (genre === 'dernier_avis' && !(await this.peutEscalader(demande))) throw new Souci('Il est trop tôt : la société a encore du temps pour répondre.');
-    if (genre === 'reponse' && demande.etat === 'brouillon') throw new Souci('Cette demande n’est pas encore partie.');
-    if (genre === 'reponse' && !motif) throw new Souci('Dites à quoi répondre.');
+    if (genre === 'preuves' && !(demande.etat === 'close' && demande.issue !== 'abandon')) throw new Souci('preuvesTropTot');
+    if (genre === 'dernier_avis' && !(await this.peutEscalader(demande))) throw new Souci('avisTropTot');
+    if (genre === 'reponse' && demande.etat === 'brouillon') throw new Souci('pasEncorePartie');
+    if (genre === 'reponse' && !motif) throw new Souci('aQuoiRepondre');
     return this.ecrire(demande, genre, motif);
   }
   /** La personne a lu elle-même la réponse et dit ce qu'elle vaut. */
@@ -271,7 +278,7 @@ export class Espace {
     const { demande, s } = await this.o.base.transaction().execute(async (t) => {
       await this.verrouiller(t);
       const demande = await this.demande(demandeId, t);
-      if (demande.etat === 'brouillon') throw new Souci('Cette demande n’est pas encore partie.');
+      if (demande.etat === 'brouillon') throw new Souci('pasEncorePartie');
       const s: Suite = genre === 'abandon' ? { etat: 'close', issue: 'abandon' } : suite(demande.etat === 'close' ? 'recue' : demande.etat, genre);
       await this.passer(demande, s, t);
       return { demande, s };
@@ -364,9 +371,9 @@ export class Espace {
     this.preparer();
     this.courtier(courtier);
     const propre = texte.trim().slice(0, 1000);
-    if (!propre) throw new Souci('La note est vide.');
+    if (!propre) throw new Souci('noteVide');
     const { n } = await this.o.base.selectFrom('notes').select((e) => e.fn.countAll<number>().as('n')).where('compte_id', '=', this.compteId).executeTakeFirstOrThrow();
-    if (Number(n) >= 1000) throw new Souci('Trop de notes : supprimez-en d’abord.');
+    if (Number(n) >= 1000) throw new Souci('tropDeNotes');
     await this.o.base.insertInto('notes').values({ id: nouvelId(), compte_id: this.compteId, courtier, texte: propre, auteur: this.acteur.genre === 'agent' ? this.acteur.nom : 'vous', cree: this.o.horloge() }).execute();
   }
 

@@ -7,6 +7,7 @@ import type { Siege } from '../lettres/index.js';
 import type { SourceFuites } from '../suivi/fuites.js';
 import type { Suivi } from '../suivi/suivi.js';
 import type { Child } from 'hono/jsx';
+import type { Langue, Textes } from '../langues/index.js';
 
 export interface ValeursMessagerie {
   adresse: string;
@@ -27,7 +28,7 @@ export interface Messagerie {
 }
 /** Comment s'y prendre avec une société. */
 export interface Fiche { demarche: string[]; obstacles: string[]; remarque?: string | undefined; sources: string[]; siege?: Siege | undefined }
-export type Fiches = (courtier: string) => Fiche | null;
+export type Fiches = (courtier: string, langue?: Langue) => Fiche | null;
 
 export interface Dependances {
   config: Config;
@@ -44,6 +45,9 @@ export interface Flash { texte: string; secret?: { titre: string; valeur: string
 
 export interface Visite {
   d: Dependances;
+  langue: Langue;
+  /** Les textes dans la langue de la personne. */
+  t: Textes;
   compte: Compte;
   espace: Espace;
   suivi: Suivi;

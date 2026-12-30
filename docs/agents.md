@@ -1,5 +1,7 @@
 # Relier son agent
 
+[English](en/agents.md)
+
 Un agent personnel (Claude Code, un assistant à vous, un script) peut lire votre espace et préparer le travail par [MCP](https://modelcontextprotocol.io). Il ne confirme jamais : l'envoi se décide sur la page web.
 
 Le serveur est éteint tant que `MCP_ACTIF=1` n'est pas posé.

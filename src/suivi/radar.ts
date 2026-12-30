@@ -4,6 +4,7 @@ import type { TableTraces, Trace } from '../base/schema.js';
 import { nouvelId } from '../coeur/empreinte.js';
 import type { Profil, Texte } from '../coeur/types.js';
 import { Interdit, Souci } from '../erreurs.js';
+import { fr } from '../langues/fr/index.js';
 import { plat, Porte, propre } from './commun.js';
 import type { Fuite, SourceFuites } from './fuites.js';
 
@@ -18,21 +19,24 @@ export type TraceVue = Omit<Selectable<TableTraces>, 'avis'> & { avis: Avis | nu
 export interface Saisie { titre: string; lien: string; detail?: string | undefined; source?: string | undefined }
 
 /** Ce qu'une page montre, deviné d'après ce qu'on en a écrit (texte sans accents). Rien n'est ouvert. */
+type Textes = typeof fr.suivi.radar;
+const TEXTES: Textes = fr.suivi.radar;
+const NOMS = TEXTES.indices;
 export const INDICES: readonly { nom: string; gravite: 1 | 2 | 3; motif: RegExp }[] = [
-  { nom: 'une adresse postale', gravite: 3, motif: /adresse (postale|personnelle)|domicile|\b\d{1,4} ?(bis|ter)?,? (rue|avenue|boulevard|chemin|impasse|allee|route|place|cours|lotissement)\b/ },
-  { nom: 'un numéro de téléphone', gravite: 3, motif: /telephone|portable|(\+33|\b0)[ .-]?[1-9]([ .-]?\d{2}){4}\b/ },
-  { nom: 'une date de naissance', gravite: 3, motif: /naissance|\bnee? le\b/ },
-  { nom: 'des enfants ou des proches', gravite: 3, motif: /\b(enfants?|fils|filles?|conjointe?|epou(x|se)|ecole|creche)\b/ },
-  { nom: 'des informations sensibles', gravite: 3, motif: /\b(sante|maladie|religion|opinions? politiques?|orientation sexuelle|justice|condamn|tribunal)/ },
-  { nom: 'une photo', gravite: 2, motif: /\b(photos?|videos?)\b/ },
-  { nom: 'des données sur le travail ou les études', gravite: 1, motif: /\b(travail|employeur|metier|etudes|universite|cv)\b/ },
+  { nom: NOMS.adresse, gravite: 3, motif: /adresse (postale|personnelle)|domicile|home address|postal address|\b\d{1,4} ?(bis|ter)?,? (rue|avenue|boulevard|chemin|impasse|allee|route|place|cours|lotissement|street|road)\b/ },
+  { nom: NOMS.telephone, gravite: 3, motif: /telephone|portable|\bphone|mobile number|(\+33|\b0)[ .-]?[1-9]([ .-]?\d{2}){4}\b/ },
+  { nom: NOMS.naissance, gravite: 3, motif: /naissance|\bnee? le\b|birth|\bborn\b/ },
+  { nom: NOMS.proches, gravite: 3, motif: /\b(enfants?|fils|filles?|conjointe?|epou(x|se)|ecole|creche|children|son|daughter|spouse|wife|husband|school)\b/ },
+  { nom: NOMS.sensible, gravite: 3, motif: /\b(sante|maladie|religion|opinions? politiques?|orientation sexuelle|justice|condamn|tribunal|health|illness|political|sexual orientation|court|convict)/ },
+  { nom: NOMS.photo, gravite: 2, motif: /\b(photos?|videos?|pictures?)\b/ },
+  { nom: NOMS.travail, gravite: 1, motif: /\b(travail|employeur|metier|etudes|universite|cv|work|employer|job|university|resume)\b/ },
 ];
 const indices = (texte: string) => INDICES.filter((i) => i.motif.test(plat(texte)));
 export const gravite = (texte: string): 1 | 2 | 3 => indices(texte).reduce<1 | 2 | 3>((g, i) => Math.max(g, i.gravite) as 1 | 2 | 3, 1);
 
 /** Une page web ordinaire : ni identifiants dans l'adresse, ni autre protocole. */
 function lienSur(lien: string): string {
-  const refus = new Souci('Collez l’adresse complète de la page, qui commence par https://.');
+  const refus = new Souci('adressePage');
   const brut = lien.trim().toWellFormed();
   if (brut.length > 1000 || /[\p{C}\s]/u.test(brut) || !/^https?:\/\//i.test(brut) || !URL.canParse(brut)) throw refus;
   const u = new URL(brut);
@@ -43,56 +47,58 @@ function lienSur(lien: string): string {
 
 export interface Recherche { nom: string; url: string }
 /** Des recherches prêtes, que la personne ouvre elle-même. Le service n'interroge rien avec son identité. */
-export function recherches(profil: Profil, pseudos: readonly string[] = []): Recherche[] {
+export function recherches(profil: Profil, pseudos: readonly string[] = [], textes: Textes = TEXTES): Recherche[] {
   const q = encodeURIComponent;
   const cite = (t: string) => `"${propre(t, 100).replaceAll('"', '')}"`;
   const google = (t: string) => `https://www.google.com/search?q=${q(t)}`;
   const nom = propre(profil.nom, 100);
   const ville = propre(profil.ville ?? '', 80);
+  const dit = textes.recherches;
   const liste: Recherche[] = [];
   if (nom) {
     const complet = cite(nom);
     const mots = nom.split(' ');
-    liste.push({ nom: 'Votre nom', url: google(complet) });
-    if (ville) liste.push({ nom: 'Votre nom et votre ville', url: google(`${complet} ${cite(ville)}`) });
-    if (mots.length > 1) liste.push({ nom: 'Votre nom dans l’autre sens', url: google(cite([mots.at(-1), ...mots.slice(0, -1)].join(' '))) });
+    liste.push({ nom: dit.nom, url: google(complet) });
+    if (ville) liste.push({ nom: dit.ville, url: google(`${complet} ${cite(ville)}`) });
+    if (mots.length > 1) liste.push({ nom: dit.inverse, url: google(cite([mots.at(-1), ...mots.slice(0, -1)].join(' '))) });
     liste.push(
       { nom: 'Bing', url: `https://www.bing.com/search?q=${q(complet)}` },
       { nom: 'Qwant', url: `https://www.qwant.com/?q=${q(complet)}` },
       { nom: 'DuckDuckGo', url: `https://duckduckgo.com/?q=${q(complet)}` },
-      { nom: 'Vos images', url: `${google(complet)}&udm=2` },
-      { nom: 'Documents PDF qui vous citent', url: google(`${complet} filetype:pdf`) },
-      { nom: 'Téléphone ou adresse', url: google(`${complet} (téléphone OR adresse OR "né le")`) },
-      { nom: 'Réseaux sociaux', url: google(`${complet} (site:linkedin.com OR site:facebook.com OR site:instagram.com)`) },
-      { nom: 'Anciens camarades', url: google(`${complet} site:copainsdavant.linternaute.com`) },
-      { nom: 'Pages Blanches', url: `https://www.pagesjaunes.fr/pagesblanches/recherche?quoiqui=${q(nom)}${ville ? `&ou=${q(ville)}` : ''}` },
-      { nom: 'Annuaire des entreprises (mandats de dirigeant)', url: `https://annuaire-entreprises.data.gouv.fr/rechercher?terme=${q(nom)}` },
-      { nom: 'Sites qui recopient les registres', url: google(`${complet} (site:pappers.fr OR site:societe.com)`) },
+      { nom: dit.images, url: `${google(complet)}&udm=2` },
+      { nom: dit.pdf, url: google(`${complet} filetype:pdf`) },
+      { nom: dit.telephone, url: google(`${complet} ${textes.telephoneOuAdresse}`) },
+      { nom: dit.reseaux, url: google(`${complet} (site:linkedin.com OR site:facebook.com OR site:instagram.com)`) },
+      { nom: dit.camarades, url: google(`${complet} site:copainsdavant.linternaute.com`) },
+      { nom: dit.annuaire, url: `https://www.pagesjaunes.fr/pagesblanches/recherche?quoiqui=${q(nom)}${ville ? `&ou=${q(ville)}` : ''}` },
+      { nom: dit.entreprises, url: `https://annuaire-entreprises.data.gouv.fr/rechercher?terme=${q(nom)}` },
+      { nom: dit.registres, url: google(`${complet} (site:pappers.fr OR site:societe.com)`) },
     );
   }
-  for (const pseudo of pseudos.slice(0, 5)) if (propre(pseudo, 100)) liste.push({ nom: `Le pseudo ${propre(pseudo, 40)}`, url: google(cite(pseudo)) });
-  for (const courriel of profil.courriels.slice(0, 5)) if (propre(courriel, 100)) liste.push({ nom: `L’adresse ${propre(courriel, 60)}`, url: google(cite(courriel)) });
+  for (const pseudo of pseudos.slice(0, 5)) if (propre(pseudo, 100)) liste.push({ nom: textes.pseudo(propre(pseudo, 40)), url: google(cite(pseudo)) });
+  for (const courriel of profil.courriels.slice(0, 5)) if (propre(courriel, 100)) liste.push({ nom: textes.courriel(propre(courriel, 60)), url: google(cite(courriel)) });
   return liste;
 }
 
 export const DEREFERENCEMENT = {
-  texte: 'Effacer la page ne suffit pas toujours : demandez aussi à chaque moteur de recherche de ne plus la montrer quand on cherche votre nom (déréférencement). S’il refuse, la CNIL peut être saisie.',
+  texte: TEXTES.dereferencement,
   lien: 'https://www.cnil.fr/fr/le-dereferencement-dun-contenu-dans-un-moteur-de-recherche',
 } as const;
 
 /** Pour un site qui n'est pas une société connue : la personne envoie elle-même ce texte au contact indiqué par le site. */
-export function lettrePage(profil: Profil, trace: Pick<Trace, 'titre' | 'lien' | 'detail'>): Texte & { dereferencement: typeof DEREFERENCEMENT } {
-  const montre = indices(`${trace.titre} ${trace.detail}`).map((i) => i.nom);
+export function lettrePage(profil: Profil, trace: Pick<Trace, 'titre' | 'lien' | 'detail'>, textes: Textes = TEXTES): Texte & { dereferencement: { texte: string; lien: string } } {
+  const montre = indices(`${trace.titre} ${trace.detail}`).map((i) => Object.entries(NOMS).find(([, nom]) => nom === i.nom)![0] as keyof typeof NOMS);
+  const l = textes.lettre;
   return {
-    objet: 'Demande d’opposition et d’effacement (RGPD, articles 17 et 21)',
+    objet: l.objet,
     corps: [
-      'Madame, Monsieur,',
-      `Votre site publie des informations personnelles à mon sujet, à cette adresse :\n${trace.lien}${montre.length ? `\n\nElles comprennent : ${montre.join(', ')}.` : ''}`,
-      'Je m’oppose à cette publication (article 21), car elle permet à n’importe qui de me retrouver ou de me démarcher. Merci d’effacer ces informations (article 17) et de demander aux moteurs de recherche de mettre à jour leurs résultats.',
-      'L’article 12 vous donne un mois pour me répondre. En cas de refus, merci de m’en donner le motif précis.',
-      `Cordialement,\n${propre(profil.nom, 100)}`,
+      l.salut,
+      `${l.publie(trace.lien)}${montre.length ? `\n\n${l.comprennent(montre.map((c) => textes.indices[c]).join(', '))}` : ''}`,
+      l.oppose,
+      l.delai,
+      l.signature(propre(profil.nom, 100)),
     ].join('\n\n'),
-    dereferencement: DEREFERENCEMENT,
+    dereferencement: { texte: textes.dereferencement, lien: DEREFERENCEMENT.lien },
   };
 }
 
@@ -115,7 +121,7 @@ export class Radar extends Porte {
   }
   async trace(id: string): Promise<TraceVue> {
     const ligne = await this.base.selectFrom('traces').selectAll().where('compte_id', '=', this.compteId).where('id', '=', id).executeTakeFirst();
-    if (!ligne) throw new Souci('Cette trace n’existe pas.', 404);
+    if (!ligne) throw new Souci('traceInconnue', 404);
     return this.vue(ligne);
   }
 
@@ -124,14 +130,14 @@ export class Radar extends Porte {
     this.preparer();
     const lien = lienSur(saisie.lien);
     const titre = propre(saisie.titre, 150);
-    if (!titre) throw new Souci('Donnez un titre à cette page.');
+    if (!titre) throw new Souci('titrePage');
     const detail = propre(saisie.detail ?? '', 300);
     const source = propre(saisie.source ?? '', 60) || (this.acteur.genre === 'agent' ? propre(this.acteur.nom, 60) : 'vous');
     return this.verrouille(async (t) => {
       const deja = await t.selectFrom('traces').select('id').where('compte_id', '=', this.compteId).where('lien', '=', lien).executeTakeFirst();
       if (deja) return { id: deja.id, nouvelle: false };
       const { n } = await t.selectFrom('traces').select((e) => e.fn.countAll<number>().as('n')).where('compte_id', '=', this.compteId).executeTakeFirstOrThrow();
-      if (Number(n) >= TRACES_MAX) throw new Souci(`La liste est pleine (${TRACES_MAX} pages).`, 429);
+      if (Number(n) >= TRACES_MAX) throw new Souci('tracesPleines', 429, TRACES_MAX);
       const id = nouvelId();
       await t.insertInto('traces').values({ id, compte_id: this.compteId, source, titre, lien, detail, gravite: gravite(`${titre} ${detail}`), cree: this.horloge() }).execute();
       await this.noter('trace ajoutée', '', t);
@@ -141,21 +147,21 @@ export class Radar extends Porte {
   /** « C'est moi » ou « ce n'est pas moi ». Un homonyme écarté reste noté : il ne revient pas. */
   async trier(id: string, tri: (typeof TRIS)[number]): Promise<void> {
     this.personne();
-    if (!TRIS.includes(tri)) throw new Souci('Choix inconnu.');
+    if (!TRIS.includes(tri)) throw new Souci('choixInconnu');
     await this.trace(id);
     await this.base.updateTable('traces').set({ tri, ...(tri === 'moi' ? {} : { decision: '' as const, avis: '' }) }).where('compte_id', '=', this.compteId).where('id', '=', id).execute();
     await this.noter('trace triée', tri || 'à trier');
   }
   /** L'avis d'un agent. Il s'affiche à côté de la trace et ne décide rien. */
   async conseiller(id: string, choix: Choix, motif: string): Promise<void> {
-    if (this.acteur.genre !== 'agent') throw new Interdit('L’avis vient d’un agent : la personne, elle, décide.');
+    if (this.acteur.genre !== 'agent') throw new Interdit('avisDAgent');
     this.preparer();
     const texte = propre(motif, 301);
-    if (!CHOIX.includes(choix)) throw new Souci('Choisissez garder, effacer ou demander.');
-    if (!texte || texte.length > 300 || /:\/\/|www\.|@/i.test(texte)) throw new Souci('Le motif tient en 300 caractères au plus, sans lien ni adresse.');
+    if (!CHOIX.includes(choix)) throw new Souci('choisirAvis');
+    if (!texte || texte.length > 300 || /:\/\/|www\.|@/i.test(texte)) throw new Souci('motif');
     const trace = await this.trace(id);
-    if (trace.tri !== 'moi') throw new Souci('La personne n’a pas encore dit si cette page la concerne.', 409);
-    if (trace.decision) throw new Souci('La personne a déjà décidé. N’insistez pas.', 409);
+    if (trace.tri !== 'moi') throw new Souci('pasTriee', 409);
+    if (trace.decision) throw new Souci('dejaDecide', 409);
     const avis: Avis = { choix, motif: texte, agent: propre(this.acteur.nom, 60) };
     await this.base.updateTable('traces').set({ avis: JSON.stringify(avis) }).where('compte_id', '=', this.compteId).where('id', '=', id).execute();
     await this.noter('avis donné sur une trace', choix);
@@ -163,8 +169,8 @@ export class Radar extends Porte {
   /** « fait » : la personne a effacé, ou envoyé sa demande. */
   async decider(id: string, decision: (typeof DECISIONS)[number]): Promise<void> {
     this.personne();
-    if (!DECISIONS.includes(decision)) throw new Souci('Choix inconnu.');
-    if ((await this.trace(id)).tri !== 'moi') throw new Souci('Dites d’abord si cette page vous concerne.', 409);
+    if (!DECISIONS.includes(decision)) throw new Souci('choixInconnu');
+    if ((await this.trace(id)).tri !== 'moi') throw new Souci('trierDAbord', 409);
     await this.base.updateTable('traces').set({ decision }).where('compte_id', '=', this.compteId).where('id', '=', id).execute();
     await this.noter('décision sur une trace', decision || 'à décider');
   }

@@ -1,5 +1,7 @@
 # Installer
 
+[English](en/install.md)
+
 Un seul conteneur, un seul volume (`/data`), **une seule copie**. Deux ports : 8080 pour le navigateur, 9090 pour la santé (à ne jamais publier).
 
 ## Avec Docker, en moins de 10 minutes

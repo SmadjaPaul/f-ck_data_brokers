@@ -2,7 +2,7 @@ import type { Lettre } from '../base/schema.js';
 import { empreinte } from '../coeur/empreinte.js';
 import { Souci } from '../erreurs.js';
 import { Geste } from './mise-en-page.js';
-import { GENRE_LETTRE, jour, pluriel } from './mots.js';
+import { jour, type Textes } from '../langues/index.js';
 import { csrfDe } from './securite.js';
 import type { Action, Page, Visite } from './types.js';
 
@@ -12,57 +12,59 @@ async function nomDe(v: Visite, l: Lettre): Promise<string> {
 }
 
 /** Tout ce que la personne confirme : les cinq champs scellés, tels quels. */
-const Texte = ({ l, ouvert }: { l: Lettre; ouvert: boolean }) => (
+const Texte = ({ t, l, ouvert }: { t: Textes['courrier']; l: Lettre; ouvert: boolean }) => (
   <>
     <dl>
-      <dt>De</dt><dd>{l.expediteur}</dd>
-      <dt>Réponse à</dt><dd>{l.reponse_a}</dd>
-      <dt>À</dt><dd>{l.destinataire}</dd>
-      <dt>Objet</dt><dd>{l.objet}</dd>
+      <dt>{t.de}</dt><dd>{l.expediteur}</dd>
+      <dt>{t.reponseA}</dt><dd>{l.reponse_a}</dd>
+      <dt>{t.a}</dt><dd>{l.destinataire}</dd>
+      <dt>{t.objet}</dt><dd>{l.objet}</dd>
     </dl>
-    <details open={ouvert}><summary>Lire la lettre</summary><pre>{l.corps}</pre></details>
+    <details open={ouvert}><summary>{t.lire}</summary><pre>{l.corps}</pre></details>
   </>
 );
 
 const envois: Page = {
   chemin: '/envois', qui: 'personne',
   async rendre(v) {
+    const t = v.t.courrier;
     const lettres = await v.espace.lettres({ etats: ['a_confirmer', 'confirmee', 'a_verifier'] });
     const noms = new Map<string, string>();
     for (const l of lettres) noms.set(l.id, await nomDe(v, l));
-    lettres.sort((a, b) => noms.get(a.id)!.localeCompare(noms.get(b.id)!, 'fr', { numeric: true }));
+    lettres.sort((a, b) => noms.get(a.id)!.localeCompare(noms.get(b.id)!, v.langue, { numeric: true }));
     const aConfirmer = lettres.filter((l) => l.etat === 'a_confirmer');
     const pretes = lettres.filter((l) => l.etat === 'confirmee');
     const doutes = lettres.filter((l) => l.etat === 'a_verifier').length;
     const csrf = csrfDe(v);
     return {
-      titre: 'Courrier', onglet: 'courrier',
+      titre: t.titre, onglet: 'courrier',
       corps: (
         <>
-          <h1>{aConfirmer.length ? 'Relire et confirmer' : 'Courrier'}</h1>
-          {doutes > 0 && <p class="message"><a href="/verifier">{pluriel(doutes, 'envoi à vérifier', 'envois à vérifier')}</a></p>}
-          {aConfirmer.length === 0 && <p class="calme">Aucune lettre à confirmer.</p>}
+          <h1>{aConfirmer.length ? t.relire : t.titre}</h1>
+          {doutes > 0 && <p class="message"><a href="/verifier">{t.doutes(doutes)}</a></p>}
+          {aConfirmer.length === 0 && <p class="calme">{t.aucune}</p>}
           {aConfirmer.length > 0 && (
             <Geste action="/envois/confirmer" csrf={csrf}>
-              <p>Rien ne part sans vous. Décochez ce que vous ne voulez pas envoyer.</p>
+              <p>{t.rien}</p>
+              {t.aideLangue && <p class="aide">{t.aideLangue}</p>}
               <ul class="cartes">{aConfirmer.map((l, i) => (
                 <li>
-                  <label class="case"><input type="checkbox" name="lettre" value={l.id} checked /> <strong>{noms.get(l.id)} · {GENRE_LETTRE[l.genre]}</strong></label>
+                  <label class="case"><input type="checkbox" name="lettre" value={l.id} checked /> <strong>{noms.get(l.id)} · {v.t.mots.genreLettre[l.genre]}</strong></label>
                   <input type="hidden" name={`e-${l.id}`} value={empreinte(l)} />
-                  <Texte l={l} ouvert={i === 0} />
-                  <button class="second danger" formaction={`/lettres/${l.id}/ecarter`}>Écarter cette lettre</button>
+                  <Texte t={t} l={l} ouvert={i === 0} />
+                  <button class="second danger" formaction={`/lettres/${l.id}/ecarter`}>{t.ecarter}</button>
                 </li>
               ))}</ul>
-              <button class="large collant">Confirmer les lettres cochées</button>
+              <button class="large collant">{t.confirmer}</button>
             </Geste>
           )}
           {pretes.length > 0 && (
-            <details><summary>{pluriel(pretes.length, 'lettre prête à partir', 'lettres prêtes à partir')}</summary>
+            <details><summary>{t.pretes(pretes.length)}</summary>
               <ul class="cartes">{pretes.map((l) => (
                 <li>
-                  <strong>{noms.get(l.id)} · {GENRE_LETTRE[l.genre]}</strong>
-                  <Texte l={l} ouvert={false} />
-                  <Geste action={`/lettres/${l.id}/ecarter`} csrf={csrf}><button class="second danger">Ne pas l’envoyer</button></Geste>
+                  <strong>{noms.get(l.id)} · {v.t.mots.genreLettre[l.genre]}</strong>
+                  <Texte t={t} l={l} ouvert={false} />
+                  <Geste action={`/lettres/${l.id}/ecarter`} csrf={csrf}><button class="second danger">{t.nePas}</button></Geste>
                 </li>
               ))}</ul>
             </details>
@@ -76,25 +78,26 @@ const envois: Page = {
 const verifier: Page = {
   chemin: '/verifier', qui: 'personne',
   async rendre(v) {
+    const t = v.t.courrier;
     const doutes = await v.espace.lettres({ etats: ['a_verifier'] });
     const cartes = [];
     for (const l of doutes) {
       cartes.push(
         <li>
           <h2>{await nomDe(v, l)}</h2>
-          <p class="petit">{l.debut ? jour(l.debut) : ''} · à {l.destinataire}<br />{l.objet}</p>
+          <p class="petit">{l.debut ? jour(v.t, l.debut) : ''} · {t.aDestinataire(l.destinataire)}<br />{l.objet}</p>
           <Geste action={`/lettres/${l.id}/trancher`} csrf={csrfDe(v)}>
-            <div class="gestes"><button name="partie" value="1">Elle est partie</button><button class="second" name="partie" value="0">Elle n’est pas partie</button></div>
+            <div class="gestes"><button name="partie" value="1">{t.partie}</button><button class="second" name="partie" value="0">{t.pasPartie}</button></div>
           </Geste>
         </li>,
       );
     }
     return {
-      titre: 'Envois à vérifier', onglet: 'courrier',
+      titre: t.aVerifierTitre, onglet: 'courrier',
       corps: (
         <>
-          <h1>Envois à vérifier</h1>
-          {doutes.length ? <><p>Cherchez chaque message dans vos « envoyés », puis dites ce que vous voyez. Rien n’est renvoyé sans vous.</p><ul class="cartes">{cartes}</ul></> : <p class="calme">Aucun doute en cours.</p>}
+          <h1>{t.aVerifierTitre}</h1>
+          {doutes.length ? <><p>{t.cherchez}</p><ul class="cartes">{cartes}</ul></> : <p class="calme">{t.aucunDoute}</p>}
         </>
       ),
     };
@@ -104,30 +107,31 @@ const verifier: Page = {
 const revue: Page = {
   chemin: '/revue', qui: 'personne',
   async rendre(v) {
+    const t = v.t.courrier;
     const { revue: aFaire } = await v.espace.preferences();
     const lettres = await v.espace.lettres({ etats: ['a_confirmer', 'confirmee', 'a_verifier'] });
     const cartes = [];
     for (const l of lettres) {
       cartes.push(
         <li>
-          <strong>{await nomDe(v, l)} · {GENRE_LETTRE[l.genre]}</strong>
-          <p class="petit">à {l.destinataire}<br />{l.objet}</p>
+          <strong>{await nomDe(v, l)} · {v.t.mots.genreLettre[l.genre]}</strong>
+          <p class="petit">{t.aDestinataire(l.destinataire)}<br />{l.objet}</p>
           {l.etat === 'a_verifier'
-            ? <a href="/verifier">À vérifier</a>
-            : <Geste action={`/lettres/${l.id}/ecarter`} csrf={csrfDe(v)}><button class="second danger">Déjà envoyée : l’écarter</button></Geste>}
+            ? <a href="/verifier">{t.aVerifier}</a>
+            : <Geste action={`/lettres/${l.id}/ecarter`} csrf={csrfDe(v)}><button class="second danger">{t.dejaEnvoyee}</button></Geste>}
         </li>,
       );
     }
     return {
-      titre: 'Relire après restauration', onglet: 'maison',
+      titre: t.revueTitre, onglet: 'maison',
       corps: (
         <>
-          <h1>Après une restauration</h1>
-          {!aFaire ? <p class="calme">Rien à relire.</p> : (
+          <h1>{t.apresRestauration}</h1>
+          {!aFaire ? <p class="calme">{t.rienARelire}</p> : (
             <>
-              <p>Le service est reparti d’une ancienne sauvegarde. Certaines de ces lettres sont peut-être déjà parties : regardez vos « envoyés ».</p>
+              <p>{t.ancienne}</p>
               <ul class="cartes">{cartes}</ul>
-              <Geste action="/revue/finir" csrf={csrfDe(v)}><button class="large">J’ai vérifié, reprendre les envois</button></Geste>
+              <Geste action="/revue/finir" csrf={csrfDe(v)}><button class="large">{t.reprendre}</button></Geste>
             </>
           )}
         </>
@@ -143,11 +147,11 @@ export const actionsCourrier: Action[] = [
     chemin: '/envois/confirmer', qui: 'personne',
     async faire(v) {
       const choix = v.champs('lettre').map((id) => ({ lettre: id, empreinte: v.champ(`e-${id}`) }));
-      if (!choix.length) throw new Souci('Cochez au moins une lettre.');
+      if (!choix.length) throw new Souci('cochezLettre');
       const { confirmees, changees } = await v.espace.confirmer(choix);
       v.dire([
-        confirmees ? `${pluriel(confirmees, 'lettre confirmée', 'lettres confirmées')} : départ sous peu.` : '',
-        changees ? `${pluriel(changees, 'lettre a changé', 'lettres ont changé')} depuis votre lecture : relisez.` : '',
+        confirmees ? v.t.courrier.confirmees(confirmees) : '',
+        changees ? v.t.courrier.changees(changees) : '',
       ].filter(Boolean).join(' '));
       return changees ? '/envois' : '/';
     },
@@ -156,7 +160,7 @@ export const actionsCourrier: Action[] = [
     chemin: '/lettres/:id/ecarter', qui: 'personne',
     async faire(v) {
       await v.espace.ecarter(v.param('id'));
-      v.dire('Lettre écartée.');
+      v.dire(v.t.courrier.ecartee);
       return (await v.espace.preferences()).revue ? '/revue' : '/envois';
     },
   },
@@ -164,9 +168,9 @@ export const actionsCourrier: Action[] = [
     chemin: '/lettres/:id/trancher', qui: 'personne',
     async faire(v) {
       const partie = v.champ('partie');
-      if (partie !== '0' && partie !== '1') throw new Souci('Dites si elle est partie.');
+      if (partie !== '0' && partie !== '1') throw new Souci('diteSiPartie');
       await v.espace.trancher(v.param('id'), partie === '1');
-      v.dire(partie === '1' ? 'Noté : elle est partie.' : 'Noté : relisez-la avant de la renvoyer.');
+      v.dire(partie === '1' ? v.t.courrier.noteePartie : v.t.courrier.noteePas);
       return partie === '1' ? '/verifier' : '/envois';
     },
   },
@@ -174,7 +178,7 @@ export const actionsCourrier: Action[] = [
     chemin: '/revue/finir', qui: 'personne',
     async faire(v) {
       await v.espace.finirRevue();
-      v.dire('Les envois reprennent.');
+      v.dire(v.t.courrier.repris);
       return '/';
     },
   },
