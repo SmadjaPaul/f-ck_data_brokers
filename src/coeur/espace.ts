@@ -16,6 +16,7 @@ const VIVANTES = ['a_confirmer', 'confirmee', 'en_cours', 'a_verifier'] as const
 const PARTIES = ['partie', 'a_verifier'] as const;
 /** Une seule fois par demande : une fois partie, on n'en prépare pas d'autre, même si l'appelant a lu un état d'avant. */
 const UNIQUES: readonly GenreLettre[] = ['demande', 'relance'];
+const MOTIFS: readonly GenreReponse[] = ['piece_identite', 'formulaire', 'details', 'refus'] satisfies Motif[];
 
 /**
  * Tout ce qu'on peut faire pour UNE personne. Le web et les agents passent ici, et nulle part ailleurs :
@@ -204,24 +205,26 @@ export class Espace {
     if (confirmees) await this.noter('envois confirmés', String(confirmees));
     return { confirmees, changees: choix.length - confirmees };
   }
-  /** Écarter une lettre pas encore partie. Une première lettre écartée libère la société. */
+  /** Écarter une lettre pas partie, refusée comprise. Une première lettre écartée libère la société. */
   async ecarter(id: string): Promise<void> {
     this.preparer();
     const lettre = await this.lettre(id);
     const agent = this.acteur.genre === 'agent';
     const ecartee = await this.o.base.transaction().execute(async (t) => {
       await this.verrouiller(t);
-      const r = await t.updateTable('lettres').set({ etat: 'annulee', empreinte_confirmee: null }).where('compte_id', '=', this.compteId).where('id', '=', id)
-        .where('etat', 'in', agent ? ['a_confirmer'] : ['a_confirmer', 'confirmee']).executeTakeFirst();
+      // Seul le choix de la personne est durable.
+      const r = await t.updateTable('lettres').set({ etat: agent ? 'annulee' : 'ecartee', empreinte_confirmee: null }).where('compte_id', '=', this.compteId).where('id', '=', id)
+        .where('etat', 'in', agent ? ['a_confirmer'] : ['a_confirmer', 'confirmee', 'refusee']).executeTakeFirst();
       // Déjà écartée : une autre lettre a pu la remplacer, supprimer la demande l'emporterait.
       if (!Number(r.numUpdatedRows)) return false;
-      if (lettre.genre === 'demande') await t.deleteFrom('demandes').where('compte_id', '=', this.compteId).where('id', '=', lettre.demande_id).where('etat', '=', 'brouillon').execute();
+      // Une lettre refusée a pu être refaite : la demande reste tant qu'une autre attend.
+      if (lettre.genre === 'demande' && !(await this.lettres({ demande: lettre.demande_id, etats: VIVANTES }, t)).length) await t.deleteFrom('demandes').where('compte_id', '=', this.compteId).where('id', '=', lettre.demande_id).where('etat', '=', 'brouillon').execute();
       await this.noter('lettre écartée', '', t);
       return true;
     });
     if (ecartee) return;
     const { etat } = await this.lettre(id);
-    if (etat === 'annulee') return;
+    if (etat === 'annulee' || etat === 'ecartee') return;
     if (agent && etat === 'confirmee') throw new Interdit();
     throw new Souci('dejaPartie', 409);
   }
@@ -251,7 +254,8 @@ export class Espace {
     for (const demande of await this.demandes()) {
       if (demande.etat !== 'envoyee' && demande.etat !== 'recue') continue;
       const lettres = await this.lettres({ demande: demande.id });
-      if (lettres.some((l) => l.genre === 'relance' && l.etat !== 'annulee')) continue;
+      // Écartée par la personne : la tâche quotidienne s'y tient, une demande explicite la refait.
+      if (lettres.some((l) => l.genre === 'relance' && l.etat !== 'annulee' && (l.etat !== 'ecartee' || this.acteur.genre === 'service'))) continue;
       if (!demande.envoyee || demande.envoyee + DELAI > this.o.horloge()) continue;
       try {
         if (await this.ecrire(demande, 'relance')) faites++;
@@ -262,6 +266,37 @@ export class Espace {
     if (faites) await this.noter('relances préparées', String(faites));
     return faites;
   }
+  /** Pas de réponse après un mois et aucune relance en route : écartée ou refusée, elle peut se refaire. */
+  async peutRelancer(demande: Demande): Promise<boolean> {
+    if (demande.etat !== 'envoyee' && demande.etat !== 'recue') return false;
+    if (!demande.envoyee || demande.envoyee + DELAI > this.o.horloge() || await this.boiteSourde()) return false;
+    return !(await this.lettres({ demande: demande.id, etats: [...VIVANTES, 'partie'] })).some((l) => l.genre === 'relance');
+  }
+  /** La lettre revenue sans être remise : la dernière partie, si un avis de non-remise l'a suivie. */
+  async aRenvoyer(demande: Demande): Promise<Lettre | null> {
+    if (demande.etat !== 'a_agir') return null;
+    const avis = (await this.reponses(demande.id))[0];
+    if (avis?.genre !== 'rebond') return null;
+    const derniere = (await this.lettres({ demande: demande.id, etats: ['partie'] })).sort((a, b) => (b.debut ?? 0) - (a.debut ?? 0))[0];
+    // Une heure de marge : la date de l'avis vient d'une autre horloge. Plus vieux, il visait une autre lettre.
+    return derniere && avis.recu >= (derniere.debut ?? 0) - 3600 ? derniere : null;
+  }
+  /** La personne la refait, à l'adresse connue aujourd'hui, et la confirmera comme les autres. */
+  async renvoyer(demandeId: string): Promise<boolean> {
+    this.personne();
+    const demande = await this.demande(demandeId);
+    const lettre = await this.aRenvoyer(demande);
+    if (!lettre) throw new Souci('rienARenvoyer', 409);
+    const motif = (await this.reponses(demande.id)).find((r) => MOTIFS.includes(r.genre))?.genre as Motif | undefined;
+    const avant = lettre.genre === 'demande' ? { etat: 'brouillon' as const, envoyee: null } : { etat: lettre.genre === 'relance' ? 'envoyee' as const : 'recue' as const };
+    await this.o.base.transaction().execute(async (t) => {
+      await this.verrouiller(t);
+      await t.updateTable('lettres').set({ etat: 'refusee', erreur: '' }).where('compte_id', '=', this.compteId).where('id', '=', lettre.id).where('etat', '=', 'partie').execute();
+      await t.updateTable('demandes').set(avant).where('compte_id', '=', this.compteId).where('id', '=', demande.id).where('etat', '=', 'a_agir').execute();
+      await this.noter('lettre non remise', '', t);
+    });
+    return this.ecrire({ ...demande, ...avant }, lettre.genre, motif);
+  }
   /** Une relance partie depuis un mois sans effet, ou un refus : la personne peut aller plus loin. */
   async peutEscalader(demande: Demande): Promise<boolean> {
     if (demande.etat === 'close' || demande.etat === 'brouillon') return false;
@@ -269,9 +304,10 @@ export class Espace {
     if (demande.etat === 'a_agir') return (await this.reponses(demande.id))[0]?.genre !== 'rebond';
     return (await this.lettres({ demande: demande.id })).some((l) => l.genre === 'relance' && l.etat === 'partie' && (l.debut ?? 0) + DELAI <= this.o.horloge());
   }
-  async preparerSuite(demandeId: string, genre: 'reponse' | 'preuves' | 'dernier_avis', motif?: Motif): Promise<boolean> {
+  async preparerSuite(demandeId: string, genre: 'relance' | 'reponse' | 'preuves' | 'dernier_avis', motif?: Motif): Promise<boolean> {
     this.preparer();
     const demande = await this.demande(demandeId);
+    if (genre === 'relance' && !(await this.peutRelancer(demande))) throw new Souci('relanceImpossible');
     if (genre === 'preuves' && !(demande.etat === 'close' && demande.issue !== 'abandon')) throw new Souci('preuvesTropTot');
     if (genre === 'dernier_avis' && !(await this.peutEscalader(demande))) throw new Souci('avisTropTot');
     if (genre === 'reponse' && demande.etat === 'brouillon') throw new Souci('pasEncorePartie');

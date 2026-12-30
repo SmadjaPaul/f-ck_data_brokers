@@ -9,7 +9,7 @@ export const mots = {
     details: 'Elle demande des précisions', refus: 'Elle refuse', rebond: 'Mon message n’est pas arrivé', autre: 'Autre chose',
   } as Record<GenreReponse, string>,
   issue: { effacee: 'Attrapé', rien: 'Rien chez eux', opposee: 'Opposition notée', abandon: 'Laissé filer' } as Record<Issue, string>,
-  etatLettre: { a_confirmer: 'à confirmer', confirmee: 'prête à partir', en_cours: 'en cours', partie: 'partie', a_verifier: 'à vérifier', refusee: 'refusée', annulee: 'écartée' } as Record<Lettre['etat'], string>,
+  etatLettre: { a_confirmer: 'à confirmer', confirmee: 'prête à partir', en_cours: 'en cours', partie: 'partie', a_verifier: 'à vérifier', refusee: 'refusée', annulee: 'écartée', ecartee: 'écartée' } as Record<Lettre['etat'], string>,
   etats: {
     aVerifier: { mot: 'À vérifier', phrase: 'La lettre est peut-être partie. À vous de vérifier.' },
     aConfirmer: { mot: 'À confirmer', phrase: 'La lettre attend votre accord.' },
@@ -47,6 +47,7 @@ export const mots = {
     'demandes préparées': 'demandes préparées',
     'envois confirmés': 'envois confirmés',
     'lettre écartée': 'lettre écartée',
+    'lettre non remise': 'lettre non remise',
     'envoi incertain tranché': 'envoi incertain tranché',
     'relances préparées': 'relances préparées',
     'réponse classée': 'réponse classée',

@@ -32,6 +32,7 @@ export const fantomes: typeof fr = {
   verifierEnvoi: 'Check the send',
   relire: 'Read and confirm',
   aNouveau: 'Prepare again',
+  relancer: 'Prepare a follow-up',
   reponses: (n: number) => (n > 1 ? 'Their replies' : 'Their reply'),
   recueDe: (le: string, de: string) => `${le} · from ${de}`,
   lire: 'Read the message',

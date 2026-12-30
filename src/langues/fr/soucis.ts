@@ -17,6 +17,8 @@ export const soucis = {
   plusDeDoute: 'Il n’y a plus de doute sur cette lettre.',
   preuvesTropTot: 'On demande des preuves une fois que la société dit avoir fini.',
   avisTropTot: 'Il est trop tôt : la société a encore du temps pour répondre.',
+  relanceImpossible: 'Aucune relance à préparer pour l’instant.',
+  rienARenvoyer: 'Aucune lettre à renvoyer.',
   aQuoiRepondre: 'Dites à quoi répondre.',
   pasEncorePartie: 'Cette demande n’est pas encore partie.',
   noteVide: 'La note est vide.',

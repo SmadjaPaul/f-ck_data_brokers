@@ -7,9 +7,10 @@ export type GenreLettre = (typeof GENRES_LETTRE)[number];
 
 /**
  * a_confirmer → confirmee → en_cours → partie.
+ * « ecartee » : la personne n'en veut pas, la tâche quotidienne ne la refait pas. « annulee » : le service l'a retirée.
  * « a_verifier » : le serveur s'est tu en plein envoi. Personne ne renvoie seul une telle lettre.
  */
-export type EtatLettre = 'a_confirmer' | 'confirmee' | 'en_cours' | 'partie' | 'a_verifier' | 'refusee' | 'annulee';
+export type EtatLettre = 'a_confirmer' | 'confirmee' | 'en_cours' | 'partie' | 'a_verifier' | 'refusee' | 'annulee' | 'ecartee';
 
 export const GENRES_REPONSE = ['effacee', 'rien', 'opposee', 'recue', 'piece_identite', 'formulaire', 'lien', 'details', 'refus', 'rebond', 'autre'] as const;
 export type GenreReponse = (typeof GENRES_REPONSE)[number];
