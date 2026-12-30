@@ -59,12 +59,12 @@ describe('droits', () => {
   type Droit = 'lire' | 'preparer' | 'personne' | 'service';
   /** Toute méthode d'Espace est rangée ici : une nouvelle doit dire qui peut l'appeler. */
   const DROITS: Record<string, Droit> = {
-    compte: 'lire', profil: 'lire', preferences: 'lire', courtiers: 'lire', courtier: 'lire', demandes: 'lire', demande: 'lire', lettres: 'lire', lettre: 'lire', peutEscalader: 'lire', reponses: 'lire', notes: 'lire', journal: 'lire',
+    compte: 'lire', profil: 'lire', preferences: 'lire', courtiers: 'lire', courtier: 'lire', demandes: 'lire', demande: 'lire', lettres: 'lire', lettre: 'lire', peutEscalader: 'lire', reponses: 'lire', notes: 'lire', journal: 'lire', langue: 'lire', boiteSourde: 'lire',
     changerProfil: 'preparer', preparerDemandes: 'preparer', reecrire: 'preparer', ecarter: 'preparer', preparerRelances: 'preparer', preparerSuite: 'preparer', ajouterNote: 'preparer',
-    changerPreferences: 'personne', finirRevue: 'personne', confirmer: 'personne', trancher: 'personne', classer: 'personne', marquerLue: 'personne', supprimerTout: 'personne',
+    changerLangue: 'personne', changerPreferences: 'personne', finirRevue: 'personne', confirmer: 'personne', trancher: 'personne', classer: 'personne', marquerLue: 'personne', supprimerTout: 'personne',
     recevoir: 'service',
   };
-  const INTERNES = ['constructor', 'personne', 'preparer', 'noter', 'reglage', 'regler', 'ecrire', 'verrouiller', 'annuler', 'passer', 'repondre', 'rattacher'];
+  const INTERNES = ['constructor', 'personne', 'preparer', 'noter', 'reglage', 'regler', 'ecrire', 'verrouiller', 'annuler', 'passer', 'repondre', 'rattacher', 'leverDoute'];
 
   it('chaque méthode refuse qui n’y a pas droit, sans rien changer', async () => {
     expect(Object.getOwnPropertyNames(Espace.prototype).filter((n) => !INTERNES.includes(n)).sort()).toEqual(Object.keys(DROITS).sort());
@@ -363,7 +363,7 @@ describe('relances et suites', () => {
     expect((await demande()).cloturee).toBe(cloturee);
     expect((await enAttente(a)).map((l) => l.genre)).toEqual(['preuves']);
   });
-  it('une demande pas encore partie ne se classe pas, et une réponse ne la fait pas avancer', async () => {
+  it('une demande pas encore partie ne se classe pas ; seule la réponse de la société lève le doute d’un envoi incertain', async () => {
     const m = await monde(); const a = await m.personne('a');
     await a.preparerDemandes([S(0)]); await toutConfirmer(a);
     const [d] = await a.demandes();
@@ -373,9 +373,13 @@ describe('relances et suites', () => {
     m.transport.verdict = { etat: 'incertain', erreur: 'coupure' };
     await m.file().vider();
     const [l] = await a.lettres();
-    expect(await service.recevoir(courrier({ references: [l!.message_id] }), () => 'refus')).toBe('rangee');
+    const repondre = (de: string) => service.recevoir(courrier({ references: [l!.message_id], de }), () => 'refus');
+    expect(await repondre('x@pirate.example')).toBe('rangee');
+    expect((await a.lettre(l!.id)).etat).toBe('a_verifier');
     expect((await a.demandes())[0]!.etat).toBe('brouillon');
-    expect(await a.lettres()).toHaveLength(1);
+    expect(await repondre('dpo@societe0.example')).toBe('rangee');
+    expect((await a.lettre(l!.id)).etat).toBe('partie');
+    expect((await a.demandes())[0]!.etat).toBe('a_agir');
   });
 });
 
