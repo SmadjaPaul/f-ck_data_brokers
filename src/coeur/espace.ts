@@ -1,0 +1,334 @@
+import type { Transaction } from 'kysely';
+import type { Base } from '../base/ouvrir.js';
+import type { Compte, Demande, Lettre, Reponse, Tables } from '../base/schema.js';
+import { Interdit, Souci } from '../erreurs.js';
+import { JOUR, type Horloge } from '../horloge.js';
+import { suite } from './cycle.js';
+import { empreinte, nouvelId, nouvelleRef } from './empreinte.js';
+import type { Catalogue, Contexte, CourrierRecu, Courtier, GenreLettre, GenreReponse, Motif, Profil, Redacteur, Transport } from './types.js';
+
+export type Acteur = { genre: 'personne' } | { genre: 'agent'; nom: string; niveau: 'lire' | 'preparer' } | { genre: 'service' };
+export interface Outils { base: Base; catalogue: Catalogue; rediger: Redacteur; transport: Transport; horloge: Horloge; mandat: boolean; plafond: number }
+
+export const DELAI = 31 * JOUR;
+const VIVANTES = ['a_confirmer', 'confirmee', 'en_cours', 'a_verifier'] as const;
+
+/**
+ * Tout ce qu'on peut faire pour UNE personne. Le web et les agents passent ici, et nulle part ailleurs :
+ * l'identifiant du compte est fixé à la construction, chaque requête le porte.
+ */
+export class Espace {
+  constructor(private readonly o: Outils, readonly compteId: string, private readonly acteur: Acteur) {}
+
+  // Droits
+  private personne(): void {
+    if (this.acteur.genre !== 'personne') throw new Interdit();
+  }
+  private preparer(): void {
+    if (this.acteur.genre === 'agent' && this.acteur.niveau !== 'preparer') throw new Interdit('Cet agent peut seulement regarder.');
+  }
+  private async noter(action: string, detail = '', db: Base | Transaction<Tables> = this.o.base): Promise<void> {
+    const acteur = this.acteur.genre === 'agent' ? `agent : ${this.acteur.nom}` : this.acteur.genre;
+    await db.insertInto('journal').values({ id: nouvelId(), compte_id: this.compteId, quand: this.o.horloge(), acteur, action, detail: detail.slice(0, 300) }).execute();
+  }
+
+  // Compte et réglages
+  async compte(): Promise<Compte> {
+    const compte = await this.o.base.selectFrom('comptes').selectAll().where('id', '=', this.compteId).executeTakeFirst();
+    if (!compte) throw new Souci('Ce compte n’existe plus.', 404);
+    return compte;
+  }
+  private async reglage<T>(cle: string, defaut: T): Promise<T> {
+    const ligne = await this.o.base.selectFrom('reglages').select('valeur').where('compte_id', '=', this.compteId).where('cle', '=', cle).executeTakeFirst();
+    return ligne ? (JSON.parse(ligne.valeur) as T) : defaut;
+  }
+  private async regler(cle: string, valeur: unknown): Promise<void> {
+    const v = JSON.stringify(valeur);
+    await this.o.base.insertInto('reglages').values({ compte_id: this.compteId, cle, valeur: v }).onConflict((c) => c.columns(['compte_id', 'cle']).doUpdateSet({ valeur: v })).execute();
+  }
+  profil(): Promise<Profil | null> { return this.reglage<Profil | null>('profil', null); }
+  async changerProfil(profil: Profil): Promise<void> {
+    this.preparer();
+    await this.regler('profil', profil);
+    // Les textes citent le profil : tout ce qui n'est pas parti est réécrit, et l'accord tombe.
+    await this.reecrire();
+    await this.noter('profil modifié');
+  }
+  async preferences(): Promise<{ pause: boolean; plafond: number; revue: boolean }> {
+    return { pause: await this.reglage('pause', false), plafond: Math.min(await this.reglage('plafond', this.o.plafond), this.o.plafond), revue: await this.reglage('revue', false) };
+  }
+  async changerPreferences(v: { pause?: boolean | undefined; plafond?: number | undefined }): Promise<void> {
+    this.personne();
+    if (v.pause !== undefined) await this.regler('pause', v.pause);
+    if (v.plafond !== undefined) await this.regler('plafond', Math.max(1, Math.min(Math.trunc(v.plafond), this.o.plafond)));
+    await this.noter('réglages modifiés');
+  }
+  /** Après une restauration, la personne a regardé ce qui est vraiment parti. */
+  async finirRevue(): Promise<void> {
+    this.personne();
+    await this.regler('revue', false);
+    await this.noter('envois relus après une restauration');
+  }
+
+  // Sociétés
+  async courtiers(): Promise<{ courtier: Courtier; demande: Demande | null }[]> {
+    const profil = await this.profil();
+    const demandes = new Map((await this.demandes()).map((d) => [d.courtier, d]));
+    return this.o.catalogue.pour(profil?.pays ?? 'FR').map((courtier) => ({ courtier, demande: demandes.get(courtier.id) ?? null }));
+  }
+  courtier(id: string): Courtier {
+    const courtier = this.o.catalogue.trouver(id);
+    if (!courtier) throw new Souci('Cette société n’est pas dans la liste.', 404);
+    return courtier;
+  }
+
+  // Demandes et lettres
+  demandes(): Promise<Demande[]> {
+    return this.o.base.selectFrom('demandes').selectAll().where('compte_id', '=', this.compteId).orderBy('cree').orderBy('id').execute();
+  }
+  async demande(id: string): Promise<Demande> {
+    const demande = await this.o.base.selectFrom('demandes').selectAll().where('compte_id', '=', this.compteId).where('id', '=', id).executeTakeFirst();
+    if (!demande) throw new Souci('Cette demande n’existe pas.', 404);
+    return demande;
+  }
+  lettres(filtre: { demande?: string; etats?: readonly Lettre['etat'][] } = {}): Promise<Lettre[]> {
+    let q = this.o.base.selectFrom('lettres').selectAll().where('compte_id', '=', this.compteId);
+    if (filtre.demande) q = q.where('demande_id', '=', filtre.demande);
+    if (filtre.etats) q = q.where('etat', 'in', [...filtre.etats]);
+    return q.orderBy('cree').orderBy('id').execute();
+  }
+  async lettre(id: string): Promise<Lettre> {
+    const lettre = await this.o.base.selectFrom('lettres').selectAll().where('compte_id', '=', this.compteId).where('id', '=', id).executeTakeFirst();
+    if (!lettre) throw new Souci('Cette lettre n’existe pas.', 404);
+    return lettre;
+  }
+
+  /** Prépare une première lettre pour chaque société choisie. Rien ne part. */
+  async preparerDemandes(ids: readonly string[]): Promise<number> {
+    this.preparer();
+    if (!(await this.profil())) throw new Souci('Dites d’abord qui vous êtes : votre nom et vos adresses e-mail.');
+    let faites = 0;
+    for (const id of new Set(ids)) {
+      const courtier = this.courtier(id);
+      if (!courtier.courriel) continue;
+      const demande = { id: nouvelId(), compte_id: this.compteId, courtier: id, ref: nouvelleRef(), etat: 'brouillon' as const, cree: this.o.horloge() };
+      const cree = await this.o.base.insertInto('demandes').values(demande).onConflict((c) => c.columns(['compte_id', 'courtier']).doNothing()).returningAll().executeTakeFirst();
+      if (cree && await this.ecrire(cree, 'demande')) faites++;
+    }
+    if (faites) await this.noter('demandes préparées', String(faites));
+    return faites;
+  }
+
+  /** Une lettre par genre en attente au plus. Rend faux si elle existe déjà. */
+  private async ecrire(demande: Demande, genre: GenreLettre, motif?: Motif): Promise<boolean> {
+    const courtier = this.courtier(demande.courtier);
+    const profil = await this.profil();
+    const identite = await this.o.transport.identite(this.compteId, demande.ref);
+    if (!profil) throw new Souci('Dites d’abord qui vous êtes.');
+    if (!identite) throw new Souci('Reliez d’abord votre messagerie.');
+    if (!courtier.courriel) throw new Souci('Cette société n’a pas d’adresse e-mail connue : passez par son formulaire.');
+    const premiere = await this.o.base.selectFrom('lettres').selectAll().where('compte_id', '=', this.compteId).where('demande_id', '=', demande.id).where('genre', '=', 'demande').executeTakeFirst();
+    const contexte: Contexte = {
+      profil, courtier, ref: demande.ref, maintenant: this.o.horloge(), envoyee: demande.envoyee ?? undefined, objetInitial: premiere?.objet, motif, issue: demande.issue, mandat: this.o.mandat,
+    };
+    const texte = this.o.rediger(genre, contexte);
+    const id = nouvelId();
+    return this.o.base.transaction().execute(async (t) => {
+      await this.verrouiller(t);
+      const deja = await t.selectFrom('lettres').select('id').where('compte_id', '=', this.compteId).where('demande_id', '=', demande.id).where('genre', '=', genre).where('etat', 'in', [...VIVANTES]).executeTakeFirst();
+      if (deja) return false;
+      await t.insertInto('lettres').values({
+        id, compte_id: this.compteId, demande_id: demande.id, genre, expediteur: identite.expediteur, reponse_a: identite.reponseA, destinataire: courtier.courriel!, objet: texte.objet, corps: texte.corps,
+        message_id: `<${id}@${identite.expediteur.split('@')[1]}>`, en_reponse_a: genre === 'demande' ? null : premiere?.message_id ?? null, etat: 'a_confirmer', cree: this.o.horloge(),
+      }).execute();
+      return true;
+    });
+  }
+  private async verrouiller(t: Transaction<Tables>): Promise<void> {
+    await t.updateTable('comptes').set((e) => ({ verrou: e('verrou', '+', 1) })).where('id', '=', this.compteId).execute();
+  }
+
+  /** Remet à jour les lettres pas encore parties : profil, expéditeur, adresse de la société. L'accord donné tombe si le texte change. */
+  async reecrire(): Promise<void> {
+    this.preparer();
+    const profil = await this.profil();
+    if (!profil) return;
+    for (const lettre of await this.lettres({ etats: ['a_confirmer', 'confirmee'] })) {
+      if (lettre.genre === 'reponse') { await this.annuler(lettre); continue; }
+      const demande = await this.demande(lettre.demande_id);
+      const courtier = this.o.catalogue.trouver(demande.courtier);
+      const identite = await this.o.transport.identite(this.compteId, demande.ref);
+      if (!courtier?.courriel || !identite) { await this.annuler(lettre); continue; }
+      const premiere = (await this.lettres({ demande: demande.id })).find((l) => l.genre === 'demande');
+      const texte = this.o.rediger(lettre.genre, { profil, courtier, ref: demande.ref, maintenant: this.o.horloge(), envoyee: demande.envoyee ?? undefined, objetInitial: premiere?.objet, issue: demande.issue, mandat: this.o.mandat });
+      const neuve = { expediteur: identite.expediteur, reponse_a: identite.reponseA, destinataire: courtier.courriel, objet: texte.objet, corps: texte.corps };
+      if (empreinte(neuve) === empreinte(lettre)) continue;
+      await this.o.base.updateTable('lettres').set({ ...neuve, etat: 'a_confirmer', empreinte_confirmee: null, confirmee: null })
+        .where('compte_id', '=', this.compteId).where('id', '=', lettre.id).where('etat', 'in', ['a_confirmer', 'confirmee']).execute();
+    }
+  }
+  private async annuler(lettre: Lettre): Promise<void> {
+    await this.o.base.updateTable('lettres').set({ etat: 'annulee', empreinte_confirmee: null }).where('compte_id', '=', this.compteId).where('id', '=', lettre.id).where('etat', 'in', ['a_confirmer', 'confirmee']).execute();
+  }
+
+  /** L'accord. Chaque choix porte l'empreinte affichée à l'écran : si la lettre a changé depuis, elle n'est pas confirmée. */
+  async confirmer(choix: readonly { lettre: string; empreinte: string }[]): Promise<{ confirmees: number; changees: number }> {
+    this.personne();
+    let confirmees = 0;
+    for (const { lettre: id, empreinte: vue } of choix) {
+      const lettre = await this.lettre(id);
+      if (empreinte(lettre) !== vue) continue;
+      const r = await this.o.base.updateTable('lettres').set({ etat: 'confirmee', empreinte_confirmee: vue, confirmee: this.o.horloge(), erreur: '' })
+        .where('compte_id', '=', this.compteId).where('id', '=', id).where('etat', '=', 'a_confirmer')
+        // Le texte relu est bien celui qui est en base au moment d'écrire.
+        .where('corps', '=', lettre.corps).where('objet', '=', lettre.objet).where('destinataire', '=', lettre.destinataire).where('expediteur', '=', lettre.expediteur).where('reponse_a', '=', lettre.reponse_a)
+        .executeTakeFirst();
+      confirmees += Number(r.numUpdatedRows);
+    }
+    if (confirmees) await this.noter('envois confirmés', String(confirmees));
+    return { confirmees, changees: choix.length - confirmees };
+  }
+  /** Écarter une lettre pas encore partie. Une première lettre écartée libère la société. */
+  async ecarter(id: string): Promise<void> {
+    this.preparer();
+    const lettre = await this.lettre(id);
+    if (this.acteur.genre === 'agent' && lettre.etat === 'confirmee') throw new Interdit();
+    await this.annuler(lettre);
+    if ((await this.lettre(id)).etat !== 'annulee') throw new Souci('Cette lettre est déjà partie ou en cours d’envoi.', 409);
+    if (lettre.genre === 'demande') await this.o.base.deleteFrom('demandes').where('compte_id', '=', this.compteId).where('id', '=', lettre.demande_id).where('etat', '=', 'brouillon').execute();
+    await this.noter('lettre écartée');
+  }
+  /** Envoi incertain : la personne a regardé ses messages envoyés et tranche. */
+  async trancher(id: string, partie: boolean): Promise<void> {
+    this.personne();
+    const lettre = await this.lettre(id);
+    if (lettre.etat !== 'a_verifier') throw new Souci('Il n’y a plus de doute sur cette lettre.', 409);
+    await this.o.base.transaction().execute(async (t) => {
+      const r = await t.updateTable('lettres').set(partie ? { etat: 'partie' } : { etat: 'a_confirmer', empreinte_confirmee: null, debut: null })
+        .where('compte_id', '=', this.compteId).where('id', '=', id).where('etat', '=', 'a_verifier').executeTakeFirst();
+      if (partie && Number(r.numUpdatedRows)) await marquerPartie(t, { ...lettre, debut: lettre.debut ?? this.o.horloge() });
+      await this.noter('envoi incertain tranché', partie ? 'partie' : 'pas partie', t);
+    });
+  }
+
+  /** Les demandes sans réponse après un mois : une relance est préparée, à confirmer comme le reste. */
+  async preparerRelances(): Promise<number> {
+    this.preparer();
+    let faites = 0;
+    for (const demande of await this.demandes()) {
+      if (demande.etat !== 'envoyee' && demande.etat !== 'recue') continue;
+      const lettres = await this.lettres({ demande: demande.id });
+      if (lettres.some((l) => l.genre === 'relance' && l.etat !== 'annulee')) continue;
+      if (!demande.envoyee || demande.envoyee + DELAI > this.o.horloge()) continue;
+      try {
+        if (await this.ecrire(demande, 'relance')) faites++;
+      } catch (e) {
+        if (!(e instanceof Souci)) throw e; // une société disparue de la liste ne bloque pas les autres
+      }
+    }
+    if (faites) await this.noter('relances préparées', String(faites));
+    return faites;
+  }
+  /** Une relance partie depuis un mois sans effet, ou un refus : la personne peut aller plus loin. */
+  async peutEscalader(demande: Demande): Promise<boolean> {
+    if (demande.etat === 'close' || demande.etat === 'brouillon') return false;
+    if (demande.etat === 'a_agir') return true;
+    return (await this.lettres({ demande: demande.id })).some((l) => l.genre === 'relance' && l.etat === 'partie' && (l.debut ?? 0) + DELAI <= this.o.horloge());
+  }
+  async preparerSuite(demandeId: string, genre: 'reponse' | 'preuves' | 'dernier_avis', motif?: Motif): Promise<boolean> {
+    this.preparer();
+    const demande = await this.demande(demandeId);
+    if (genre === 'preuves' && !(demande.etat === 'close' && demande.issue !== 'abandon')) throw new Souci('On demande des preuves une fois que la société dit avoir fini.');
+    if (genre === 'dernier_avis' && !(await this.peutEscalader(demande))) throw new Souci('Il est trop tôt : la société a encore du temps pour répondre.');
+    if (genre === 'reponse' && !motif) throw new Souci('Dites à quoi répondre.');
+    return this.ecrire(demande, genre, motif);
+  }
+  /** La personne a lu elle-même la réponse et dit ce qu'elle vaut. */
+  async classer(demandeId: string, genre: GenreReponse | 'abandon'): Promise<void> {
+    this.personne();
+    const demande = await this.demande(demandeId);
+    if (demande.etat === 'brouillon') throw new Souci('Cette demande n’est pas encore partie.');
+    if (genre === 'abandon') await this.passer(demande, { etat: 'close', issue: 'abandon' });
+    else await this.passer(demande, suite(demande.etat === 'close' ? 'recue' : demande.etat, genre));
+    await this.noter('réponse classée', genre);
+  }
+  private async passer(demande: Demande, s: ReturnType<typeof suite>): Promise<void> {
+    const close = s.etat === 'close';
+    await this.o.base.updateTable('demandes').set({ etat: s.etat, issue: close ? s.issue ?? demande.issue : null, cloturee: close ? demande.cloturee ?? this.o.horloge() : null })
+      .where('compte_id', '=', this.compteId).where('id', '=', demande.id).execute();
+    if (close) for (const l of await this.lettres({ demande: demande.id, etats: ['a_confirmer', 'confirmee'] })) if (l.genre !== 'preuves') await this.annuler(l);
+    if (s.repondre) {
+      try { await this.ecrire(demande, 'reponse', s.repondre); } catch (e) { if (!(e instanceof Souci)) throw e; }
+    }
+  }
+
+  // Réponses
+  reponses(demande?: string): Promise<Reponse[]> {
+    let q = this.o.base.selectFrom('reponses').selectAll().where('compte_id', '=', this.compteId);
+    if (demande) q = q.where('demande_id', '=', demande);
+    return q.orderBy('recu', 'desc').orderBy('id').execute();
+  }
+  async marquerLue(id: string): Promise<void> {
+    this.personne();
+    await this.o.base.updateTable('reponses').set({ lue: 1 }).where('compte_id', '=', this.compteId).where('id', '=', id).execute();
+  }
+  /**
+   * Range un courrier reçu. Son contenu n'est qu'une donnée : il change au plus l'état de la demande à laquelle il répond.
+   * Un message qui ne vient pas de la société ne la clôt jamais : la personne le lira.
+   */
+  async recevoir(courrier: CourrierRecu, lire: (texte: string) => GenreReponse): Promise<'rangee' | 'deja' | 'inconnue'> {
+    if (this.acteur.genre !== 'service') throw new Interdit();
+    const demande = await this.rattacher(courrier);
+    if (!demande) return 'inconnue';
+    const courtier = this.o.catalogue.trouver(demande.courtier);
+    const domaine = courrier.de.split('@').pop()?.toLowerCase() ?? '';
+    const connus = [...(courtier?.domaines ?? []), courtier?.courriel?.split('@')[1] ?? ''].filter(Boolean);
+    const lu = lire(courrier.texte);
+    const deLaSociete = connus.some((d) => domaine === d || domaine.endsWith('.' + d));
+    const genre: GenreReponse = deLaSociete || lu === 'rebond' ? lu : 'autre';
+    const ajoutee = await this.o.base.insertInto('reponses').values({
+      id: nouvelId(), compte_id: this.compteId, demande_id: demande.id, message_id: courrier.messageId, de: courrier.de.slice(0, 320), objet: courrier.objet.slice(0, 500), texte: courrier.texte.slice(0, 20_000), genre, recu: courrier.recu,
+    }).onConflict((c) => c.columns(['compte_id', 'message_id']).doNothing()).returning('id').executeTakeFirst();
+    if (!ajoutee) return 'deja';
+    if (demande.etat !== 'brouillon') await this.passer(demande, suite(demande.etat, genre));
+    await this.noter('réponse reçue', genre);
+    return 'rangee';
+  }
+  private async rattacher(courrier: CourrierRecu): Promise<Demande | undefined> {
+    const refs = courrier.references.slice(0, 50);
+    if (refs.length) {
+      const lettre = await this.o.base.selectFrom('lettres').select('demande_id').where('compte_id', '=', this.compteId).where('message_id', 'in', refs).where('etat', 'in', ['partie', 'a_verifier']).executeTakeFirst();
+      if (lettre) return this.demande(lettre.demande_id);
+    }
+    const mots = new Set([courrier.objet, ...courrier.a].join(' ').toUpperCase().match(/\b[A-Z2-9]{8}\b/g) ?? []);
+    return mots.size ? (await this.demandes()).find((d) => d.etat !== 'brouillon' && mots.has(d.ref)) : undefined;
+  }
+
+  // Notes de terrain : ce qu'un agent ou la personne apprend sur une société. Elles restent dans l'espace.
+  notes(courtier: string) {
+    return this.o.base.selectFrom('notes').selectAll().where('compte_id', '=', this.compteId).where('courtier', '=', courtier).orderBy('cree', 'desc').execute();
+  }
+  async ajouterNote(courtier: string, texte: string): Promise<void> {
+    this.preparer();
+    this.courtier(courtier);
+    const propre = texte.trim().slice(0, 1000);
+    if (!propre) throw new Souci('La note est vide.');
+    const { n } = await this.o.base.selectFrom('notes').select((e) => e.fn.countAll<number>().as('n')).where('compte_id', '=', this.compteId).executeTakeFirstOrThrow();
+    if (Number(n) >= 1000) throw new Souci('Trop de notes : supprimez-en d’abord.');
+    await this.o.base.insertInto('notes').values({ id: nouvelId(), compte_id: this.compteId, courtier, texte: propre, auteur: this.acteur.genre === 'agent' ? this.acteur.nom : 'vous', cree: this.o.horloge() }).execute();
+  }
+
+  journal(limite = 100) {
+    return this.o.base.selectFrom('journal').selectAll().where('compte_id', '=', this.compteId).orderBy('quand', 'desc').orderBy('id').limit(limite).execute();
+  }
+  async supprimerTout(): Promise<void> {
+    this.personne();
+    await this.o.base.deleteFrom('comptes').where('id', '=', this.compteId).execute();
+  }
+}
+
+/** Une lettre vient de partir : la demande avance. Partagé avec la file d'envoi. */
+export async function marquerPartie(t: Transaction<Tables>, lettre: Pick<Lettre, 'compte_id' | 'demande_id' | 'genre' | 'debut'>): Promise<void> {
+  if (lettre.genre !== 'demande') return;
+  await t.updateTable('demandes').set({ etat: 'envoyee', envoyee: lettre.debut }).where('compte_id', '=', lettre.compte_id).where('id', '=', lettre.demande_id).where('etat', '=', 'brouillon').execute();
+}

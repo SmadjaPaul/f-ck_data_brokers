@@ -1,0 +1,46 @@
+{
+  "name": "chasse-aux-fantomes",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Un service à héberger chez soi : chacun fait effacer ses données chez les courtiers et suit les réponses.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/index.js",
+    "types": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "verifier": "npm run types && npm run lint && npm test"
+  },
+  "dependencies": {
+    "@better-auth/passkey": "1.7.32",
+    "@hono/node-server": "2.2.0",
+    "@modelcontextprotocol/server": "2.6.0",
+    "better-auth": "1.7.32",
+    "better-sqlite3": "13.2.0",
+    "hono": "5.0.6",
+    "imapflow": "2.15.3",
+    "kysely": "0.29.10",
+    "nodemailer": "11.4.1",
+    "pg": "8.23.1",
+    "postal-mime": "4.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "9.6.0",
+    "@types/node": "24.19.5",
+    "@types/nodemailer": "8.0.2",
+    "@types/pg": "8.23.1",
+    "eslint": "10.17.0",
+    "fast-check": "5.0.1",
+    "tsx": "4.23.18",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.79.0",
+    "vitest": "5.1.2"
+  }
+}

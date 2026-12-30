@@ -1,0 +1,67 @@
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import pg from 'pg';
+import { migrer, ouvrir, type Base } from '../src/base/ouvrir.js';
+import { Espace, type Acteur, type Outils } from '../src/coeur/espace.js';
+import { empreinte } from '../src/coeur/empreinte.js';
+import { File, Repere } from '../src/coeur/file.js';
+import type { Catalogue, Courtier, Envoi, Transport, Verdict } from '../src/coeur/types.js';
+
+/** Des sociétés inventées. Les tests ne dépendent jamais des vraies données. */
+export const courtier = (n: number, plus: Partial<Courtier> = {}): Courtier => ({
+  id: `societe-${n}`, nom: `Société ${n}`, site: `https://societe${n}.example`, domaines: [`societe${n}.example`], courriel: `dpo@societe${n}.example`, pays: ['FR'], langue: 'fr', genre: 'marketing', source: 'https://societe.example', verifie: '2026-01-01', ...plus,
+});
+export const COURTIERS = Array.from({ length: 30 }, (_, i) => courtier(i));
+export const catalogue: Catalogue = { trouver: (id) => COURTIERS.find((c) => c.id === id), pour: (pays) => COURTIERS.filter((c) => c.pays.includes(pays)) };
+
+export class FauxTransport implements Transport {
+  partis: Envoi[] = [];
+  verdict: Verdict | (() => Verdict | Promise<Verdict>) = { etat: 'partie' };
+  expediteur = 'moi';
+  async identite(compte: string, ref: string) { return { expediteur: `${this.expediteur}.${compte}@famille.example`, reponseA: `reponses+${ref}@famille.example` }; }
+  async envoyer(_: string, envoi: Envoi) {
+    const v = typeof this.verdict === 'function' ? await this.verdict() : this.verdict;
+    if (v.etat === 'partie') this.partis.push(envoi);
+    return v;
+  }
+}
+
+/** SQLite, ou PostgreSQL si TEST_POSTGRES est posé : une base neuve à chaque appel. */
+export async function baseNeuve(): Promise<{ base: Base; url: string }> {
+  const serveur = process.env['TEST_POSTGRES'];
+  let url = `sqlite:${join(mkdtempSync(join(tmpdir(), 'fantomes-')), 'service.db')}`;
+  if (serveur) {
+    const nom = `essai_${process.pid}_${Math.random().toString(36).slice(2)}`;
+    const client = new pg.Client({ connectionString: serveur });
+    await client.connect();
+    await client.query(`CREATE DATABASE ${nom}`);
+    await client.end();
+    const u = new URL(serveur);
+    u.pathname = '/' + nom;
+    url = u.toString();
+  }
+  const base = ouvrir(url);
+  await migrer(base);
+  return { base, url };
+}
+
+export async function monde(plus: Partial<{ plafond: number; plafondGlobal: number }> = {}) {
+  const { base, url } = await baseNeuve();
+  const temps = { t: 1_800_000_000 };
+  const transport = new FauxTransport();
+  const outils: Outils = { base, catalogue, transport, horloge: () => temps.t, mandat: false, plafond: plus.plafond ?? 20, rediger: (genre, c) => ({ objet: `${genre} [${c.ref}]`, corps: `${genre} de ${c.profil.nom} à ${c.courtier.nom} ${c.motif ?? ''}` }) };
+  const repere = new Repere(join(mkdtempSync(join(tmpdir(), 'repere-')), 'repere'));
+  const file = () => new File({ base, transport, horloge: () => temps.t, repere, plafond: plus.plafond ?? 20, plafondGlobal: plus.plafondGlobal ?? 200 });
+  const personne = async (id: string) => {
+    await base.insertInto('comptes').values({ id, nom: `Personne ${id}`, courriel: `${id}@example.org`, role: 'personne', cree: temps.t, vu: temps.t }).execute();
+    const espace = new Espace(outils, id, { genre: 'personne' });
+    await espace.changerProfil({ nom: `Personne ${id}`, courriels: [`${id}@example.org`], pays: 'FR' });
+    return espace;
+  };
+  const comme = (id: string, acteur: Acteur) => new Espace(outils, id, acteur);
+  return { base, url, temps, transport, outils, repere, file, personne, comme };
+}
+export async function toutConfirmer(e: Espace): Promise<void> {
+  await e.confirmer((await e.lettres({ etats: ['a_confirmer'] })).map((l) => ({ lettre: l.id, empreinte: empreinte(l) })));
+}
