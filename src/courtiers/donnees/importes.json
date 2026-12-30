@@ -1,0 +1,2897 @@
+{
+ "source": "fuck_data_brokers, https://github.com/gary23w/f-ck_data_brokers",
+ "commit": "8d9061486d255e989f69d2dfbbecae710fe10d6e",
+ "licence": "MIT",
+ "auteur": "The fuck_data_brokers contributors",
+ "courtiers": [
+  {
+   "id": "ca-1052",
+   "nom": "Lusha Systems, Inc",
+   "site": "https://www.lusha.com",
+   "domaines": [
+    "lusha.com"
+   ],
+   "courriel": "legal@lusha.com",
+   "formulaire": "https://www.lusha.com/legal/privacy-notice/",
+   "pays": [
+    "AT",
+    "BE",
+    "BG",
+    "CH",
+    "CY",
+    "CZ",
+    "DE",
+    "DK",
+    "EE",
+    "ES",
+    "FI",
+    "FR",
+    "GB",
+    "GR",
+    "HR",
+    "HU",
+    "IE",
+    "IS",
+    "LI",
+    "LT",
+    "LU",
+    "LV",
+    "MT",
+    "NL",
+    "NO",
+    "PL",
+    "PT",
+    "RO",
+    "SE",
+    "SI",
+    "SK"
+   ],
+   "langue": "en",
+   "genre": "work-contacts",
+   "source": "https://www.lusha.com/data/",
+   "verifie": "2026-12-22"
+  },
+  {
+   "id": "more-1819-mi-lar",
+   "nom": "1819 miðlar",
+   "site": "https://1819.is",
+   "domaines": [
+    "1819.is"
+   ],
+   "courriel": "1819@1819.is",
+   "pays": [
+    "IS"
+   ],
+   "langue": "en",
+   "genre": "people-search",
+   "source": "https://1819.is/um/fyrirtaekid/medferd-personuupplysinga/",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-192-com",
+   "nom": "192.com Ltd",
+   "site": "https://www.192.com",
+   "domaines": [
+    "192.com"
+   ],
+   "courriel": "feedback@192.com",
+   "formulaire": "https://www.192.com/c01/new-request/",
+   "pays": [
+    "GB"
+   ],
+   "langue": "en",
+   "genre": "people-search",
+   "source": "https://www.192.com/info/privacy-policy/",
+   "verifie": "2026-12-16"
+  },
+  {
+   "id": "more-acxiom-deutschland",
+   "nom": "Acxiom Deutschland GmbH",
+   "site": "https://www.acxiom.de",
+   "domaines": [
+    "acxiom.de"
+   ],
+   "formulaire": "https://www.acxiom.de/datenschutzanfragen/",
+   "pays": [
+    "DE"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.acxiom.de/datenschutz/datenschutzinformationen-fuer-verbraucher-und-firmendatenbank/",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-address-base-kg",
+   "nom": "Address-Base GmbH & Co. KG",
+   "site": "https://www.address-base.de",
+   "domaines": [
+    "address-base.de"
+   ],
+   "courriel": "datenschutz@address-base.de",
+   "formulaire": "https://www.address-base.de/Privatsphaere-und-Datenschutz:_:2.html",
+   "pays": [
+    "AT",
+    "CH",
+    "DE"
+   ],
+   "langue": "en",
+   "genre": "unsorted",
+   "source": "https://www.address-base.de/",
+   "verifie": "2026-12-29"
+  },
+  {
+   "id": "more-addresspoint-ab",
+   "nom": "AddressPoint AB",
+   "site": "https://www.adressandring.se/",
+   "domaines": [
+    "adressandring.se"
+   ],
+   "courriel": "dpo@adressandring.se",
+   "formulaire": "https://www.adressandring.se/publicfiles/integritetspolicy.pdf",
+   "pays": [
+    "SE"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.adressandring.se/info/addresspoint",
+   "verifie": "2026-12-15"
+  },
+  {
+   "id": "more-addressvitt-s-r-l",
+   "nom": "Addressvitt S.r.l.",
+   "site": "https://www.addressvitt.it",
+   "domaines": [
+    "addressvitt.com",
+    "addressvitt.it"
+   ],
+   "courriel": "dpo@addressvitt.com",
+   "pays": [
+    "IT"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.addressvitt.it/avviso-agli-abbonati-al-telefono/",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-adpublisher-ag",
+   "nom": "adpublisher AG",
+   "site": "https://www.adpublisher.com",
+   "domaines": [
+    "adpublisher.com"
+   ],
+   "courriel": "datenschutz@adpublisher.com",
+   "formulaire": "https://www.adpublisher.com/",
+   "pays": [
+    "DE"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.adpublisher.com/",
+   "verifie": "2026-12-29"
+  },
+  {
+   "id": "more-adress-se",
+   "nom": "Adress.se",
+   "site": "https://adress.se",
+   "domaines": [
+    "adress.se"
+   ],
+   "courriel": "offert@adress.se",
+   "pays": [
+    "SE"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://adress.se/",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-adresskontor",
+   "nom": "Adresskontor GmbH",
+   "site": "https://www.firmenliste.net",
+   "domaines": [
+    "adresskontor.de",
+    "firmenliste.net"
+   ],
+   "courriel": "office@adresskontor.de",
+   "pays": [
+    "DE"
+   ],
+   "langue": "en",
+   "genre": "unsorted",
+   "source": "https://www.firmenliste.net/datenschutz.php",
+   "verifie": "2026-12-11"
+  },
+  {
+   "id": "more-adressleverant-ren",
+   "nom": "Adressleverantören",
+   "site": "https://adressleverantoren.se",
+   "domaines": [
+    "adressleverantoren.se"
+   ],
+   "courriel": "info@adressleverantoren.se",
+   "formulaire": "https://adressleverantoren.se/gdpr/",
+   "pays": [
+    "SE"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://adressleverantoren.se/adresser-till-privatpersoner/",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-affilyads-b-v-uk-freebies",
+   "nom": "AffilyAds B.V. (UK Freebies)",
+   "site": "https://affilyads.com",
+   "domaines": [
+    "affilyads.com"
+   ],
+   "courriel": "dpo@affilyads.com",
+   "pays": [
+    "GB"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://affilyads.com/privacy-policy/",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-aimon-s-r-l",
+   "nom": "Aimon S.r.l.",
+   "site": "https://aimon.it",
+   "domaines": [
+    "aimon.it"
+   ],
+   "courriel": "dpo@aimon.it",
+   "pays": [
+    "IT"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://aimon.it/noleggio-liste/",
+   "verifie": "2026-12-06"
+  },
+  {
+   "id": "more-amazinghiring",
+   "nom": "AmazingHiring, Inc.",
+   "site": "https://amazinghiring.com",
+   "domaines": [
+    "amazinghiring.com"
+   ],
+   "formulaire": "https://amazinghiring.com/gdpr-form",
+   "pays": [
+    "BE",
+    "BG",
+    "CH",
+    "CZ",
+    "DE",
+    "DK",
+    "ES",
+    "FI",
+    "FR",
+    "GB",
+    "GR",
+    "HU",
+    "IE",
+    "IT",
+    "NL",
+    "NO",
+    "PL",
+    "PT",
+    "RO",
+    "SE"
+   ],
+   "langue": "en",
+   "genre": "work-contacts",
+   "source": "https://amazinghiring.com/blog/how-hard-is-it-to-hire-a-female-senior-software-engineer-in-europe",
+   "verifie": "2026-12-25"
+  },
+  {
+   "id": "more-assurland",
+   "nom": "Assurland",
+   "site": "https://www.assurland.com",
+   "domaines": [
+    "assurland.com"
+   ],
+   "courriel": "donneespersonnelles@assurland.com",
+   "pays": [
+    "FR"
+   ],
+   "langue": "fr",
+   "genre": "other",
+   "source": "https://www.assurland.com/donnees-personnelles.html",
+   "verifie": "2026-12-08"
+  },
+  {
+   "id": "more-aura-media-group-youroffers",
+   "nom": "Aura Media Group Limited (YourOffers)",
+   "site": "https://www.auramediagroup.co.uk",
+   "domaines": [
+    "auramediagroup.co.uk"
+   ],
+   "courriel": "compliance@auramediagroup.co.uk",
+   "pays": [
+    "GB"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.auramediagroup.co.uk/privacy-policy.html",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-avanci",
+   "nom": "AVANCI",
+   "site": "https://www.avanci.fr",
+   "domaines": [
+    "avanci.fr"
+   ],
+   "courriel": "dpo@avanci.fr",
+   "pays": [
+    "FR"
+   ],
+   "langue": "fr",
+   "genre": "marketing",
+   "source": "https://www.avanci.fr/expertises/data-activation/acquisition/calculette-btoc/",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-axesor-axesor-conocer-para-decidir-s-a-u",
+   "nom": "Axesor (Axesor Conocer para Decidir, S.A.U.)",
+   "site": "https://www.axesor.es",
+   "domaines": [
+    "axesor.es",
+    "experian.com"
+   ],
+   "courriel": "dpospain@experian.com",
+   "formulaire": "https://www.axesor.es/politica-seguridad-privacidad.aspx",
+   "pays": [
+    "ES"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.axesor.es/bases-datos-marketing/multicanal-particulares",
+   "verifie": "2026-12-16"
+  },
+  {
+   "id": "more-az-direct",
+   "nom": "AZ Direct GmbH",
+   "site": "https://www.az-direct.com/site/",
+   "domaines": [
+    "az-direct.com"
+   ],
+   "courriel": "datenschutz@az-direct.com",
+   "formulaire": "https://www.az-direct.com/site/ib/",
+   "pays": [
+    "DE"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.az-direct.com/site/multichannel-marketing-produkte/postalische-werbung",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-az-direct-ag",
+   "nom": "AZ Direct AG",
+   "site": "https://www.az-direct.ch",
+   "domaines": [
+    "az-direct.ch"
+   ],
+   "courriel": "datenschutz@az-direct.ch",
+   "pays": [
+    "CH"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.az-direct.ch/faq-fuer-konsumentinnen",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-az-direct-sterreich",
+   "nom": "AZ Direct Österreich GmbH",
+   "site": "https://at.az-direct.com",
+   "domaines": [
+    "at.az-direct.com",
+    "bertelsmann.at"
+   ],
+   "courriel": "datenschutz@bertelsmann.at",
+   "formulaire": "https://at.az-direct.com/links/datenschutz-adressverlag",
+   "pays": [
+    "AT"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://at.az-direct.com/links/datenschutz-adressverlag",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-b2b-datenbank-de",
+   "nom": "B2B-Datenbank.de",
+   "site": "https://www.b2b-datenbank.de",
+   "domaines": [
+    "b2b-datenbank.de"
+   ],
+   "courriel": "datenschutz@b2b-datenbank.de",
+   "pays": [
+    "DE"
+   ],
+   "langue": "en",
+   "genre": "unsorted",
+   "source": "https://www.b2b-datenbank.de/",
+   "verifie": "2026-12-25"
+  },
+  {
+   "id": "more-bedirect-kg",
+   "nom": "beDirect GmbH & Co. KG",
+   "site": "https://www.bedirect-online.de",
+   "domaines": [
+    "bedirect-online.de",
+    "bedirect.de"
+   ],
+   "courriel": "datenschutz@bedirect.de",
+   "pays": [
+    "DE"
+   ],
+   "langue": "en",
+   "genre": "unsorted",
+   "source": "https://www.bedirect-online.de/datenschutz/",
+   "verifie": "2026-12-25"
+  },
+  {
+   "id": "more-beleader",
+   "nom": "Beleader",
+   "site": "https://beleader.com",
+   "domaines": [
+    "beleader.com"
+   ],
+   "courriel": "dpo@beleader.com",
+   "formulaire": "https://beleader.com/es/baja",
+   "pays": [
+    "ES"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://beleader.com/es/base-de-datos/particulares",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-binary-house-coresignal",
+   "nom": "Binary House LLC (Coresignal)",
+   "site": "https://coresignal.com",
+   "domaines": [
+    "coresignal.com"
+   ],
+   "formulaire": "https://coresignal.com/privacy-rights/",
+   "pays": [
+    "AT",
+    "BE",
+    "BG",
+    "CH",
+    "CY",
+    "CZ",
+    "DE",
+    "DK",
+    "ES",
+    "FI",
+    "FR",
+    "GB",
+    "GR",
+    "HR",
+    "HU",
+    "IE",
+    "IT",
+    "LU",
+    "LV",
+    "NL",
+    "NO",
+    "PL",
+    "PT",
+    "RO",
+    "SE",
+    "SK"
+   ],
+   "langue": "en",
+   "genre": "unsorted",
+   "source": "https://coresignal.com/discover/retail/germany/",
+   "verifie": "2026-12-21"
+  },
+  {
+   "id": "more-blue-volt-marketing-uk-best-offers",
+   "nom": "Blue Volt Marketing Ltd (UK Best Offers)",
+   "site": "https://ukbestoffers.co.uk",
+   "domaines": [
+    "ukbestoffers.co.uk"
+   ],
+   "formulaire": "https://ukbestoffers.co.uk/unsubscribe.php",
+   "pays": [
+    "GB"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://ukbestoffers.co.uk/privacy.php",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-bpost-sa",
+   "nom": "bpost SA",
+   "site": "https://www.bpost.be",
+   "domaines": [
+    "bpost.be"
+   ],
+   "formulaire": "https://www.bpost.be/en/forms/personal_data/step1",
+   "pays": [
+    "BE"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.bpost.be/en/data-supply",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-brekiadata-s-l",
+   "nom": "Brekiadata, S.L.",
+   "site": "https://www.brekiadata.com",
+   "domaines": [
+    "brekiadata.com"
+   ],
+   "courriel": "info@brekiadata.com",
+   "formulaire": "https://www.brekiadata.com/privacidad/empresas-y-profesionales/",
+   "pays": [
+    "ES"
+   ],
+   "langue": "en",
+   "genre": "unsorted",
+   "source": "https://www.brekiadata.com/",
+   "verifie": "2026-12-16"
+  },
+  {
+   "id": "more-byndle",
+   "nom": "Byndle",
+   "site": "https://byndle.no",
+   "domaines": [
+    "byndle.no"
+   ],
+   "courriel": "post@byndle.no",
+   "formulaire": "https://opplysning.byndle.no/er-du-oppfort",
+   "pays": [
+    "NO"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://byndle.no/personvern",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-caci",
+   "nom": "CACI Limited",
+   "site": "https://www.caci.co.uk",
+   "domaines": [
+    "caci.co.uk"
+   ],
+   "courriel": "compliance@caci.co.uk",
+   "formulaire": "https://www.caci.co.uk/data-privacy/privacy-policy/gdpr-suppression-form-address/",
+   "pays": [
+    "GB"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.caci.co.uk/data-privacy/privacy-policy/",
+   "verifie": "2026-12-12"
+  },
+  {
+   "id": "more-callapp-software",
+   "nom": "CallApp Software Ltd.",
+   "site": "https://callapp.com",
+   "domaines": [
+    "callapp.com"
+   ],
+   "formulaire": "https://callapp.com/how-to/unlist-phone-number",
+   "pays": [
+    "ES",
+    "FR",
+    "GB",
+    "IT"
+   ],
+   "langue": "en",
+   "genre": "people-search",
+   "source": "https://callapp.com/lobby",
+   "verifie": "2026-12-21"
+  },
+  {
+   "id": "more-camerdata-s-a",
+   "nom": "Camerdata, S.A.",
+   "site": "https://www.camerdata.es",
+   "domaines": [
+    "camerdata.es"
+   ],
+   "courriel": "informacion@camerdata.es",
+   "formulaire": "https://www.camerdata.es/avisoLegal",
+   "pays": [
+    "ES"
+   ],
+   "langue": "en",
+   "genre": "unsorted",
+   "source": "https://www.camerdata.es/avisoLegal",
+   "verifie": "2026-12-16"
+  },
+  {
+   "id": "more-capaneo",
+   "nom": "Capaneo GmbH",
+   "site": "https://capaneo.de",
+   "domaines": [
+    "capaneo.de"
+   ],
+   "courriel": "datenschutz@capaneo.de",
+   "pays": [
+    "DE"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://capaneo.de/b2c/",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-capency-rekkolt-dqe",
+   "nom": "CAPENCY (Rekkolt, DQE)",
+   "site": "https://www.rekkolt.com",
+   "domaines": [
+    "capency.com",
+    "rekkolt.com"
+   ],
+   "courriel": "info@capency.com",
+   "pays": [
+    "FR"
+   ],
+   "langue": "fr",
+   "genre": "marketing",
+   "source": "https://www.rekkolt.com/megabase-location-enrichissement",
+   "verifie": "2026-12-08"
+  },
+  {
+   "id": "more-choose-leads",
+   "nom": "Choose Leads Limited",
+   "site": "https://www.chooseleads.co.uk",
+   "domaines": [
+    "chooseleads.co.uk"
+   ],
+   "courriel": "compliance@chooseleads.co.uk",
+   "pays": [
+    "GB"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.chooseleads.co.uk/img/2025/03/privacy_policy.pdf",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-clean-energy-consulting",
+   "nom": "Clean Energy Consulting",
+   "site": "https://www.offertegratis.com",
+   "domaines": [
+    "cleanenergycons.com",
+    "offertegratis.com"
+   ],
+   "courriel": "info@cleanenergycons.com",
+   "pays": [
+    "IT"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.offertegratis.com/informativaCessione",
+   "verifie": "2026-12-06"
+  },
+  {
+   "id": "more-clever-big-data",
+   "nom": "Clever Big Data",
+   "site": "https://www.cleverbigdata.com",
+   "domaines": [
+    "cleverbigdata.com"
+   ],
+   "courriel": "dpo@cleverbigdata.com",
+   "pays": [
+    "FR"
+   ],
+   "langue": "fr",
+   "genre": "marketing",
+   "source": "https://www.cleverbigdata.com/notre-offre/fichiers-b2c/",
+   "verifie": "2026-12-08"
+  },
+  {
+   "id": "more-click-laboratories-click-labs-group",
+   "nom": "Click Laboratories Limited (Click Labs Group)",
+   "site": "https://clicklabsgroup.com",
+   "domaines": [
+    "clicklabsgroup.com"
+   ],
+   "courriel": "compliance@clicklabsgroup.com",
+   "formulaire": "https://clicklabsgroup.com/privacy-policy",
+   "pays": [
+    "GB"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://clicklabsgroup.com/privacy-policy",
+   "verifie": "2026-12-16"
+  },
+  {
+   "id": "more-cohaga-ag",
+   "nom": "cohaga AG",
+   "site": "https://cohaga.ch",
+   "domaines": [
+    "cohaga.ch"
+   ],
+   "courriel": "info@cohaga.ch",
+   "formulaire": "https://cohaga.ch/rechtliches/datenschutz/",
+   "pays": [
+    "CH"
+   ],
+   "langue": "en",
+   "genre": "unsorted",
+   "source": "https://cohaga.ch/leadhub/",
+   "verifie": "2026-12-29"
+  },
+  {
+   "id": "more-coregistros-s-l-u",
+   "nom": "Coregistros, S.L.U.",
+   "site": "https://www.coregistros.com",
+   "domaines": [
+    "coregistros.com"
+   ],
+   "courriel": "dpo@coregistros.com",
+   "formulaire": "https://www.coregistros.com/politica-de-privacidad/",
+   "pays": [
+    "ES"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.coregistros.com/comprar-base-de-datos/",
+   "verifie": "2026-12-16"
+  },
+  {
+   "id": "more-corpdata",
+   "nom": "Corpdata Ltd",
+   "site": "https://www.corpdata.co.uk",
+   "domaines": [
+    "corpdata.co.uk"
+   ],
+   "courriel": "updates@corpdata.co.uk",
+   "pays": [
+    "GB"
+   ],
+   "langue": "en",
+   "genre": "unsorted",
+   "source": "https://www.corpdata.co.uk/about-us-privacy-statement",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-creative-flow",
+   "nom": "Creative Flow Ltd",
+   "site": "https://www.creative-flow.co.uk",
+   "domaines": [
+    "creative-flow.co.uk"
+   ],
+   "courriel": "compliance@creative-flow.co.uk",
+   "formulaire": "https://www.creative-flow.co.uk/privacy-policy/",
+   "pays": [
+    "GB"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.creative-flow.co.uk/privacy-policy/",
+   "verifie": "2026-12-16"
+  },
+  {
+   "id": "more-creditsafe-uk-trace",
+   "nom": "Creditsafe (UK Trace)",
+   "site": "https://www.creditsafe.com/gb/en.html",
+   "domaines": [
+    "creditsafe.com",
+    "creditsafeuk.com"
+   ],
+   "courriel": "help@creditsafeuk.com",
+   "pays": [
+    "GB"
+   ],
+   "langue": "en",
+   "genre": "risk",
+   "source": "https://www.creditsafe.com/gb/en/credit-risk/compliance/tracing-investigation.html",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-d2-media-grp-uk-getyaoffers",
+   "nom": "D2 Media Grp Uk Ltd (GetYaOffers)",
+   "site": "https://getyaoffers.co.uk",
+   "domaines": [
+    "d2mediagroup.co.uk",
+    "getyaoffers.co.uk"
+   ],
+   "courriel": "compliance@d2mediagroup.co.uk",
+   "formulaire": "https://getyaoffers.co.uk/privacy-policy.html",
+   "pays": [
+    "GB"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://getyaoffers.co.uk/privacy-policy.html",
+   "verifie": "2026-12-16"
+  },
+  {
+   "id": "more-data-bubble-consultancy",
+   "nom": "Data Bubble Consultancy Limited",
+   "site": "https://databubble.co.uk",
+   "domaines": [
+    "databubble.co.uk"
+   ],
+   "courriel": "info@databubble.co.uk",
+   "pays": [
+    "GB"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://databubble.co.uk/b2c-data/",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-data-hq",
+   "nom": "Data HQ Limited",
+   "site": "https://datahq.co.uk",
+   "domaines": [
+    "datahq.co.uk"
+   ],
+   "courriel": "compliance@datahq.co.uk",
+   "pays": [
+    "GB"
+   ],
+   "langue": "en",
+   "genre": "unsorted",
+   "source": "https://datahq.co.uk/legal/privacy-notice-for-business-database",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-data-locator-group-consumer-lifestyles-surveys-uk",
+   "nom": "Data Locator Group Ltd (Consumer Lifestyles, Surveys.co.uk)",
+   "site": "https://www.surveys.co.uk",
+   "domaines": [
+    "dlg.co.uk",
+    "surveys.co.uk"
+   ],
+   "courriel": "compliance@dlg.co.uk",
+   "pays": [
+    "GB"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.surveys.co.uk/docs/privacypolicy_surveys.pdf",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-data-mixx-dml-connect",
+   "nom": "Data Mixx Limited (DML Connect)",
+   "site": "https://dmlconnect.com",
+   "domaines": [
+    "datamixx.co.uk",
+    "dmlconnect.com"
+   ],
+   "courriel": "compliance@datamixx.co.uk",
+   "pays": [
+    "GB"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://dmlconnect.com/privacy-policy",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-data-od-data-on-demand",
+   "nom": "Data OD Ltd (Data on Demand)",
+   "site": "https://dataondemand.co.uk",
+   "domaines": [
+    "dataondemand.co.uk"
+   ],
+   "courriel": "myinfo@dataondemand.co.uk",
+   "pays": [
+    "GB"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://dataondemand.co.uk/privacy-policy/",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-data-partnership-tdp-agency",
+   "nom": "The Data Partnership Ltd (TDP Agency)",
+   "site": "https://tdp.agency",
+   "domaines": [
+    "tdp.agency"
+   ],
+   "courriel": "compliance@tdp.agency",
+   "formulaire": "https://tdp.agency/compliance/",
+   "pays": [
+    "GB"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://tdp.agency/privacy-policy/",
+   "verifie": "2026-12-16"
+  },
+  {
+   "id": "more-databroker",
+   "nom": "Databroker Ltd",
+   "site": "https://www.data-broker.co.uk",
+   "domaines": [
+    "data-broker.co.uk"
+   ],
+   "courriel": "compliance@data-broker.co.uk",
+   "pays": [
+    "GB"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.data-broker.co.uk/frequently-asked-questions/",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-datacentric-accumin-intelligence-s-l-u",
+   "nom": "Datacentric (ACCUMIN INTELLIGENCE, S.L.U.)",
+   "site": "https://www.datacentric.es",
+   "domaines": [
+    "accumin.com",
+    "datacentric.es"
+   ],
+   "courriel": "privacidad.datacentric@accumin.com",
+   "pays": [
+    "ES"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.datacentric.es/bases-de-datos-telefonos-particulares/",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-datagma",
+   "nom": "Datagma",
+   "site": "https://datagma.com",
+   "domaines": [
+    "datagma.com"
+   ],
+   "courriel": "gdpr@datagma.com",
+   "pays": [
+    "BE",
+    "DE",
+    "ES",
+    "GB",
+    "IT",
+    "NL"
+   ],
+   "langue": "en",
+   "genre": "unsorted",
+   "source": "https://datagma.com/en/phone-finder",
+   "verifie": "2026-12-05"
+  },
+  {
+   "id": "more-datatrac",
+   "nom": "Datatrac Limited",
+   "site": "https://www.datatrac.co.uk",
+   "domaines": [
+    "datatrac.co.uk"
+   ],
+   "courriel": "compliance@datatrac.co.uk",
+   "formulaire": "https://www.datatrac.co.uk/privacy-policy",
+   "pays": [
+    "GB"
+   ],
+   "langue": "en",
+   "genre": "risk",
+   "source": "https://www.datatrac.co.uk/privacy-policy",
+   "verifie": "2026-12-16"
+  },
+  {
+   "id": "more-dbs-datamarketing",
+   "nom": "DBS Datamarketing Ltd",
+   "site": "https://dbsdata.co.uk",
+   "domaines": [
+    "dbsdata.co.uk"
+   ],
+   "courriel": "complianceteam@dbsdata.co.uk",
+   "formulaire": "https://dbsdata.co.uk/remove-my-details/",
+   "pays": [
+    "GB"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://dbsdata.co.uk/trading-business-and-consumer-data/",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-dds-marketing-direct-data-squad",
+   "nom": "DDS Marketing Ltd (Direct Data Squad)",
+   "site": "https://directdatasquad.com",
+   "domaines": [
+    "directdatasquad.com"
+   ],
+   "courriel": "compliance@directdatasquad.com",
+   "formulaire": "https://directdatasquad.com/opt-out-page/",
+   "pays": [
+    "GB"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://directdatasquad.com/wp-content/uploads/2026/07/DDSMDDS-DATA-PROTECTION-PRIVACY-POLICY-JAN-2021.pdf",
+   "verifie": "2026-12-16"
+  },
+  {
+   "id": "more-deutsche-post-direkt",
+   "nom": "Deutsche Post Direkt GmbH",
+   "site": "https://www.postdirekt.de",
+   "domaines": [
+    "postdirekt.de"
+   ],
+   "courriel": "datenschutz@postdirekt.de",
+   "pays": [
+    "DE"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.deutschepost.de/de/d/deutsche-post-direkt/consumer-adressen.html",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-direct100",
+   "nom": "Direct100",
+   "site": "https://direct100.mobi",
+   "domaines": [
+    "direct100.mobi"
+   ],
+   "courriel": "geral@direct100.mobi",
+   "pays": [
+    "ES",
+    "PT"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.direct100.mobi/",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-dm-data",
+   "nom": "DM Data Ltd",
+   "site": "https://www.dmdata.co.uk",
+   "domaines": [
+    "dmdata.co.uk"
+   ],
+   "courriel": "compliance@dmdata.co.uk",
+   "formulaire": "https://www.dmdata.co.uk/consumer/",
+   "pays": [
+    "GB"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.dmdata.co.uk/policies/dm-data-privacy-policy.pdf",
+   "verifie": "2026-12-16"
+  },
+  {
+   "id": "more-dmsales",
+   "nom": "DMSales",
+   "site": "https://dmsales.com",
+   "domaines": [
+    "dmsales.com"
+   ],
+   "courriel": "iod@dmsales.com",
+   "formulaire": "https://dbms.com.pl/iod/",
+   "pays": [
+    "PL"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://dmsales.com/konsumenckie-bazy-danych-b2c/",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-dpit",
+   "nom": "DPIT GmbH",
+   "site": "https://dp-it.at",
+   "domaines": [
+    "dp-it.at"
+   ],
+   "courriel": "auskunft@dp-it.at",
+   "pays": [
+    "AT"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://dp-it.at/datenschutz/",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-dun-bradstreet-czech-republic-and-slovakia",
+   "nom": "Dun & Bradstreet Czech Republic and Slovakia",
+   "site": "https://www.dnb.com/cs-cz/",
+   "domaines": [
+    "dnb.com"
+   ],
+   "courriel": "gdpr.cz@dnb.com",
+   "formulaire": "https://www.dnb.com/cs-cz/proc-dnb/privacy/form.html",
+   "pays": [
+    "CZ",
+    "DE",
+    "DK",
+    "FI",
+    "NO",
+    "SE"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.dnb.com/content/dam/web/int/czechia/legal/vseobecne-informace-o-ochrane-osobnich-udaju.pdf",
+   "verifie": "2026-12-15"
+  },
+  {
+   "id": "more-edictalys-optinplay",
+   "nom": "EDICTALYS (OptinPlay)",
+   "site": "https://www.optinplay.com",
+   "domaines": [
+    "edictalys.fr",
+    "optinplay.com"
+   ],
+   "courriel": "contact@edictalys.fr",
+   "pays": [
+    "FR"
+   ],
+   "langue": "fr",
+   "genre": "marketing",
+   "source": "https://www.optinplay.com/fichier-email-btoc-location.html",
+   "verifie": "2026-12-08"
+  },
+  {
+   "id": "more-ediscom-s-p-a",
+   "nom": "Ediscom S.p.A.",
+   "site": "https://www.ediscom.it",
+   "domaines": [
+    "ediscom.com",
+    "ediscom.it"
+   ],
+   "courriel": "responsabileprivacy@ediscom.com",
+   "pays": [
+    "IT"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.ediscom.it/privacy.htm",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-egentic",
+   "nom": "eGENTIC GmbH",
+   "site": "https://www.egentic.com",
+   "domaines": [
+    "egentic.com"
+   ],
+   "courriel": "info@egentic.com",
+   "pays": [
+    "DE",
+    "ES",
+    "FR",
+    "GB",
+    "IT",
+    "SE"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.egentic.com/en/",
+   "verifie": "2026-12-21"
+  },
+  {
+   "id": "more-elenchi-telefonici-s-r-l",
+   "nom": "Elenchi Telefonici S.r.l.",
+   "site": "https://www.indirizzi.it",
+   "domaines": [
+    "elenchitelefonici.it",
+    "indirizzi.it"
+   ],
+   "courriel": "privacy@elenchitelefonici.it",
+   "pays": [
+    "IT"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.indirizzi.it/liste_b2c.asp",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-emailmovers",
+   "nom": "Emailmovers Limited",
+   "site": "https://emailmovers.com",
+   "domaines": [
+    "emailmovers.com"
+   ],
+   "courriel": "compliance@emailmovers.com",
+   "formulaire": "https://emailmovers.com/privacy/",
+   "pays": [
+    "GB"
+   ],
+   "langue": "en",
+   "genre": "unsorted",
+   "source": "https://emailmovers.com/",
+   "verifie": "2026-12-16"
+  },
+  {
+   "id": "more-epsilon-international-uk-abacus",
+   "nom": "Epsilon International UK Ltd (Abacus)",
+   "site": "https://legal.epsilon.com",
+   "domaines": [
+    "epsilon.com",
+    "legal.epsilon.com"
+   ],
+   "courriel": "nomail@epsilon.com",
+   "formulaire": "https://legal.epsilon.com/abacus/consumer-data-deletion-requests",
+   "pays": [
+    "GB"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://legal.epsilon.com/abacus/services-privacy-policy",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-esb-connect-opt-me-in",
+   "nom": "ESB Connect Limited (Opt-Me-In)",
+   "site": "https://opt-me-in.com",
+   "domaines": [
+    "esbconnect.com",
+    "opt-me-in.com"
+   ],
+   "courriel": "data@esbconnect.com",
+   "pays": [
+    "GB"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://opt-me-in.com/privacy-policy/",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-experian-uk-marketing-services",
+   "nom": "Experian Limited (UK marketing services)",
+   "site": "https://www.experian.co.uk",
+   "domaines": [
+    "experian.co.uk",
+    "experian.com"
+   ],
+   "courriel": "uk.dpo@experian.com",
+   "formulaire": "https://www.experian.co.uk/privacy/consumer-information-portal/opt-out-options/",
+   "pays": [
+    "GB"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.experian.co.uk/privacy/consumer-information-portal/using-data/personal-data/",
+   "verifie": "2026-12-12"
+  },
+  {
+   "id": "more-fabian-wolf-data-services",
+   "nom": "Fabian Wolf – Data Services",
+   "site": "https://adressbar.de",
+   "domaines": [
+    "adressbar.de"
+   ],
+   "courriel": "datenschutz@adressbar.de",
+   "formulaire": "https://adressbar.de/datenschutz-anfrage/",
+   "pays": [
+    "DE"
+   ],
+   "langue": "en",
+   "genre": "unsorted",
+   "source": "https://adressbar.de/datenschutz-anfrage/",
+   "verifie": "2026-12-11"
+  },
+  {
+   "id": "more-firmen-radar-ug-haftungsbeschr-nkt",
+   "nom": "Firmen-Radar UG (haftungsbeschränkt)",
+   "site": "https://www.firmen-radar.de",
+   "domaines": [
+    "firmen-radar.de"
+   ],
+   "courriel": "datenschutz@firmen-radar.de",
+   "pays": [
+    "DE"
+   ],
+   "langue": "en",
+   "genre": "unsorted",
+   "source": "https://www.firmen-radar.de/datenschutz",
+   "verifie": "2026-12-11"
+  },
+  {
+   "id": "more-first-locate-uk-tracegenie",
+   "nom": "First Locate UK Limited (Tracegenie)",
+   "site": "https://www.tracegenie.com",
+   "domaines": [
+    "tracegenie.com"
+   ],
+   "formulaire": "https://www.tracegenie.com/privacy.html",
+   "pays": [
+    "GB"
+   ],
+   "langue": "en",
+   "genre": "people-search",
+   "source": "https://www.tracegenie.com/privacy.html",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-fonecta",
+   "nom": "Fonecta",
+   "site": "https://www.fonecta.fi",
+   "domaines": [
+    "fonecta.com",
+    "fonecta.fi"
+   ],
+   "courriel": "tietosuoja@fonecta.com",
+   "pays": [
+    "FI"
+   ],
+   "langue": "en",
+   "genre": "people-search",
+   "source": "https://tuki.fonecta.com/tietosuojaseloste",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-foryou-s-r-l",
+   "nom": "Foryou S.r.l.",
+   "site": "https://www.foryouweb.it",
+   "domaines": [
+    "foryouweb.it"
+   ],
+   "courriel": "info@foryouweb.it",
+   "pays": [
+    "IT"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.foryouweb.it/liste-contatti-privati-per-telemarketing/",
+   "verifie": "2026-12-08"
+  },
+  {
+   "id": "more-gb-group-gbg",
+   "nom": "GB Group plc (GBG)",
+   "site": "https://www.gbgplc.com",
+   "domaines": [
+    "gbg.com",
+    "gbgplc.com"
+   ],
+   "courriel": "privacy.rights@gbg.com",
+   "pays": [
+    "GB"
+   ],
+   "langue": "en",
+   "genre": "risk",
+   "source": "https://www.gbgplc.com/legal-and-regulatory/products-and-services-privacy-policy-1/",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-gemini-direct-marketing-solutions",
+   "nom": "GEMINI DIRECT marketing solutions GmbH",
+   "site": "https://geminidirect.de",
+   "domaines": [
+    "geminidirect.de"
+   ],
+   "courriel": "datenschutz@geminidirect.de",
+   "formulaire": "https://geminidirect.de/datenschutz/",
+   "pays": [
+    "DE"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://geminidirect.de/agb",
+   "verifie": "2026-12-29"
+  },
+  {
+   "id": "more-geno-media-circle",
+   "nom": "Geno Media Circle GmbH",
+   "site": "https://www.geno-media-circle.de",
+   "domaines": [
+    "geno-media-circle.de"
+   ],
+   "courriel": "datenschutz@geno-media-circle.de",
+   "pays": [
+    "DE"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.geno-media-circle.de/datenschutz.php",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-geomatic-a-s",
+   "nom": "Geomatic A/S",
+   "site": "https://www.geomatic.dk",
+   "domaines": [
+    "geomatic.dk"
+   ],
+   "courriel": "legal@geomatic.dk",
+   "formulaire": "https://www.geomatic.dk/cookie-og-persondatapolitik",
+   "pays": [
+    "DK"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.geomatic.dk/cookie-og-persondatapolitik",
+   "verifie": "2026-12-09"
+  },
+  {
+   "id": "more-getya-marketing-management-fzco-datamembership",
+   "nom": "GetYa Marketing Management FZCO (DataMembership)",
+   "site": "https://datamembership.com",
+   "domaines": [
+    "datamembership.com"
+   ],
+   "courriel": "support@datamembership.com",
+   "formulaire": "https://datamembership.com/privacy.php",
+   "pays": [
+    "GB"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://datamembership.com/privacy.php",
+   "verifie": "2026-12-16"
+  },
+  {
+   "id": "more-global-group-tda-germany",
+   "nom": "Global Group TDA Germany GmbH",
+   "site": "https://www.global-group.de",
+   "domaines": [
+    "global-group.de"
+   ],
+   "formulaire": "https://www.global-group.de/de-weitere-betroffenenrechte",
+   "pays": [
+    "DE"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://cdn.prod.website-files.com/699dc238abf2cf5dff7dae8d/69dce64efcf059f076cb6d96_global-group-datenschutzhinweise-personen-mai-2024.pdf",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-globo-digital-s-l",
+   "nom": "Globo Digital, S.L.",
+   "site": "https://globodigitalagency.com",
+   "domaines": [
+    "globodigitalagency.com"
+   ],
+   "courriel": "info@globodigitalagency.com",
+   "formulaire": "https://globodigitalagency.com/politica-de-privacidad/",
+   "pays": [
+    "ES"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://globodigitalagency.com/",
+   "verifie": "2026-12-16"
+  },
+  {
+   "id": "more-habitatpresto",
+   "nom": "Habitatpresto",
+   "site": "https://www.habitatpresto.com",
+   "domaines": [
+    "habitatpresto.com"
+   ],
+   "courriel": "dpo@habitatpresto.com",
+   "pays": [
+    "FR"
+   ],
+   "langue": "fr",
+   "genre": "marketing",
+   "source": "https://www.habitatpresto.com/mentions-legales",
+   "verifie": "2026-12-08"
+  },
+  {
+   "id": "more-hofstetter-partners-direct-ag",
+   "nom": "Hofstetter Partners Direct AG",
+   "site": "https://www.hofstetter-partners.ch",
+   "domaines": [
+    "hofstetter-partners.ch"
+   ],
+   "courriel": "info@hofstetter-partners.ch",
+   "formulaire": "https://www.hofstetter-partners.ch/datenschutzerklaerung/",
+   "pays": [
+    "CH"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.hofstetter-partners.ch/adressdatenbanken/privatadressen/",
+   "verifie": "2026-12-29"
+  },
+  {
+   "id": "more-iberinform-internacional-s-a-u",
+   "nom": "Iberinform Internacional, S.A.U.",
+   "site": "https://www.iberinform.es",
+   "domaines": [
+    "iberinform.es"
+   ],
+   "courriel": "infoprotecciondatosiber@iberinform.es",
+   "formulaire": "https://www.iberinform.es/gdpr",
+   "pays": [
+    "ES",
+    "PT"
+   ],
+   "langue": "en",
+   "genre": "unsorted",
+   "source": "https://www.iberinform.es/gdpr",
+   "verifie": "2026-12-16"
+  },
+  {
+   "id": "more-idaia-easyfichiers-cartegie",
+   "nom": "IDAIA (EasyFichiers, Cartegie)",
+   "site": "https://www.easyfichiers.com",
+   "domaines": [
+    "easyfichiers.com",
+    "idaia.group"
+   ],
+   "courriel": "dpo@idaia.group",
+   "pays": [
+    "FR"
+   ],
+   "langue": "fr",
+   "genre": "marketing",
+   "source": "https://www.easyfichiers.com/fr/politique-de-donnees-personnelles",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-info",
+   "nom": "Company.info",
+   "site": "https://companyinfo.nl",
+   "domaines": [
+    "company.info",
+    "companyinfo.nl"
+   ],
+   "courriel": "service@company.info",
+   "pays": [
+    "NL"
+   ],
+   "langue": "en",
+   "genre": "risk",
+   "source": "https://companyinfo.nl/privacy/privacy-dataverwerking/",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-infoempresa-europa-s-l",
+   "nom": "Infoempresa Europa, S.L.",
+   "site": "https://www.infoempresa.com",
+   "domaines": [
+    "infoempresa.com"
+   ],
+   "courriel": "privacy@infoempresa.com",
+   "formulaire": "https://www.infoempresa.com/es-es/es/privacidad",
+   "pays": [
+    "ES"
+   ],
+   "langue": "en",
+   "genre": "unsorted",
+   "source": "https://www.infoempresa.com/es-es/es/privacidad",
+   "verifie": "2026-12-16"
+  },
+  {
+   "id": "more-informa-d-b-s-a-u",
+   "nom": "INFORMA D&B, S.A.U.",
+   "site": "https://www.informa.es",
+   "domaines": [
+    "informa.es"
+   ],
+   "courriel": "dpo@informa.es",
+   "formulaire": "https://www.informa.es/textos-legales#privacidadbd",
+   "pays": [
+    "ES"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.informa.es/marketing-ventas/bases-de-datos-de-particulares",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-infoservice-i-kalmar-ab",
+   "nom": "Infoservice i Kalmar AB",
+   "site": "https://infoserviceab.se",
+   "domaines": [
+    "infoserviceab.se"
+   ],
+   "courriel": "info@infoserviceab.se",
+   "formulaire": "https://infoserviceab.se/data-policy/",
+   "pays": [
+    "SE"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://infoserviceab.se/print-och-tryckeri/adresserad-direktreklam/adr-till-privatpersoner/",
+   "verifie": "2026-12-15"
+  },
+  {
+   "id": "more-inside-lead",
+   "nom": "Inside Lead GmbH",
+   "site": "https://www.inside-lead.com",
+   "domaines": [
+    "inside-lead.com"
+   ],
+   "courriel": "service@inside-lead.com",
+   "formulaire": "https://www.inside-lead.com/",
+   "pays": [
+    "DE"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.inside-lead.com/",
+   "verifie": "2026-12-29"
+  },
+  {
+   "id": "more-interfon-adress",
+   "nom": "interfon adress GmbH",
+   "site": "https://interfon-adress.de",
+   "domaines": [
+    "interfon-adress.de"
+   ],
+   "courriel": "datenschutzbeauftragter@interfon-adress.de",
+   "formulaire": "https://interfon-adress.de/datenschutzerklaerung-adressverlag/",
+   "pays": [
+    "AT",
+    "CH",
+    "DE"
+   ],
+   "langue": "en",
+   "genre": "unsorted",
+   "source": "https://interfon-adress.de/entscheider-in-oesterreich/",
+   "verifie": "2026-12-29"
+  },
+  {
+   "id": "more-iper-direkte-as",
+   "nom": "Iper Direkte AS",
+   "site": "https://iper.no",
+   "domaines": [
+    "iper.no"
+   ],
+   "courriel": "kildeservice@iper.no",
+   "formulaire": "https://iper.no/en/",
+   "pays": [
+    "NO"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://iper.no/gdpr-policy/",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-isoskele",
+   "nom": "ISOSKELE",
+   "site": "https://isoskele.fr",
+   "domaines": [
+    "isoskele.fr"
+   ],
+   "courriel": "droits@isoskele.fr",
+   "pays": [
+    "FR"
+   ],
+   "langue": "fr",
+   "genre": "marketing",
+   "source": "https://isoskele.fr/politique-de-confidentialite/",
+   "verifie": "2026-12-08"
+  },
+  {
+   "id": "more-itl",
+   "nom": "ITL",
+   "site": "https://www.itl.fr",
+   "domaines": [
+    "itl.fr"
+   ],
+   "courriel": "rgpd@itl.fr",
+   "pays": [
+    "FR"
+   ],
+   "langue": "fr",
+   "genre": "marketing",
+   "source": "https://www.itl.fr/service/prospection/fichier-prospect/",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-j-hf",
+   "nom": "Já hf.",
+   "site": "https://ja.is",
+   "domaines": [
+    "ja.is"
+   ],
+   "courriel": "ja@ja.is",
+   "pays": [
+    "IS"
+   ],
+   "langue": "en",
+   "genre": "people-search",
+   "source": "https://um.ja.is/skraning-hja-ja-og-medferd-personuupplysinga",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-k-nzlerbachmann-directmarketing-ag",
+   "nom": "KünzlerBachmann Directmarketing AG",
+   "site": "https://kbdirect.ch",
+   "domaines": [
+    "kbdirect.ch"
+   ],
+   "courriel": "datenschutz@kbdirect.ch",
+   "pays": [
+    "CH"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://kbdirect.ch/asset/files/KBDM_Datenschutzerkl%C3%A4rung_DE.pdf",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-kaspr",
+   "nom": "Kaspr",
+   "site": "https://www.kaspr.io",
+   "domaines": [
+    "kaspr.io"
+   ],
+   "courriel": "privacy@kaspr.io",
+   "pays": [
+    "DE",
+    "ES",
+    "FR",
+    "GB"
+   ],
+   "langue": "fr",
+   "genre": "unsorted",
+   "source": "https://www.kaspr.io/fr/blog/cognism-acquiert-le-leader-de-la-prospection-commerciale-kaspr",
+   "verifie": "2026-12-05"
+  },
+  {
+   "id": "more-kompass-international-sasu",
+   "nom": "Kompass International SASU",
+   "site": "https://www.kompass.com",
+   "domaines": [
+    "kompass.com"
+   ],
+   "courriel": "dpo@kompass.com",
+   "pays": [
+    "AT",
+    "BE",
+    "BG",
+    "CH",
+    "CZ",
+    "DE",
+    "DK",
+    "ES",
+    "FI",
+    "FR",
+    "GB",
+    "GR",
+    "HR",
+    "HU",
+    "IE",
+    "IT",
+    "LU",
+    "LV",
+    "NL",
+    "NO",
+    "PL",
+    "PT",
+    "RO",
+    "SE",
+    "SI",
+    "SK"
+   ],
+   "langue": "fr",
+   "genre": "unsorted",
+   "source": "https://www.solutions.kompass.com/faqs/",
+   "verifie": "2026-12-11"
+  },
+  {
+   "id": "more-la-poste",
+   "nom": "La Poste",
+   "site": "https://www.laposte.fr",
+   "domaines": [
+    "laposte.fr"
+   ],
+   "formulaire": "https://aide.laposte.fr/mesdonneespersonnelles",
+   "pays": [
+    "FR"
+   ],
+   "langue": "fr",
+   "genre": "marketing",
+   "source": "https://www.laposte.fr/professionnel/media-relationnel/solutions-ciblage",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-latch-media",
+   "nom": "Latch Media Ltd",
+   "site": "https://latchmedia.co.uk",
+   "domaines": [
+    "latchmedia.co.uk"
+   ],
+   "courriel": "customer.services@latchmedia.co.uk",
+   "formulaire": "https://latchmedia.co.uk/privacy",
+   "pays": [
+    "GB"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://latchmedia.co.uk/privacy",
+   "verifie": "2026-12-16"
+  },
+  {
+   "id": "more-leadit-online-nordic-ab",
+   "nom": "Leadit Online Nordic AB",
+   "site": "https://leadit-online.se",
+   "domaines": [
+    "leadit-online.se"
+   ],
+   "formulaire": "https://leadit-online.se/kontakta-oss/",
+   "pays": [
+    "SE"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://leadit-online.se/adressregister-privatpersoner/",
+   "verifie": "2026-12-09"
+  },
+  {
+   "id": "more-leadsblue-leadsblue-com",
+   "nom": "LeadsBlue (leadsblue.com)",
+   "site": "https://leadsblue.com",
+   "domaines": [
+    "leadsblue.com"
+   ],
+   "courriel": "contact@leadsblue.com",
+   "pays": [
+    "AT",
+    "BE",
+    "BG",
+    "CH",
+    "CY",
+    "CZ",
+    "DE",
+    "DK",
+    "EE",
+    "ES",
+    "FI",
+    "FR",
+    "GB",
+    "GR",
+    "HR",
+    "HU",
+    "IE",
+    "IS",
+    "IT",
+    "LT",
+    "LU",
+    "LV",
+    "MT",
+    "NL",
+    "NO",
+    "PL",
+    "PT",
+    "RO",
+    "SE",
+    "SI"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://leadsblue.com/sales-leads/buy-consumer-email-list-and-sales-leads/",
+   "verifie": "2026-12-12"
+  },
+  {
+   "id": "more-legendmarketing",
+   "nom": "Legendmarketing GmbH",
+   "site": "https://www.legendmarketing.ch",
+   "domaines": [
+    "legendmarketing.ch"
+   ],
+   "courriel": "datenschutz@legendmarketing.ch",
+   "pays": [
+    "CH"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.legendmarketing.ch/leads-und-adressdaten/b2c-leads-und-adressdaten/b2c-telefonnummern-fuer-dsg-konformes-telefonmarketing/",
+   "verifie": "2026-12-08"
+  },
+  {
+   "id": "more-live-data-solutions",
+   "nom": "Live Data Solutions",
+   "site": "https://www.livedata-solutions.com",
+   "domaines": [
+    "livedata-solutions.com"
+   ],
+   "courriel": "dpo@livedata-solutions.com",
+   "pays": [
+    "FR"
+   ],
+   "langue": "fr",
+   "genre": "marketing",
+   "source": "https://www.livedata-solutions.com/politique-de-confidentialite",
+   "verifie": "2026-12-24"
+  },
+  {
+   "id": "more-lloyd-james-media-resident",
+   "nom": "Lloyd James Media Ltd (RESIDENT)",
+   "site": "https://www.lloydjames.com",
+   "domaines": [
+    "lloydjames.com"
+   ],
+   "courriel": "compliance@lloydjames.com",
+   "pays": [
+    "GB"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.lloydjames.com/Dc/lloyd-james-media-privacy-policy.pdf",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-market-espace",
+   "nom": "Market Espace",
+   "site": "https://www.marketespace.fr",
+   "domaines": [
+    "marketespace.fr"
+   ],
+   "courriel": "dpo@marketespace.fr",
+   "pays": [
+    "FR"
+   ],
+   "langue": "fr",
+   "genre": "marketing",
+   "source": "https://www.marketespace.fr/vie-privee/",
+   "verifie": "2026-12-08"
+  },
+  {
+   "id": "more-marketing-lists",
+   "nom": "Marketing Lists Limited",
+   "site": "https://marketinglists.co.uk",
+   "domaines": [
+    "marketinglists.co.uk"
+   ],
+   "courriel": "compliance@marketinglists.co.uk",
+   "pays": [
+    "GB"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.marketinglists.co.uk/",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-marketing-punch-offerx-active-you",
+   "nom": "Marketing Punch Ltd (OfferX, Active You)",
+   "site": "https://www.activeyou.co.uk",
+   "domaines": [
+    "activeyou.co.uk",
+    "marketingpunch.co.uk"
+   ],
+   "courriel": "datacompliance@marketingpunch.co.uk",
+   "pays": [
+    "GB"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.activeyou.co.uk/documents/privacy",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-media-gvp",
+   "nom": "Media GVP Ltd",
+   "site": "https://www.thetopwinners.eu",
+   "domaines": [
+    "mediagvp.eu",
+    "thetopwinners.eu"
+   ],
+   "courriel": "dpo@mediagvp.eu",
+   "pays": [
+    "IT"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.thetopwinners.eu/informativa.php",
+   "verifie": "2026-12-06"
+  },
+  {
+   "id": "more-media-information-systems-deutschland",
+   "nom": "Media Information Systems Deutschland GmbH",
+   "site": "https://www.mediainformationsystems.de",
+   "domaines": [
+    "mediainformationsystems.de",
+    "mismail.de"
+   ],
+   "courriel": "datenschutz@mismail.de",
+   "pays": [
+    "DE"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.mediainformationsystems.de",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-mediaposte",
+   "nom": "MEDIAPOSTE",
+   "site": "https://www.mediaposte.fr",
+   "domaines": [
+    "mediaposte.fr"
+   ],
+   "courriel": "exercicedesdroits@mediaposte.fr",
+   "pays": [
+    "FR"
+   ],
+   "langue": "fr",
+   "genre": "marketing",
+   "source": "https://www.mediaposte.fr/solutions/location-base-donnees-postales-btob-btoc/",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-meydis-s-l",
+   "nom": "Meydis, S.L.",
+   "site": "https://www.meydis.com",
+   "domaines": [
+    "meydis.com"
+   ],
+   "courriel": "dpo@meydis.com",
+   "formulaire": "https://www.meydis.com/politica-privacidad",
+   "pays": [
+    "ES"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.meydis.com/marketing-directo/alquiler-bases-de-datos/",
+   "verifie": "2026-12-16"
+  },
+  {
+   "id": "more-miqado-baysync-solutions-s-l",
+   "nom": "Miqado (Baysync Solutions S.L.)",
+   "site": "https://www.miqado.com",
+   "domaines": [
+    "miqado.com"
+   ],
+   "courriel": "dpo@miqado.com",
+   "formulaire": "https://www.miqado.com/es/aviso-legal/",
+   "pays": [
+    "ES"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.miqado.com/es/alquiler-bases-de-datos/",
+   "verifie": "2026-12-16"
+  },
+  {
+   "id": "more-mkd-groupe",
+   "nom": "MKD Groupe",
+   "site": "https://mkdgroupe.com",
+   "domaines": [
+    "mkdgroupe.com"
+   ],
+   "courriel": "dpo@mkdgroupe.com",
+   "pays": [
+    "FR"
+   ],
+   "langue": "fr",
+   "genre": "marketing",
+   "source": "https://mkdgroupe.com/fichiers-btoc/",
+   "verifie": "2026-12-08"
+  },
+  {
+   "id": "more-moneyhouse-neue-z-rcher-zeitung-ag",
+   "nom": "Moneyhouse (Neue Zürcher Zeitung AG)",
+   "site": "https://www.moneyhouse.ch",
+   "domaines": [
+    "moneyhouse.ch"
+   ],
+   "courriel": "contact@moneyhouse.ch",
+   "formulaire": "https://www.moneyhouse.ch/de/privacy",
+   "pays": [
+    "CH"
+   ],
+   "langue": "en",
+   "genre": "people-search",
+   "source": "https://address.moneyhouse.ch/privatadressen",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-mv-group-profilia",
+   "nom": "MV GROUP (Profilia)",
+   "site": "https://www.mv-group.fr",
+   "domaines": [
+    "mv-group.fr"
+   ],
+   "courriel": "dpo@mv-group.fr",
+   "pays": [
+    "FR"
+   ],
+   "langue": "fr",
+   "genre": "marketing",
+   "source": "https://www.mv-group.fr/expertises/megabases/",
+   "verifie": "2026-12-08"
+  },
+  {
+   "id": "more-myoffers-2019",
+   "nom": "MyOffers 2019 Limited",
+   "site": "https://myoffers.co.uk",
+   "domaines": [
+    "myoffers.co.uk",
+    "myoffersltd.co.uk"
+   ],
+   "courriel": "compliance@myoffersltd.co.uk",
+   "pays": [
+    "GB"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.myoffers.co.uk/about-us/",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-omnis-data",
+   "nom": "Omnis Data Limited",
+   "site": "https://omnisdata.co.uk",
+   "domaines": [
+    "omnisdata.co.uk"
+   ],
+   "courriel": "dataprotection@omnisdata.co.uk",
+   "formulaire": "https://omnisdata.co.uk/remove-my-details/",
+   "pays": [
+    "GB"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://omnisdata.co.uk/data-usage/",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-oneline-ag-win4win",
+   "nom": "ONELINE AG (Win4Win)",
+   "site": "https://win4win.ch",
+   "domaines": [
+    "win4win.ch"
+   ],
+   "courriel": "management@win4win.ch",
+   "pays": [
+    "CH"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://win4win.ch/kampagne-buchen/",
+   "verifie": "2026-12-08"
+  },
+  {
+   "id": "more-optimal-kommunikation",
+   "nom": "Optimal Kommunikation",
+   "site": "https://www.optimalkommunikation.se",
+   "domaines": [
+    "optimalkommunikation.se"
+   ],
+   "courriel": "drift@optimalkommunikation.se",
+   "formulaire": "https://www.optimalkommunikation.se/integritetspolicy",
+   "pays": [
+    "SE"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.optimalkommunikation.se/tjanster/adressregister-privatpersoner",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-orthdirekt-listmanagement",
+   "nom": "orthdirekt Listmanagement GmbH",
+   "site": "https://www.spenderadressen.de",
+   "domaines": [
+    "spenderadressen.de"
+   ],
+   "courriel": "datenschutz@spenderadressen.de",
+   "formulaire": "https://www.spenderadressen.de/datenschutz.html",
+   "pays": [
+    "DE"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.spenderadressen.de/adressen.html",
+   "verifie": "2026-12-29"
+  },
+  {
+   "id": "more-panadress-marketing-intelligence",
+   "nom": "panadress marketing intelligence GmbH",
+   "site": "https://www.panadress.de",
+   "domaines": [
+    "panadress.de"
+   ],
+   "courriel": "datenschutz@panadress.de",
+   "pays": [
+    "DE"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.panadress.de/datenschutz/",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-panorama-firm-wenet",
+   "nom": "Panorama Firm (WeNet)",
+   "site": "https://panoramadanych.pl",
+   "domaines": [
+    "panoramadanych.pl",
+    "wenet.pl"
+   ],
+   "courriel": "iod@wenet.pl",
+   "formulaire": "https://panoramadanych.pl/obowiazek-informacyjny-2/",
+   "pays": [
+    "PL"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://panoramadanych.pl/udostepnianie-bazy-danych/bazy-danych-panorama-firm/",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-people-trace-uk",
+   "nom": "People Trace UK Ltd",
+   "site": "https://www.peopletraceuk.com",
+   "domaines": [
+    "peopletraceuk.com"
+   ],
+   "formulaire": "https://www.peopletraceuk.com/RequestRecordRemoval.asp",
+   "pays": [
+    "GB"
+   ],
+   "langue": "en",
+   "genre": "people-search",
+   "source": "https://www.peopletraceuk.com/Privacy_Policy.asp",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-pmdsc",
+   "nom": "PMDSC Ltd",
+   "site": "https://pmdsc.co.uk",
+   "domaines": [
+    "pmdsc.co.uk"
+   ],
+   "courriel": "compliance@pmdsc.co.uk",
+   "pays": [
+    "GB"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://pmdsc.co.uk/PMDSCPrivacyPolicy.pdf",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-portalen-gruppen-as-markedsdata",
+   "nom": "Portalen Gruppen AS (Markedsdata)",
+   "site": "https://markedsdata.no",
+   "domaines": [
+    "markedsdata.no",
+    "reply.varsel.markedsdata.no"
+   ],
+   "courriel": "slett@reply.varsel.markedsdata.no",
+   "formulaire": "https://markedsdata.no/slett-mine-opplysninger/",
+   "pays": [
+    "NO"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://markedsdata.no/personvern/",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-prisma-media",
+   "nom": "Prisma Media",
+   "site": "https://www.prismamedia.com",
+   "domaines": [
+    "prismamedia.com"
+   ],
+   "courriel": "dpo@prismamedia.com",
+   "pays": [
+    "FR"
+   ],
+   "langue": "fr",
+   "genre": "marketing",
+   "source": "https://www.prismamedia.com/espace-confidentialite/",
+   "verifie": "2026-12-08"
+  },
+  {
+   "id": "more-publiactivos-comunicaci-n-y-marketing-s-l",
+   "nom": "Publiactivos Comunicación y Marketing, S.L.",
+   "site": "https://publiactivos.com",
+   "domaines": [
+    "publiactivos.com"
+   ],
+   "courriel": "derechosrgpd@publiactivos.com",
+   "formulaire": "https://publiactivos.com/politica-de-privacidad",
+   "pays": [
+    "ES",
+    "PT"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://publiactivos.com/bases",
+   "verifie": "2026-12-16"
+  },
+  {
+   "id": "more-rb-information-services",
+   "nom": "RB Information Services",
+   "site": "https://rbinformationservices.de",
+   "domaines": [
+    "rbinformationservices.de"
+   ],
+   "courriel": "ruediger.birkenbach@rbinformationservices.de",
+   "pays": [
+    "DE"
+   ],
+   "langue": "en",
+   "genre": "unsorted",
+   "source": "https://rbinformationservices.de/Das-Unternehmen/Datenschutz",
+   "verifie": "2026-12-25"
+  },
+  {
+   "id": "more-rexago-information",
+   "nom": "REXAGO Information GmbH",
+   "site": "https://www.rexago.com",
+   "domaines": [
+    "rexago.com",
+    "rexago.de"
+   ],
+   "courriel": "info@rexago.de",
+   "formulaire": "https://www.rexago.com/de/datenschutz/",
+   "pays": [
+    "AT",
+    "CH",
+    "DE"
+   ],
+   "langue": "en",
+   "genre": "unsorted",
+   "source": "https://www.rexago.com/de/firmenadressen-aus-deutschland-oesterreich-und-der-schweiz-kaufen/",
+   "verifie": "2026-12-29"
+  },
+  {
+   "id": "more-sagacity-solutions-my-data-choices",
+   "nom": "Sagacity Solutions Limited (My Data Choices)",
+   "site": "https://www.mydatachoices.co.uk",
+   "domaines": [
+    "mydatachoices.co.uk",
+    "sagacitysolutions.co.uk"
+   ],
+   "courriel": "dpo@sagacitysolutions.co.uk",
+   "formulaire": "https://www.mydatachoices.co.uk/Suppress",
+   "pays": [
+    "GB"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.mydatachoices.co.uk/Privacy",
+   "verifie": "2026-12-12"
+  },
+  {
+   "id": "more-saz-services-ag",
+   "nom": "SAZ Services AG",
+   "site": "https://www.saz.com",
+   "domaines": [
+    "saz.com"
+   ],
+   "courriel": "datenschutz.ch@saz.com",
+   "formulaire": "https://www.saz.com/de/datenschutz",
+   "pays": [
+    "CH"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.saz.com/de/direct-marketing-services/address-services",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-seawave-media",
+   "nom": "Seawave Media Ltd",
+   "site": "https://seawavemedia.com",
+   "domaines": [
+    "seawavemedia.com"
+   ],
+   "courriel": "tulip@seawavemedia.com",
+   "pays": [
+    "GB"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://seawavemedia.com/services/data/uk-consumer-data/",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-selekt-markedsdata-as",
+   "nom": "Selekt Markedsdata AS",
+   "site": "https://selekt.no",
+   "domaines": [
+    "selekt.no"
+   ],
+   "courriel": "kildeservice@selekt.no",
+   "pays": [
+    "NO"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://selekt.no/personvern/",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-sfera-media-group-sfera-editores-espa-a-s-l-u",
+   "nom": "Sfera Media Group (Sfera Editores España, S.L.U.)",
+   "site": "https://sfera.es",
+   "domaines": [
+    "sfera.es"
+   ],
+   "courriel": "info@sfera.es",
+   "formulaire": "https://sfera.es/aviso-legal/",
+   "pays": [
+    "ES"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://sfera.es/medios-de-communicacion/base-de-datos/",
+   "verifie": "2026-12-16"
+  },
+  {
+   "id": "more-simunix-ukphonebook-com",
+   "nom": "Simunix Limited (ukphonebook.com)",
+   "site": "https://www.ukphonebook.com",
+   "domaines": [
+    "simunix.com",
+    "ukphonebook.com"
+   ],
+   "courriel": "dpo@simunix.com",
+   "formulaire": "https://www.ukphonebook.com/remove-me",
+   "pays": [
+    "GB"
+   ],
+   "langue": "en",
+   "genre": "people-search",
+   "source": "https://www.ukphonebook.com/help/our-data-sources",
+   "verifie": "2026-12-12"
+  },
+  {
+   "id": "more-smspubli-commify-iberia-s-l",
+   "nom": "SMSpubli (Commify Iberia S.L.)",
+   "site": "https://www.smspubli.com",
+   "domaines": [
+    "smspubli.com"
+   ],
+   "courriel": "proteccion.datos@smspubli.com",
+   "formulaire": "https://www.smspubli.com/politica-privacidad/",
+   "pays": [
+    "ES"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.smspubli.com/base-de-datos-sms/",
+   "verifie": "2026-12-16"
+  },
+  {
+   "id": "more-soluciones-nodo-norte-s-l",
+   "nom": "Soluciones Nodo Norte, S.L.",
+   "site": "https://comprarbasesdedatos.com",
+   "domaines": [
+    "comprarbasesdedatos.com"
+   ],
+   "courriel": "info@comprarbasesdedatos.com",
+   "pays": [
+    "ES"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://comprarbasesdedatos.com/aspectos-legales/",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-sterreichische-post-ag",
+   "nom": "Österreichische Post AG",
+   "site": "https://www.post.at",
+   "domaines": [
+    "post.at"
+   ],
+   "courriel": "team-datenschutz@post.at",
+   "formulaire": "https://www.post.at/datenschutz",
+   "pays": [
+    "AT"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.post.at/i/c/datenschutz-marketing",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-supereroi-ab-adressfakta-mailadresser-se",
+   "nom": "SUPEReROI AB (AdressFakta, Mailadresser.se)",
+   "site": "https://adressfakta.se",
+   "domaines": [
+    "adressfakta.se"
+   ],
+   "formulaire": "https://adressfakta.se/registerutdrag/",
+   "pays": [
+    "SE"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://adressfakta.se/integritetspolicy/",
+   "verifie": "2026-12-15"
+  },
+  {
+   "id": "more-swisscom-directories-ag-localsearch",
+   "nom": "Swisscom Directories AG (localsearch)",
+   "site": "https://www.localsearch.ch",
+   "domaines": [
+    "localsearch.ch"
+   ],
+   "courriel": "dataprivacy@localsearch.ch",
+   "formulaire": "https://www.localsearch.ch/en/your-listing/",
+   "pays": [
+    "CH"
+   ],
+   "langue": "en",
+   "genre": "people-search",
+   "source": "https://www.localsearch.ch/de/datenschutz",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-tagadamedia",
+   "nom": "TAGADAMEDIA",
+   "site": "https://www.tagadamedia.com",
+   "domaines": [
+    "tagadamedia.com"
+   ],
+   "courriel": "dpo@tagadamedia.com",
+   "pays": [
+    "FR"
+   ],
+   "langue": "fr",
+   "genre": "marketing",
+   "source": "https://www.tagadamedia.com/fr/",
+   "verifie": "2026-12-08"
+  },
+  {
+   "id": "more-tr-sor-du-patrimoine",
+   "nom": "Trésor du Patrimoine",
+   "site": "https://www.tresordupatrimoine.fr",
+   "domaines": [
+    "tresordupatrimoine.fr"
+   ],
+   "courriel": "rgpd@tresordupatrimoine.fr",
+   "pays": [
+    "FR"
+   ],
+   "langue": "fr",
+   "genre": "marketing",
+   "source": "https://www.tresordupatrimoine.fr/content/82-reglement-general-sur-la-protection-des-donnees",
+   "verifie": "2026-12-08"
+  },
+  {
+   "id": "more-trade-desk",
+   "nom": "The Trade Desk",
+   "site": "https://www.thetradedesk.com",
+   "domaines": [
+    "thetradedesk.com"
+   ],
+   "formulaire": "https://submit-irm.trustarc.com/services/validation/short/d9f1fb99/?brandId=9cbf55ca-6676-48dc-8e9f-ff1f056f80a5",
+   "pays": [
+    "DE",
+    "DK",
+    "ES",
+    "FI",
+    "FR",
+    "GB",
+    "IT",
+    "NO",
+    "SE"
+   ],
+   "langue": "en",
+   "genre": "advertising",
+   "source": "https://assets.thetradedesk.com/assets/documents/sellers-and-publishers-500-plus-global-lists.pdf#page=2",
+   "verifie": "2026-12-21"
+  },
+  {
+   "id": "more-tsmedia-telefonski-imenik-slovenije-tis",
+   "nom": "TSmedia (Telefonski imenik Slovenije, TIS)",
+   "site": "https://itis.siol.net/",
+   "domaines": [
+    "itis.siol.net",
+    "tsmedia.si"
+   ],
+   "courriel": "imenik@tsmedia.si",
+   "formulaire": "https://itis.siol.net/Page_LegalNotices.aspx",
+   "pays": [
+    "SI"
+   ],
+   "langue": "en",
+   "genre": "people-search",
+   "source": "https://itis.siol.net/Tis-na-DVDju_FAQ.aspx",
+   "verifie": "2026-12-15"
+  },
+  {
+   "id": "more-tt-online-marketing",
+   "nom": "TT Online Marketing GmbH",
+   "site": "https://trusted-traffic.de",
+   "domaines": [
+    "trusted-traffic.de"
+   ],
+   "courriel": "datenschutz@trusted-traffic.de",
+   "formulaire": "https://trusted-traffic.de/datenschutz/",
+   "pays": [
+    "AT",
+    "CH",
+    "DE"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://trusted-traffic.de/ueber-uns/",
+   "verifie": "2026-12-29"
+  },
+  {
+   "id": "more-twentyci-data",
+   "nom": "TwentyCi Data Ltd",
+   "site": "https://www.twentyci.co.uk",
+   "domaines": [
+    "twentyci.co.uk"
+   ],
+   "courriel": "dataprotection@twentyci.co.uk",
+   "pays": [
+    "GB"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.twentyci.co.uk/data-privacy-policy/",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-unleadmited-s-r-l",
+   "nom": "Unleadmited S.r.l.",
+   "site": "https://www.vinciadesso.com",
+   "domaines": [
+    "unleadmitedsrl.com",
+    "vinciadesso.com"
+   ],
+   "courriel": "dpo@unleadmitedsrl.com",
+   "pays": [
+    "IT"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.vinciadesso.com/privacy",
+   "verifie": "2026-12-06"
+  },
+  {
+   "id": "more-vainu-io-software-oy",
+   "nom": "Vainu.io Software Oy",
+   "site": "https://www.vainu.com",
+   "domaines": [
+    "vainu.com",
+    "vainu.io"
+   ],
+   "courriel": "privacy@vainu.io",
+   "pays": [
+    "DK",
+    "FI",
+    "NO",
+    "SE"
+   ],
+   "langue": "en",
+   "genre": "unsorted",
+   "source": "https://www.vainu.com/blog/product-updates/nordic-contact-data/",
+   "verifie": "2026-12-11"
+  },
+  {
+   "id": "more-veriform",
+   "nom": "Veriform Ltd",
+   "site": "https://veriform.co.uk",
+   "domaines": [
+    "veriform.co.uk"
+   ],
+   "courriel": "info@veriform.co.uk",
+   "formulaire": "https://veriform.co.uk/privacy-policy.php",
+   "pays": [
+    "GB"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://veriform.co.uk/privacy-policy.php",
+   "verifie": "2026-12-16"
+  },
+  {
+   "id": "more-vitalox-informationssysteme",
+   "nom": "vitalox Informationssysteme GmbH",
+   "site": "https://www.vitalox.de",
+   "domaines": [
+    "vitalox.de"
+   ],
+   "courriel": "datenschutz@vitalox.de",
+   "formulaire": "https://www.vitalox.de/datenschutz/",
+   "pays": [
+    "DE"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.vitalox.de/datenschutz/",
+   "verifie": "2026-12-29"
+  },
+  {
+   "id": "more-vsg-direktwerbung",
+   "nom": "VSG Direktwerbung GmbH",
+   "site": "https://www.vsgdirekt.at",
+   "domaines": [
+    "vsgdirekt.at"
+   ],
+   "courriel": "office@vsgdirekt.at",
+   "formulaire": "https://www.vsgdirekt.at/datenschutz",
+   "pays": [
+    "AT"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://www.vsgdirekt.at/adressen-und-datenschutz",
+   "verifie": "2026-12-29"
+  },
+  {
+   "id": "more-wave",
+   "nom": "The Wave",
+   "site": "https://www.thewave.digital",
+   "domaines": [
+    "thewave.digital"
+   ],
+   "courriel": "privacy@thewave.digital",
+   "pays": [
+    "BE"
+   ],
+   "langue": "fr",
+   "genre": "marketing",
+   "source": "https://www.thewave.digital/nl/data/location-fichiers",
+   "verifie": "2026-12-08"
+  },
+  {
+   "id": "more-we-breathe-media",
+   "nom": "We Breathe Media Limited",
+   "site": "https://webreathemedia.com",
+   "domaines": [
+    "webreathemedia.com"
+   ],
+   "courriel": "compliance@webreathemedia.com",
+   "formulaire": "https://webreathemedia.com/privacy-policy",
+   "pays": [
+    "GB"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://webreathemedia.com/privacy-policy",
+   "verifie": "2026-12-16"
+  },
+  {
+   "id": "more-webrivage-bonjour-data",
+   "nom": "WebRivage (Bonjour Data)",
+   "site": "https://bonjourdata.io",
+   "domaines": [
+    "bonjourdata.io",
+    "webrivage.com"
+   ],
+   "courriel": "dpo@webrivage.com",
+   "pays": [
+    "FR"
+   ],
+   "langue": "fr",
+   "genre": "marketing",
+   "source": "https://bonjourdata.io/base-de-donnees-qualifiees-et-volumineuse/",
+   "verifie": "2026-12-08"
+  },
+  {
+   "id": "more-weendeal",
+   "nom": "Weendeal",
+   "site": "https://www.weendeal.com",
+   "domaines": [
+    "weendeal.com"
+   ],
+   "courriel": "rgpd@weendeal.com",
+   "pays": [
+    "FR"
+   ],
+   "langue": "fr",
+   "genre": "marketing",
+   "source": "https://www.weendeal.com/fr/privacy-policy.html",
+   "verifie": "2026-12-08"
+  },
+  {
+   "id": "more-wellpack",
+   "nom": "Wellpack",
+   "site": "https://wellpack.fr",
+   "domaines": [
+    "wellpack.fr"
+   ],
+   "courriel": "contact_rgpd@wellpack.fr",
+   "pays": [
+    "FR"
+   ],
+   "langue": "fr",
+   "genre": "marketing",
+   "source": "https://wellpack.fr/politique-de-confidentialite/",
+   "verifie": "2026-12-24"
+  },
+  {
+   "id": "more-yasni",
+   "nom": "yasni GmbH",
+   "site": "https://www.yasni.de",
+   "domaines": [
+    "yasni.de"
+   ],
+   "courriel": "datenschutz@yasni.de",
+   "pays": [
+    "DE"
+   ],
+   "langue": "en",
+   "genre": "people-search",
+   "source": "https://www.yasni.de/",
+   "verifie": "2026-12-21"
+  },
+  {
+   "id": "more-z99m-digital-consulting-s-l",
+   "nom": "Z99M Digital Consulting, S.L.",
+   "site": "https://z99m.com",
+   "domaines": [
+    "z99m.com"
+   ],
+   "courriel": "privacidad@z99m.com",
+   "formulaire": "https://z99m.com/politica-de-privacidad/",
+   "pays": [
+    "ES"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://z99m.com/bases-de-datos-de-particulares/",
+   "verifie": "2026-12-16"
+  },
+  {
+   "id": "more-zecible-note-bleue-sas",
+   "nom": "Zecible (NOTE BLEUE SAS)",
+   "site": "https://www.zecible.fr",
+   "domaines": [
+    "notebleue.com",
+    "zecible.fr"
+   ],
+   "courriel": "confidentialite@notebleue.com",
+   "formulaire": "https://mydata.zecible.fr",
+   "pays": [
+    "FR"
+   ],
+   "langue": "fr",
+   "genre": "marketing",
+   "source": "https://www.zecible.fr/nos-prestations/fichiers-de-particuliers-location-vente-enrichissement-email-mobile-fixe-postal/",
+   "verifie": "2026-12-02"
+  },
+  {
+   "id": "more-zeotap-data",
+   "nom": "Zeotap Data GmbH",
+   "site": "https://zeotapdata.net/",
+   "domaines": [
+    "roq.ad",
+    "zeotapdata.net"
+   ],
+   "courriel": "privacy@roq.ad",
+   "pays": [
+    "DE",
+    "ES",
+    "FR",
+    "GB",
+    "IT"
+   ],
+   "langue": "en",
+   "genre": "advertising",
+   "source": "https://zeotapdata.net/",
+   "verifie": "2026-12-21"
+  },
+  {
+   "id": "more-zinkdirect-s-l",
+   "nom": "Zinkdirect, S.L.",
+   "site": "https://zinkdirect.com",
+   "domaines": [
+    "zinkdirect.com"
+   ],
+   "courriel": "masinfo@zinkdirect.com",
+   "formulaire": "https://zinkdirect.com/politica-de-privacidad/",
+   "pays": [
+    "ES"
+   ],
+   "langue": "en",
+   "genre": "marketing",
+   "source": "https://zinkdirect.com/bases-datos-particulares/",
+   "verifie": "2026-12-16"
+  }
+ ]
+}

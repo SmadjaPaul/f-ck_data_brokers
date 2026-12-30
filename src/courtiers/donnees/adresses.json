@@ -1,0 +1,1135 @@
+{
+ "source": "Datenanfragen.de e. V. et ses contributeurs, https://github.com/datenanfragen/data",
+ "commit": "8d9061486d255e989f69d2dfbbecae710fe10d6e",
+ "licence": "CC0 1.0 Universal",
+ "auteur": "Datenanfragen.de e. V. et ses contributeurs",
+ "adresses": [
+  {
+   "domaine": "acxiom.co.uk",
+   "nom": "Acxiom Ltd.",
+   "lignes": [
+    "17 Hatfields",
+    "London",
+    "SE1 8DJ",
+    "United Kingdom"
+   ],
+   "source": "https://www.acxiom.co.uk/about-acxiom/privacy/uk-privacy-policy/"
+  },
+  {
+   "domaine": "acxiom.de",
+   "nom": "Acxiom Deutschland GmbH",
+   "lignes": [
+    "Speicherstraße 57-59",
+    "60327 Frankfurt am Main",
+    "Deutschland"
+   ],
+   "source": "https://www.acxiom.de/datenschutz/datenschutzinformationen-fuer-verbraucher-und-firmendatenbank/"
+  },
+  {
+   "domaine": "adagio.io",
+   "nom": "Onfocus SAS",
+   "lignes": [
+    "450 Rue Baden Powell",
+    "34000 Montpellier",
+    "France"
+   ],
+   "source": "https://adagio.io/privacy"
+  },
+  {
+   "domaine": "address-base.de",
+   "nom": "Address-Base GmbH & Co. KG",
+   "lignes": [
+    "Ettishofer Straße 10c",
+    "88250 Weingarten",
+    "Deutschland"
+   ],
+   "source": "https://www.address-base.de/Privatsphaere-und-Datenschutz:_:2.html"
+  },
+  {
+   "domaine": "adobe.com",
+   "nom": "Adobe Systems Software Ireland Ltd.",
+   "lignes": [
+    "4–6 Riverwalk",
+    "City West Business Campus",
+    "Dublin 24",
+    "Ireland"
+   ],
+   "source": "https://www.adobe.com/privacy/policy.html"
+  },
+  {
+   "domaine": "adpublisher.com",
+   "nom": "adpublisher AG",
+   "lignes": [
+    "Industriering 3",
+    "9491 Ruggell",
+    "Liechtenstein"
+   ],
+   "source": "https://www.adpublisher.com/de/datenschutz.html"
+  },
+  {
+   "domaine": "adressbar.de",
+   "nom": "Fabian Wolf – Data Services",
+   "lignes": [
+    "Brehmstraße 3",
+    "40239 Düsseldorf",
+    "Deutschland"
+   ],
+   "source": "https://adressbar.de/datenschutzerklaerung/"
+  },
+  {
+   "domaine": "airbnb.com",
+   "nom": "Airbnb Ireland UC",
+   "lignes": [
+    "8 Hanover Quay",
+    "Dublin 2",
+    "Ireland"
+   ],
+   "source": "https://www.airbnb.com/help/article/2855/privacy-policy"
+  },
+  {
+   "domaine": "alikeaudience.com",
+   "nom": "AlikeAudience, Inc.",
+   "lignes": [
+    "440 N. Wolfe Road",
+    "Sunnyvale",
+    "CA 94085",
+    "United States of America"
+   ],
+   "source": "https://alikeaudience.com/privacy-policy/"
+  },
+  {
+   "domaine": "alphonso.tv",
+   "nom": "Alphonso Inc.",
+   "lignes": [
+    "2440 W El Camino Real",
+    "Mountain View",
+    "CA 94040",
+    "United States of America"
+   ],
+   "source": "https://alphonso.tv/privacy/smart-tvs/smart-tv-privacy-policy-eu/"
+  },
+  {
+   "domaine": "amazinghiring.com",
+   "nom": "AmazingHiring",
+   "lignes": [
+    "541 Jefferson Avenue",
+    "Suite 100",
+    "Redwood City",
+    "CA 94063",
+    "United States of America"
+   ],
+   "source": "https://amazinghiring.com/privacy/"
+  },
+  {
+   "domaine": "apollo.io",
+   "nom": "Apollo.io",
+   "lignes": [
+    "440 N Barranca Ave #4750",
+    "Covina",
+    "CA 91723-1722",
+    "United States of America"
+   ],
+   "source": "https://www.apollo.io/privacy-policy"
+  },
+  {
+   "domaine": "apple.com",
+   "nom": "Apple Distribution International Ltd.",
+   "lignes": [
+    "Hollyhill Industrial Estate",
+    "Hollyhill, Cork",
+    "Ireland"
+   ],
+   "source": "https://www.apple.com/legal/privacy/de-ww/"
+  },
+  {
+   "domaine": "audigent.com",
+   "nom": "Predictive Pop Inc.",
+   "lignes": [
+    "200 Varick St.",
+    "Suite 514",
+    "New York, NY 10014",
+    "United States of America"
+   ],
+   "source": "https://audigent.com/platform-privacy-policy"
+  },
+  {
+   "domaine": "az-direct.com",
+   "nom": "AZ Direct GmbH",
+   "lignes": [
+    "Carl-Bertelsmann-Straße 161S",
+    "33311 Gütersloh",
+    "Deutschland"
+   ],
+   "source": "https://www.az-direct.com/site/dm"
+  },
+  {
+   "domaine": "b2b-datenbank.de",
+   "nom": "b2b-datenbank.de",
+   "lignes": [
+    "Hamburger Str. 180",
+    "22083 Hamburg",
+    "Deutschland"
+   ],
+   "source": "https://www.b2b-datenbank.de/datenschutz/"
+  },
+  {
+   "domaine": "bedirect-online.de",
+   "nom": "beDirect GmbH & Co. KG",
+   "lignes": [
+    "c/o Bertelsmann SE & Co. KGaA",
+    "Carl-Bertelsmann-Straße 270",
+    "33311 Gütersloh",
+    "Deutschland"
+   ],
+   "source": "https://www.bedirect-online.de/de/datenschutz/"
+  },
+  {
+   "domaine": "beeswax.com",
+   "nom": "Beeswax",
+   "lignes": [
+    "275 7th Ave",
+    "21st Floor",
+    "New York",
+    "NY 10001",
+    "United States of America"
+   ],
+   "source": "https://www.beeswax.com/privacy/"
+  },
+  {
+   "domaine": "booking.com",
+   "nom": "Booking.com B.V.",
+   "lignes": [
+    "Herengracht 597",
+    "1017 CE Amsterdam",
+    "The Netherlands"
+   ],
+   "source": "https://www.booking.com/content/privacy.de.html"
+  },
+  {
+   "domaine": "bumble.com",
+   "nom": "Bumble Group",
+   "lignes": [
+    "The Broadgate Tower Third Floor",
+    "20 Primrose Street",
+    "London",
+    "EC2A 2RS",
+    "United Kingdom"
+   ],
+   "source": "https://bumble.com/privacy"
+  },
+  {
+   "domaine": "capaneo.de",
+   "nom": "Capaneo GmbH",
+   "lignes": [
+    "Meisenweg 37",
+    "70771 Leinfelden-Echterdingen",
+    "Deutschland"
+   ],
+   "source": "https://capaneo.de/datenschutz/"
+  },
+  {
+   "domaine": "catalina.com",
+   "nom": "Catalina Marketing Corporation",
+   "lignes": [
+    "200 Carillon Parkway",
+    "St. Petersburg",
+    "FL 33716",
+    "United States of America"
+   ],
+   "source": "https://www.catalina.com/legal"
+  },
+  {
+   "domaine": "chooseleads.co.uk",
+   "nom": "ChooseLeads Ltd.",
+   "lignes": [
+    "7 Bell Yard",
+    "London",
+    "WC2A 2JR",
+    "United Kingdom"
+   ],
+   "source": "https://www.chooseleads.co.uk/contact-us/"
+  },
+  {
+   "domaine": "clearview.ai",
+   "nom": "Clearview AI, Inc.",
+   "lignes": [
+    "418 Broadway STE N",
+    "Albany",
+    "NY 12207",
+    "United States of America"
+   ],
+   "source": "https://www.clearview.ai/privacy-policy"
+  },
+  {
+   "domaine": "clickagy.com",
+   "nom": "Clickagy, LLC",
+   "lignes": [
+    "c/o VeraSafe Ireland Ltd.",
+    "Unit 3D North Point House",
+    "North Point Business Park",
+    "New Mallow Road",
+    "Cork T23AT2P",
+    "Ireland"
+   ],
+   "source": "https://www.clickagy.com/privacy/"
+  },
+  {
+   "domaine": "contactout.com",
+   "nom": "Contactout Limited",
+   "lignes": [
+    "23 Pokefield Road",
+    "Unit B, 31F Tower 1",
+    "University Heights",
+    "Kennedy Town",
+    "Hong Kong 00000",
+    "Hong Kong"
+   ],
+   "source": "https://contactout.com/privacy_data_subjects"
+  },
+  {
+   "domaine": "criteo.com",
+   "nom": "Criteo",
+   "lignes": [
+    "32 Rue Blanche",
+    "75009 Paris",
+    "France"
+   ],
+   "source": "https://www.criteo.com/privacy/"
+  },
+  {
+   "domaine": "data-broker.co.uk",
+   "nom": "Databroker Ltd.",
+   "lignes": [
+    "8 Ambassador Place",
+    "Stockport Road",
+    "Altrincham",
+    "WA15 8DB",
+    "United Kingdom"
+   ],
+   "source": "https://www.data-broker.co.uk/privacy-policy/"
+  },
+  {
+   "domaine": "demandbase.com",
+   "nom": "Demandbase, Inc.",
+   "lignes": [
+    "680 Folsom Street #400",
+    "San Francisco",
+    "CA 94107",
+    "United States of America"
+   ],
+   "source": "https://www.demandbase.com/privacy-policy/"
+  },
+  {
+   "domaine": "discord.com",
+   "nom": "Discord Netherlands BV",
+   "lignes": [
+    "Schiphol Boulevard 195",
+    "1118 BG Schiphol",
+    "The Netherlands"
+   ],
+   "source": "https://discord.com/privacy"
+  },
+  {
+   "domaine": "dnb.com",
+   "nom": "Dun & Bradstreet Austria GmbH",
+   "lignes": [
+    "Jakov-Lind Straße 4/1",
+    "1020 Wien",
+    "Österreich"
+   ],
+   "source": "https://www.dnb.com/de-at/datenschutz-eigenauskunft/beantragung-eigenauskunft-privatpersonen/"
+  },
+  {
+   "domaine": "dp-it.at",
+   "nom": "DPIT GmbH",
+   "lignes": [
+    "Mariahilfer Straße 117 Top 19",
+    "1060 Wien",
+    "Österreich"
+   ],
+   "source": "https://dp-it.at/datenschutz/"
+  },
+  {
+   "domaine": "dropbox.com",
+   "nom": "Dropbox International Unlimited Company",
+   "lignes": [
+    "One Park Place",
+    "Floor 5",
+    "Upper Hatch Street",
+    "Dublin 2",
+    "Ireland"
+   ],
+   "source": "https://www.dropbox.com/privacy2018"
+  },
+  {
+   "domaine": "egentic.com",
+   "nom": "eGENTIC GmbH",
+   "lignes": [
+    "Am Unisys-Park 1",
+    "65843 Sulzbach/Ts",
+    "Deutschland"
+   ],
+   "source": "https://www.egentic.com/datenschutz/"
+  },
+  {
+   "domaine": "etsy.com",
+   "nom": "Etsy Ireland UC",
+   "lignes": [
+    "66 – 67 Great Strand Street",
+    "Dublin 1",
+    "Ireland"
+   ],
+   "source": "https://www.etsy.com/legal/privacy/"
+  },
+  {
+   "domaine": "experian.co.uk",
+   "nom": "Experian Ltd.",
+   "lignes": [
+    "The Sir John Peace Building",
+    "Experian Way",
+    "NG2 Business Park",
+    "Nottingham",
+    "NG80 1ZZ",
+    "United Kingdom"
+   ],
+   "source": "https://www.experian.co.uk/legal/privacy-statement.html"
+  },
+  {
+   "domaine": "eyeota.com",
+   "nom": "Eyeota Pte Ltd",
+   "lignes": [
+    "c/o ePrivacy GmbH",
+    "Große Bleichen 21",
+    "20354 Hamburg",
+    "Germany"
+   ],
+   "source": "https://www.eyeota.com/privacy-center-contact-us"
+  },
+  {
+   "domaine": "facebook.com",
+   "nom": "Meta Platforms Ireland Limited",
+   "lignes": [
+    "Merrion Road",
+    "Dublin 4",
+    "D04 X2K5",
+    "Ireland"
+   ],
+   "source": "https://www.facebook.com/privacy/policy/"
+  },
+  {
+   "domaine": "firmenliste.net",
+   "nom": "Adresskontor GmbH",
+   "lignes": [
+    "Am Höfel 1",
+    "40885 Ratingen",
+    "Deutschland"
+   ],
+   "source": "https://www.firmenliste.net/datenschutz.php"
+  },
+  {
+   "domaine": "fonecta.fi",
+   "nom": "Fonecta Oy",
+   "lignes": [
+    "PL 202",
+    "00241 Helsinki",
+    "Finland"
+   ],
+   "source": "https://www.fonecta.fi/ehdot-ja-tietosuoja/tietosuoja#english"
+  },
+  {
+   "domaine": "foursquare.com",
+   "nom": "Foursquare Labs, Inc.",
+   "lignes": [
+    "50 West 23rd Street",
+    "8th Floor",
+    "New York",
+    "NY 10010",
+    "United States of America"
+   ],
+   "source": "https://foursquare.com/legal/privacy-center/foursquare-privacy-policy-consumer-services/"
+  },
+  {
+   "domaine": "freewheel.com",
+   "nom": "FreeWheel Media, Inc.",
+   "lignes": [
+    "12th Floor",
+    "1407 Broadway",
+    "New York",
+    "NY 10018",
+    "United States of America"
+   ],
+   "source": "https://www.freewheel.com/privacy-policy"
+  },
+  {
+   "domaine": "gbgplc.com",
+   "nom": "GB Group Plc",
+   "lignes": [
+    "The Foundation",
+    "Herons Way",
+    "Chester Business Park",
+    "Chester",
+    "CH4 9GB",
+    "United Kingdom"
+   ],
+   "source": "https://www.gbgplc.com/privacy-policy/"
+  },
+  {
+   "domaine": "geminidirect.de",
+   "nom": "GEMINI DIRECT marketing solutions GmbH",
+   "lignes": [
+    "Black-u.-Decker-Straße 17c",
+    "65510 Idstein",
+    "Deutschland"
+   ],
+   "source": "https://geminidirect.de/kontakt.htm"
+  },
+  {
+   "domaine": "geno-media-circle.de",
+   "nom": "Geno Media Circle GmbH",
+   "lignes": [
+    "Weidestraße 122b",
+    "22083 Hamburg",
+    "Deutschland"
+   ],
+   "source": "https://www.geno-media-circle.de/datenschutz.php"
+  },
+  {
+   "domaine": "global-group.de",
+   "nom": "Global Group TDA Germany GmbH",
+   "lignes": [
+    "Serviceware-Kreisel 1",
+    "65510 Idstein",
+    "Deutschland"
+   ],
+   "source": "https://global-group.de/files/original/global-group-datenschutzhinweise-personen-mai-2024.pdf"
+  },
+  {
+   "domaine": "google.com",
+   "nom": "Google LLC",
+   "lignes": [
+    "1600 Amphitheatre Pkwy",
+    "Mountain View",
+    "CA 94043",
+    "United States of America"
+   ],
+   "source": "https://policies.google.com/privacy/update"
+  },
+  {
+   "domaine": "id5.io",
+   "nom": "ID5 Technology Ltd.",
+   "lignes": [
+    "15 Bishopsgate",
+    "London",
+    "EC2N 3AR",
+    "United Kingdom"
+   ],
+   "source": "https://id5.io/platform-privacy-policy/"
+  },
+  {
+   "domaine": "ikea.com",
+   "nom": "IKEA Ibérica SAU",
+   "lignes": [
+    "Matapiñonera 9",
+    "28703 Madrid",
+    "España"
+   ],
+   "source": "https://www.ikea.com/es/es/customer-service/privacy-policy/"
+  },
+  {
+   "domaine": "indexexchange.com",
+   "nom": "Index Exchange, Inc.",
+   "lignes": [
+    "c/o Legal Army, S.L.",
+    "María de Molina, 60 4th",
+    "28006 Madrid",
+    "Spain"
+   ],
+   "source": "https://www.indexexchange.com/privacy/"
+  },
+  {
+   "domaine": "inside-lead.com",
+   "nom": "Inside Lead GmbH",
+   "lignes": [
+    "Hanauer Landstrasse 291 B",
+    "60314 Frankfurt",
+    "Deutschland"
+   ],
+   "source": "https://www.inside-lead.com/#datenschutz"
+  },
+  {
+   "domaine": "instagram.com",
+   "nom": "Instagram",
+   "lignes": [
+    "c/o Meta Platforms Ireland Limited",
+    "Merrion Road",
+    "Dublin 4",
+    "D04 X2K5",
+    "Ireland"
+   ],
+   "source": "https://privacycenter.instagram.com/policy"
+  },
+  {
+   "domaine": "kaspr.io",
+   "nom": "KASPR SAS",
+   "lignes": [
+    "38 Rue Dunois",
+    "75013 Paris",
+    "France"
+   ],
+   "source": "https://www.kaspr.io/privacy-policy"
+  },
+  {
+   "domaine": "linkedin.com",
+   "nom": "LinkedIn Ireland Unlimited Company",
+   "lignes": [
+    "Wilton Plaza",
+    "Wilton Place, Dublin 2",
+    "Ireland"
+   ],
+   "source": "https://www.linkedin.com/legal/privacy-policy"
+  },
+  {
+   "domaine": "marriott.com",
+   "nom": "Marriott International, Inc.",
+   "lignes": [
+    "c/o Luxury Reservations Limited",
+    "10 Earlsfort Terrace",
+    "Dublin D02 T380",
+    "Ireland"
+   ],
+   "source": "https://www.marriott.com/about/privacy.mi"
+  },
+  {
+   "domaine": "me.app",
+   "nom": "N.F.O software development Ltd.",
+   "lignes": [
+    "4 Arba Imaot St.",
+    "Ashdod 7773504",
+    "Israel"
+   ],
+   "source": "https://me.app/privacy-policy/"
+  },
+  {
+   "domaine": "media.net",
+   "nom": "Media.Net Advertising FZ-LLC",
+   "lignes": [
+    "2701 Aurora Tower",
+    "Dubai Media City",
+    "Dubai 215028",
+    "United Arab Emirates"
+   ],
+   "source": "https://www.media.net/privacy-policy"
+  },
+  {
+   "domaine": "mediainformationsystems.de",
+   "nom": "Media Information Systems Deutschland GmbH",
+   "lignes": [
+    "Fritz-Kneidl-Str. 5a",
+    "82031 Grünwald",
+    "Deutschland"
+   ],
+   "source": "https://mediainformationsystems.de/datenschutz.html"
+  },
+  {
+   "domaine": "microsoft.com",
+   "nom": "Microsoft Ireland Operations Ltd.",
+   "lignes": [
+    "One Microsoft Place",
+    "South County Business Park",
+    "Leopardstown",
+    "Dublin 18",
+    "Ireland"
+   ],
+   "source": "https://privacy.microsoft.com/privacystatement"
+  },
+  {
+   "domaine": "netflix.com",
+   "nom": "Netflix International B.V.",
+   "lignes": [
+    "Karperstraat 8-10",
+    "1075 KZ Amsterdam",
+    "The Netherlands"
+   ],
+   "source": "https://help.netflix.com/legal/privacy"
+  },
+  {
+   "domaine": "nextdoor.com",
+   "nom": "Nextdoor EMEA Limited",
+   "lignes": [
+    "Digital Depot",
+    "Thomas Street West",
+    "Dublin 8",
+    "Ireland"
+   ],
+   "source": "https://legal.nextdoor.com/us-privacy-policy-2021/"
+  },
+  {
+   "domaine": "nextroll.com",
+   "nom": "NextRoll Limited",
+   "lignes": [
+    "Level 6",
+    "1, Burlington Plaza",
+    "Burlington Road",
+    "Dublin 4",
+    "Ireland"
+   ],
+   "source": "https://www.nextroll.com/privacy"
+  },
+  {
+   "domaine": "nielsen.com",
+   "nom": "Nielsen",
+   "lignes": [
+    "14 Riverwalk, National Digital Park",
+    "Citywest Business Campus",
+    "Dublin 24",
+    "D24 XN32",
+    "Ireland"
+   ],
+   "source": "https://www.nielsen.com/legal/privacy-principles/website-privacy-statement/"
+  },
+  {
+   "domaine": "nike.com",
+   "nom": "Nike European Operations Netherlands B.V.",
+   "lignes": [
+    "Colosseum 1",
+    "1213NL Hilversum",
+    "The Netherlands"
+   ],
+   "source": "https://agreementservice.svs.nike.com/rest/agreement?agreementType=privacyPolicy&uxId=com.nike.commerce.nikedotcom.web&country=DE"
+  },
+  {
+   "domaine": "openai.com",
+   "nom": "OpenAI, L.L.C.",
+   "lignes": [
+    "3180 18th St",
+    "San Francisco, CA 94110",
+    "United States of America"
+   ],
+   "source": "https://openai.com/policies/privacy-policy"
+  },
+  {
+   "domaine": "openx.com",
+   "nom": "OpenX Software Ltd.",
+   "lignes": [
+    "Aleja 29 Listopada 20",
+    "31-401 Krakow",
+    "Poland"
+   ],
+   "source": "https://www.openx.com/legal/privacy-policy/"
+  },
+  {
+   "domaine": "outbrain.com",
+   "nom": "Outbrain UK Limited",
+   "lignes": [
+    "First Floor",
+    "Craven House",
+    "121 Kingsway",
+    "London",
+    "WC2B 6PA",
+    "United Kingdom"
+   ],
+   "source": "https://www.outbrain.com/privacy/user-policy/"
+  },
+  {
+   "domaine": "paypal.com",
+   "nom": "PayPal (Europe) S.à r.l. et Cie, S.C.A.",
+   "lignes": [
+    "22 – 24 Boulevard Royal",
+    "L-2449 Luxembourg",
+    "Luxembourg"
+   ],
+   "source": "https://www.paypal.com/webapps/mpp/ua/privacy-full"
+  },
+  {
+   "domaine": "pinterest.com",
+   "nom": "Pinterest Europe Ltd.",
+   "lignes": [
+    "Palmerston House",
+    "2nd Floor",
+    "Fenian Street",
+    "Dublin 2",
+    "Ireland"
+   ],
+   "source": "https://policy.pinterest.com/en/privacy-policy"
+  },
+  {
+   "domaine": "playstation.com",
+   "nom": "Sony Interactive Entertainment Europe Limited",
+   "lignes": [
+    "10 Great Marlborough Street",
+    "London",
+    "W1F 7LP",
+    "United Kingdom"
+   ],
+   "source": "https://www.playstation.com/legal/privacy-policy/"
+  },
+  {
+   "domaine": "post.at",
+   "nom": "Österreichische Post AG",
+   "lignes": [
+    "Postkundenservice",
+    "Bahnsteggasse 17-23",
+    "1210 Wien",
+    "Österreich"
+   ],
+   "source": "https://www.post.at/co/c/datenschutz"
+  },
+  {
+   "domaine": "pubmatic.com",
+   "nom": "PubMatic GmbH",
+   "lignes": [
+    "Barbara Strozzilaan 101",
+    "1083 HN Amsterdam",
+    "The Netherlands"
+   ],
+   "source": "https://pubmatic.com/legal/privacy-policy/"
+  },
+  {
+   "domaine": "rbinformationservices.de",
+   "nom": "RB Information Services",
+   "lignes": [
+    "Wiener Straße 79",
+    "60599 Frankfurt am Main",
+    "Deutschland"
+   ],
+   "source": "https://rbinformationservices.de/datenschutz.html"
+  },
+  {
+   "domaine": "revcontent.com",
+   "nom": "Revcontent, LLC",
+   "lignes": [
+    "1689 2nd Street",
+    "Sarasota FL 34236",
+    "United States of America"
+   ],
+   "source": "https://www.revcontent.com/policy/privacy-policy"
+  },
+  {
+   "domaine": "revealmobile.com",
+   "nom": "Reveal Mobile, Inc.",
+   "lignes": [
+    "c/o ePrivacy GmbH",
+    "Große Bleichen 21",
+    "20354 Hamburg",
+    "Germany"
+   ],
+   "source": "https://revealmobile.com/privacy/"
+  },
+  {
+   "domaine": "rocketreach.co",
+   "nom": "RocketReach",
+   "lignes": [
+    "144 N 7th St",
+    "PO #421",
+    "Brooklyn, NY 11211",
+    "United States of America"
+   ],
+   "source": "https://rocketreach.co/privacy"
+  },
+  {
+   "domaine": "roq.ad",
+   "nom": "Roq.ad GmbH",
+   "lignes": [
+    "c/o ePrivacy GmbH",
+    "Große Bleichen 21",
+    "20354 Hamburg",
+    "Germany"
+   ],
+   "source": "https://www.roq.ad/privacy-policy-roqad/"
+  },
+  {
+   "domaine": "samba.tv",
+   "nom": "Free Stream Media Corp.",
+   "lignes": [
+    "123 Townsend St",
+    "5th floor",
+    "San Francisco",
+    "CA 94107",
+    "United States of America"
+   ],
+   "source": "https://samba.tv/legal/privacy-policy/"
+  },
+  {
+   "domaine": "samsung.com",
+   "nom": "Samsung Electronics GmbH",
+   "lignes": [
+    "Samsung House",
+    "2000 Hillswood Drive",
+    "Chertsey, Surrey KT16 0RS",
+    "United Kingdom"
+   ],
+   "source": "https://images.samsung.com/is/content/samsung/assets/de/mobile/samsung_pay_de_pn.pdf"
+  },
+  {
+   "domaine": "saz.com",
+   "nom": "SAZ Services AG",
+   "lignes": [
+    "Davidstrasse 38",
+    "9000 St. Gallen",
+    "Schweiz"
+   ],
+   "source": "https://www.saz.com/de/datenschutz"
+  },
+  {
+   "domaine": "seamless.ai",
+   "nom": "Seamless.AI",
+   "lignes": [
+    "c/o IT Governance Europe",
+    "The Mill Enterprise Hub",
+    "Sagreenan",
+    "Drogheda",
+    "Co. Louth",
+    "A92 CD3D",
+    "Ireland"
+   ],
+   "source": "https://seamless.ai/policies/privacy-policy"
+  },
+  {
+   "domaine": "semasio.com",
+   "nom": "Semasio GmbH",
+   "lignes": [
+    "c/o WeWork",
+    "Hermannstraße 13",
+    "20095 Hamburg",
+    "Germany"
+   ],
+   "source": "https://www.semasio.com/privacy"
+  },
+  {
+   "domaine": "sharethrough.com",
+   "nom": "Sharethrough Inc.",
+   "lignes": [
+    "c/o Legal Army",
+    "C. de la Princesa, 31",
+    "Moncloa – Aravaca",
+    "28008 Madrid",
+    "Spain"
+   ],
+   "source": "https://privacy-center.sharethrough.com/en/consumer-privacy-notice/"
+  },
+  {
+   "domaine": "similarweb.com",
+   "nom": "SimilarWeb Ltd.",
+   "lignes": [
+    "Bentima House",
+    "Seventh Floor",
+    "168–172 Old St",
+    "London",
+    "EC1V 9BP",
+    "United Kingdom"
+   ],
+   "source": "https://www.similarweb.com/corp/legal/privacy-policy/"
+  },
+  {
+   "domaine": "sojern.com",
+   "nom": "Sojern, Inc.",
+   "lignes": [
+    "255 California Street",
+    "Suite 1000",
+    "San Francisco",
+    "CA 94111",
+    "United States of America"
+   ],
+   "source": "https://www.sojern.com/privacy/product-privacy-policy/"
+  },
+  {
+   "domaine": "sovrn.com",
+   "nom": "Sovrn Holdings, Inc.",
+   "lignes": [
+    "4th Floor Newland House",
+    "40 Berners Street",
+    "Fitzrovia, London",
+    "W1T 3NA",
+    "United Kingdom"
+   ],
+   "source": "https://www.sovrn.com/privacy-policy/#pills-1"
+  },
+  {
+   "domaine": "spotify.com",
+   "nom": "Spotify AB",
+   "lignes": [
+    "Birger Jarlsgatan 61",
+    "113 56 Stockholm",
+    "Sweden"
+   ],
+   "source": "https://www.spotify.com/legal/privacy-policy/"
+  },
+  {
+   "domaine": "teads.com",
+   "nom": "Teads France SA",
+   "lignes": [
+    "97 rue du Cherche midi",
+    "75006 Paris",
+    "France"
+   ],
+   "source": "https://privacy-policy.teads.com/privacy-policy/european-privacy-notice/"
+  },
+  {
+   "domaine": "telegram.org",
+   "nom": "Telegram UK Holdings Ltd.",
+   "lignes": [
+    "71–75 Shelton Street",
+    "Covent Garden",
+    "London",
+    "WC2H 9JQ",
+    "United Kingdom"
+   ],
+   "source": "https://telegram.org/privacy"
+  },
+  {
+   "domaine": "thetradedesk.com",
+   "nom": "The UK Trade Desk Ltd.",
+   "lignes": [
+    "10th Floor",
+    "1 Bartholomew Close",
+    "London",
+    "EC1A 7BL",
+    "United Kingdom"
+   ],
+   "source": "https://www.thetradedesk.com/legal/privacy"
+  },
+  {
+   "domaine": "tiktok.com",
+   "nom": "TikTok Technology Limited",
+   "lignes": [
+    "10 Earlsfort Terrace",
+    "Dublin",
+    "D02 T380",
+    "Ireland"
+   ],
+   "source": "https://www.tiktok.com/legal/page/eea/privacy-policy/en"
+  },
+  {
+   "domaine": "triplelift.com",
+   "nom": "TripleLift UK Limited",
+   "lignes": [
+    "48 Charlotte Street",
+    "2nd Floor",
+    "Fitzrovia, London",
+    "W1T 2NS",
+    "United Kingdom"
+   ],
+   "source": "https://triplelift.com/privacy/"
+  },
+  {
+   "domaine": "trusted-traffic.de",
+   "nom": "TT Online Marketing GmbH",
+   "lignes": [
+    "Josef-Göres-Platz 2",
+    "56068 Koblenz",
+    "Deutschland"
+   ],
+   "source": "https://trusted-traffic.de/datenschutz"
+  },
+  {
+   "domaine": "twitch.tv",
+   "nom": "Twitch UK Limited",
+   "lignes": [
+    "1 New Oxford Street",
+    "London",
+    "WC1A 1BA",
+    "United Kingdom"
+   ],
+   "source": "https://www.twitch.tv/p/legal/privacy-policy/"
+  },
+  {
+   "domaine": "uber.com",
+   "nom": "Uber Technologies Inc.",
+   "lignes": [
+    "Burgerweeshuispad 301",
+    "1076 HR Amsterdam",
+    "The Netherlands"
+   ],
+   "source": "https://www.uber.com/legal/en/document/?name=privacy-notice&country=germany&lang=en"
+  },
+  {
+   "domaine": "upwork.com",
+   "nom": "Upwork Global Inc.",
+   "lignes": [
+    "655 Montgomery Street Suite 490",
+    "DPT 17022",
+    "San Francisco, CA 94111-2676",
+    "United States of America"
+   ],
+   "source": "https://www.upwork.com/legal#privacy"
+  },
+  {
+   "domaine": "venntel.com",
+   "nom": "Venntel, Inc.",
+   "lignes": [
+    "2201 Cooperative Way",
+    "Suite 600",
+    "Herndon, VA 20171",
+    "United States of America"
+   ],
+   "source": "https://www.venntel.com/privacy-notice-eea"
+  },
+  {
+   "domaine": "vitalox.de",
+   "nom": "vitalox Informationssysteme GmbH",
+   "lignes": [
+    "Pfaffenweg 15",
+    "53227 Bonn",
+    "Deutschland"
+   ],
+   "source": "https://www.vitalox.de/impressum/"
+  },
+  {
+   "domaine": "whatsapp.com",
+   "nom": "WhatsApp Ireland Ltd.",
+   "lignes": [
+    "4 Grand Canal Square",
+    "Grand Canal Harbour",
+    "Dublin 2",
+    "Ireland"
+   ],
+   "source": "https://www.whatsapp.com/legal/#privacy-policy"
+  },
+  {
+   "domaine": "yieldmo.com",
+   "nom": "Yieldmo, Inc.",
+   "lignes": [
+    "218 West 18th St.",
+    "2nd Floor",
+    "New York",
+    "NY 10011",
+    "United States of America"
+   ],
+   "source": "https://www.yieldmo.com/privacy/"
+  },
+  {
+   "domaine": "zeotap.com",
+   "nom": "zeotap GmbH",
+   "lignes": [
+    "c/o ePrivacy GmbH",
+    "Große Bleichen 21",
+    "20354 Hamburg",
+    "Germany"
+   ],
+   "source": "https://zeotap.com/product-privacy-policy/"
+  },
+  {
+   "domaine": "ziffdavis.com",
+   "nom": "Ziff Davis, LLC",
+   "lignes": [
+    "114 Fifth Avenue",
+    "15th Floor",
+    "New York",
+    "NY 10011",
+    "United States of America"
+   ],
+   "source": "https://www.ziffdavis.com/privacy-policy"
+  },
+  {
+   "domaine": "zoominfo.com",
+   "nom": "Zoom Information, Inc.",
+   "lignes": [
+    "330 W Columbia Way",
+    "Floor 8, Vancouver",
+    "WA 98660",
+    "United States of America"
+   ],
+   "source": "https://www.zoominfo.com/about-zoominfo/privacy-policy"
+  }
+ ]
+}

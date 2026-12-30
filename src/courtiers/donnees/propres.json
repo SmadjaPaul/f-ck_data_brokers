@@ -1,0 +1,214 @@
+{
+ "source": "fuck_data_brokers, https://github.com/gary23w/f-ck_data_brokers",
+ "commit": "8d9061486d255e989f69d2dfbbecae710fe10d6e",
+ "licence": "MIT",
+ "auteur": "The fuck_data_brokers contributors",
+ "courtiers": [
+  {
+   "id": "eur-118000",
+   "nom": "118 000 (Pratique Media & Services)",
+   "site": "https://www.118000.fr",
+   "domaines": [
+    "118000.fr",
+    "groupe-pratique.com"
+   ],
+   "courriel": "privacy@groupe-pratique.com",
+   "formulaire": "https://www.118000.fr/contact.html",
+   "pays": [
+    "FR"
+   ],
+   "langue": "fr",
+   "genre": "people-search",
+   "source": "https://www.118000.fr/cgu.html",
+   "verifie": "2026-12-29"
+  },
+  {
+   "id": "eur-liveramp-france",
+   "nom": "LiveRamp France",
+   "site": "https://liveramp.fr",
+   "domaines": [
+    "liveramp.com",
+    "liveramp.fr"
+   ],
+   "courriel": "cil@liveramp.com",
+   "formulaire": "https://liveramp.fr/vos-donnees-personnelles-vos-droits/",
+   "pays": [
+    "AT",
+    "BE",
+    "BG",
+    "CY",
+    "CZ",
+    "DE",
+    "DK",
+    "EE",
+    "ES",
+    "FI",
+    "FR",
+    "GR",
+    "HR",
+    "HU",
+    "IE",
+    "IS",
+    "IT",
+    "LI",
+    "LT",
+    "LU",
+    "LV",
+    "MT",
+    "NL",
+    "NO",
+    "PL",
+    "PT",
+    "RO",
+    "SE",
+    "SI",
+    "SK"
+   ],
+   "langue": "fr",
+   "genre": "advertising",
+   "source": "https://liveramp.fr/politique-de-confidentialite-de-nos-produits-et-services-2/",
+   "verifie": "2026-12-29"
+  },
+  {
+   "id": "eur-numberly",
+   "nom": "Numberly",
+   "site": "https://numberly.com",
+   "domaines": [
+    "numberly.com"
+   ],
+   "courriel": "dpo@numberly.com",
+   "pays": [
+    "AT",
+    "BE",
+    "BG",
+    "CY",
+    "CZ",
+    "DE",
+    "DK",
+    "EE",
+    "ES",
+    "FI",
+    "FR",
+    "GR",
+    "HR",
+    "HU",
+    "IE",
+    "IS",
+    "IT",
+    "LI",
+    "LT",
+    "LU",
+    "LV",
+    "MT",
+    "NL",
+    "NO",
+    "PL",
+    "PT",
+    "RO",
+    "SE",
+    "SI",
+    "SK"
+   ],
+   "langue": "fr",
+   "genre": "marketing",
+   "source": "https://numberly.com/fr/charte-protection-donnees-vie-privee/",
+   "verifie": "2026-12-29"
+  },
+  {
+   "id": "eur-pappers",
+   "nom": "Pappers",
+   "site": "https://www.pappers.fr",
+   "domaines": [
+    "pappers.fr"
+   ],
+   "courriel": "contact@pappers.fr",
+   "formulaire": "https://www.pappers.fr/reclamation",
+   "pays": [
+    "FR"
+   ],
+   "langue": "fr",
+   "genre": "public-records",
+   "source": "https://www.pappers.fr/protection-des-donnees",
+   "verifie": "2026-12-29"
+  },
+  {
+   "id": "eur-societe-com",
+   "nom": "Societe.com",
+   "site": "https://www.societe.com",
+   "domaines": [
+    "societe.com"
+   ],
+   "courriel": "dpo@societe.com",
+   "pays": [
+    "FR"
+   ],
+   "langue": "fr",
+   "genre": "public-records",
+   "source": "https://www.societe.com/pages/politique-de-protection-des-donnees-personnelles.html",
+   "verifie": "2026-12-29"
+  },
+  {
+   "id": "eur-solocal",
+   "nom": "Solocal (PagesJaunes)",
+   "site": "https://www.solocal.com",
+   "domaines": [
+    "solocal.com"
+   ],
+   "courriel": "dpo@solocal.com",
+   "formulaire": "https://www.solocal.com/protection-de-la-vie-privee",
+   "pays": [
+    "FR"
+   ],
+   "langue": "fr",
+   "genre": "people-search",
+   "source": "https://www.solocal.com/protection-de-la-vie-privee",
+   "verifie": "2026-12-29"
+  },
+  {
+   "id": "eur-temelio",
+   "nom": "Temelio (LeadPlace)",
+   "site": "https://www.temelio.com",
+   "domaines": [
+    "temelio.com"
+   ],
+   "courriel": "dpo@temelio.com",
+   "formulaire": "https://www.temelio.com/opt-out",
+   "pays": [
+    "AT",
+    "BE",
+    "BG",
+    "CY",
+    "CZ",
+    "DE",
+    "DK",
+    "EE",
+    "ES",
+    "FI",
+    "FR",
+    "GR",
+    "HR",
+    "HU",
+    "IE",
+    "IS",
+    "IT",
+    "LI",
+    "LT",
+    "LU",
+    "LV",
+    "MT",
+    "NL",
+    "NO",
+    "PL",
+    "PT",
+    "RO",
+    "SE",
+    "SI",
+    "SK"
+   ],
+   "langue": "fr",
+   "genre": "marketing",
+   "source": "https://www.temelio.com/opt-out",
+   "verifie": "2026-12-29"
+  }
+ ]
+}
