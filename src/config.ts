@@ -45,7 +45,7 @@ const Schema = z.object({
   PLAFOND_GLOBAL: entier(200, 1, 10_000),
   PLANIFICATEUR: z.enum(['0', '1']).default('1').transform((v) => v === '1'),
 
-  /** « smtp:courrier.example.org,oidc:annuaire.example.org ». Réservé à qui administre. */
+  /** « smtp:courrier.example.org,imap:courrier.example.org ». Réservé à qui administre. */
   HOTES_INTERNES_AUTORISES: liste,
   /** Le certificat (PEM) lui-même ; CA_PRIVEE_FICHIER pour donner son chemin. */
   CA_PRIVEE: z.string().optional(),

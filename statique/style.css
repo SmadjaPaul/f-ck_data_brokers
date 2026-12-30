@@ -58,3 +58,4 @@ fieldset { margin: 1rem 0; border: 1px solid var(--trait); border-radius: .6rem;
 .conseil { padding: .5rem .75rem; background: var(--fond-bien); border-radius: .6rem; }
 ol { padding-left: 1.4rem; } ol li { margin: .35rem 0; }
 [hidden] { display: none; }
+form { margin: 0; } .cartes details { margin: 0; } .cartes details[open] { padding-bottom: .25rem; }

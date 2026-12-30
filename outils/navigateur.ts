@@ -113,6 +113,7 @@ try {
   await invitee.page.click('[data-geste=creer]');
   await invitee.page.waitForURL(cles.url + '/');
   exiger((await invitee.page.content()).includes('Camille Exemple'), 'invitation utilisée');
+  for (const p of [chef.page, invitee.page]) await p.waitForLoadState();
   await cles.fermer();
 
   // 2. Annuaire, puis le parcours complet avec de faux envois.
@@ -172,6 +173,18 @@ try {
   await photographier(page, s.url, '14-plus', '/plus');
   await photographier(page, s.url, '15-reglages', '/reglages');
   await photographier(page, s.url, '16-agents', '/agents');
+  const { Suivi } = await import('../src/suivi/suivi.js');
+  const suivi = new Suivi(s.b.base, id, { genre: 'personne' }, () => s.b.temps.t);
+  const trace = await suivi.radar.ajouter({ titre: 'Ma fiche dans un vieil annuaire', lien: 'https://annuaire.example/camille', detail: 'adresse postale et téléphone' });
+  await photographier(page, s.url, '20-trace-a-trier', `/traces/${trace.id}`);
+  await suivi.radar.trier(trace.id, 'moi');
+  await suivi.radar.decider(trace.id, 'demander');
+  for (const service of ['Forum exemple', 'Boutique exemple', 'Banque exemple']) await suivi.fils.declarer({ service, identifiant: 'adresse principale' });
+  await photographier(page, s.url, '21-traces', '/traces');
+  await photographier(page, s.url, '22-trace-lettre', `/traces/${trace.id}`);
+  await photographier(page, s.url, '23-bouclier', '/bouclier');
+  await photographier(page, s.url, '24-comptes', '/fils');
+  await photographier(page, s.url, '25-dossier', `/demandes/${demandes[1]!.id}/dossier`);
   await s.b.base.insertInto('reglages').values({ compte_id: id, cle: 'revue', valeur: 'true' }).execute();
   await s.b.base.updateTable('lettres').set({ etat: 'confirmee' }).where('demande_id', '=', demandes[4]!.id).execute();
   await photographier(page, s.url, '17-revue', '/revue');

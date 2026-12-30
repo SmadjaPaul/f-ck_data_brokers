@@ -71,7 +71,7 @@ OIDC_GROUPES=famille            # « * » : tout compte de l'annuaire
 OIDC_GROUPES_ADMIN=admins
 ```
 
-Un annuaire sur votre réseau privé doit être autorisé : `HOTES_INTERNES_AUTORISES=oidc:connexion.example.org`.
+Retirer quelqu'un des groupes bloque sa prochaine connexion, mais pas ses agents ni ses lettres déjà confirmées : suspendez aussi son compte, page « Administration ».
 
 ## Kubernetes
 
@@ -167,6 +167,10 @@ docker compose run --rm --no-deps --entrypoint sh app -c 'echo 1000000000 > /dat
 2. `git pull && docker compose up -d --build`, ou changez l'étiquette de l'image puis `docker compose up -d --no-build`. Sur Kubernetes : `newTag`, puis `kubectl apply -k`.
 
 La base se met à niveau au démarrage. Il n'y a pas de retour en arrière : pour revenir à l'ancienne version, restaurez la sauvegarde.
+
+## Ce qui sort du service
+
+Le courrier (SMTP, IMAP), l'annuaire s'il y en a un, et une fois par jour au plus la liste publique des fuites de Have I Been Pwned, quand quelqu'un a déclaré un compte en ligne. Rien sur la personne n'y est envoyé.
 
 ## Agents personnels
 

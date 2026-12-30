@@ -10,6 +10,8 @@ agent ─── mcp ────┘                            └──── r
 - `coeur/file.ts` : l'envoi. L'intention est validée en base avant tout contact avec le serveur, dans la même transaction que le plafond. Après un arrêt brutal, une lettre en cours passe « à vérifier ».
 - `coeur/cycle.ts` : ce qu'une réponse change.
 - Le repère (`/data/repere`) compte les envois hors de la base : une base restaurée depuis une copie plus ancienne met tous les envois en pause jusqu'à une relecture.
+- `assemblage.ts` : le seul fichier qui relie les modules entre eux.
+- `suivi/` : traces, gestes de protection et comptes en ligne. `connecteurs/reseau.ts` : toute connexion vers un serveur choisi par une personne.
 - SQLite par défaut, PostgreSQL en option, les mêmes migrations. **Une seule copie du service.**
 
 ## Pile, vérifiée le 30 décembre 2026 sur le registre npm
