@@ -126,4 +126,10 @@ export const migrations: Record<string, Migration> = {
         .execute();
     },
   },
+  /** Boîte commune : les courriers qu'on ne sait donner à personne sont seulement comptés. */
+  '002_courrier': {
+    async up(db: Kysely<unknown>) {
+      await db.schema.createTable('non_rattaches').addColumn('id', 'text', (c) => c.primaryKey()).addColumn('recu', 'bigint', (c) => c.notNull()).execute();
+    },
+  },
 };
