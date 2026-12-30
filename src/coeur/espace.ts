@@ -238,9 +238,15 @@ export class Espace {
     });
   }
 
+  /** Les réponses ne se lisent plus depuis plus d'un jour. */
+  async boiteSourde(): Promise<boolean> {
+    return await this.o.transport.sourde?.(this.compteId, this.o.horloge()) ?? false;
+  }
   /** Les demandes sans réponse après un mois : une relance est préparée, à confirmer comme le reste. */
   async preparerRelances(): Promise<number> {
     this.preparer();
+    // La lettre dirait « je n'ai pas reçu de réponse » alors que nous ne lisons plus la boîte.
+    if (await this.boiteSourde()) return 0;
     let faites = 0;
     for (const demande of await this.demandes()) {
       if (demande.etat !== 'envoyee' && demande.etat !== 'recue') continue;

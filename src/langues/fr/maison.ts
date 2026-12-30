@@ -6,6 +6,8 @@ export const maison = {
   titre: 'Maison',
   attrapes: (n: number, total: number) => `${n > 1 ? 'attrapés' : 'attrapé'} sur ${total}`,
   enPause: 'Les envois sont en pause.',
+  sourde: 'Votre boîte ne se lit plus : des réponses attendent peut-être. Reliez-la de nouveau.',
+  sourdeCommune: 'La boîte commune ne se lit plus : des réponses attendent peut-être. Prévenez la personne qui tient ce service. Aucune relance n’est préparée d’ici là.',
   conseils: [
     'Un mot de passe différent par site : un gestionnaire de mots de passe s’en souvient pour vous.',
     'Activez la double vérification sur votre boîte mail : c’est la clé de tout le reste.',

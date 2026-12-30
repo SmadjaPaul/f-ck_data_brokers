@@ -32,7 +32,7 @@ async function branche(env: Record<string, string> = {}) {
     await toutConfirmer(espace);
     // Parties, sans passer par le serveur.
     await m.base.updateTable('lettres').set({ etat: 'partie' }).where('compte_id', '=', id).execute();
-    await m.base.updateTable('demandes').set({ etat: 'envoyee' }).where('compte_id', '=', id).execute();
+    await m.base.updateTable('demandes').set({ etat: 'envoyee', envoyee: m.temps.t }).where('compte_id', '=', id).execute();
     lances.push(id);
     const [lettre] = await espace.lettres();
     const [demande] = await espace.demandes();
@@ -119,5 +119,21 @@ describe('boîte commune', () => {
     // Aucun contenu gardé.
     expect(Object.keys((await b.m.base.selectFrom('non_rattaches').selectAll().executeTakeFirstOrThrow())).sort()).toEqual(['id', 'recu']);
     expect((await b.releve()).lus).toBe(0);
+  });
+  it('boîte en panne : la personne le sait et aucune relance ne part à tort ; tout reprend avec la lecture', async () => {
+    const b = await branche(env);
+    const { espace } = await b.personne('a');
+    const panne = () => b.releve({ ouvrirBoite: () => Promise.reject(new Error('muette')) });
+    b.m.temps.t += 40 * 86_400;
+    await panne();
+    // Une coupure courte n'inquiète personne.
+    expect(await espace.boiteSourde()).toBe(false);
+    b.m.temps.t += 2 * 86_400;
+    await panne();
+    expect(await espace.boiteSourde()).toBe(true);
+    expect(await espace.preparerRelances()).toBe(0);
+    await b.releve();
+    expect(await espace.boiteSourde()).toBe(false);
+    expect(await espace.preparerRelances()).toBe(1);
   });
 });
