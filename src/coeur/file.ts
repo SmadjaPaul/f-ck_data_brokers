@@ -12,8 +12,9 @@ export class Repere {
   constructor(private readonly chemin: string) {}
   lire(): number | null {
     try {
-      const n = Number(readFileSync(this.chemin, 'utf8'));
-      return Number.isSafeInteger(n) ? n : null;
+      const lu = readFileSync(this.chemin, 'utf8').trim();
+      // Un fichier vide ou abîmé n'est pas un zéro : ce serait croire que rien n'est jamais parti.
+      return /^\d{1,15}$/.test(lu) ? Number(lu) : null;
     } catch (e) {
       if ((e as NodeJS.ErrnoException).code === 'ENOENT') return null;
       throw e;
@@ -26,7 +27,8 @@ export class Repere {
   }
 }
 
-export interface OutilsFile { base: Base; transport: Transport; horloge: Horloge; repere: Repere; plafond: number; plafondGlobal: number; souci?: (e: unknown) => void }
+/** `presence` : voir PRESENCE dans identite/jetons.ts. */
+export interface OutilsFile { base: Base; transport: Transport; horloge: Horloge; repere: Repere; plafond: number; plafondGlobal: number; presence?: number | undefined; souci?: (e: unknown) => void }
 
 /**
  * La file d'envoi. Règle : l'intention est écrite et validée en base AVANT tout contact avec le serveur, le résultat après.
@@ -60,15 +62,15 @@ export class File {
     return ancienne;
   }
 
-  /** Envoie ce qui est confirmé, chacun son tour pour que personne n'occupe toute la file. Rend le nombre de lettres traitées. */
-  async vider(max = 20): Promise<number> {
+  /** Envoie ce qui est confirmé, chacun son tour pour que personne n'occupe toute la file. Rend le nombre de lettres traitées. `arreter` est demandé entre deux lettres. */
+  async vider(max = 20, arreter: () => boolean = () => false): Promise<number> {
     if (this.occupe) return 0;
     this.occupe = true;
     try {
       let faites = 0;
       const servis = new Map<string, number>();
       const passees = new Set<string>();
-      while (faites < max) {
+      while (faites < max && !arreter()) {
         const pretes = await this.o.base.selectFrom('lettres').select(['id', 'compte_id']).where('etat', '=', 'confirmee').where('pas_avant', '<=', this.o.horloge()).orderBy('confirmee').orderBy('id').execute();
         const suivante = pretes.filter((l) => !passees.has(l.id)).sort((a, b) => (servis.get(a.compte_id) ?? 0) - (servis.get(b.compte_id) ?? 0))[0];
         if (!suivante) break;
@@ -114,22 +116,26 @@ export class File {
       const { valeur } = await t.updateTable('globaux').set({ valeur: sql<string>`valeur` }).where('cle', '=', 'envois').returning('valeur').executeTakeFirstOrThrow();
       const lettre = await t.selectFrom('lettres').selectAll().where('id', '=', id).executeTakeFirst();
       if (!lettre || lettre.etat !== 'confirmee') return null;
-      const compte = await t.updateTable('comptes').set((e) => ({ verrou: e('verrou', '+', 1) })).where('id', '=', lettre.compte_id).returning('etat').executeTakeFirst();
+      const compte = await t.updateTable('comptes').set((e) => ({ verrou: e('verrou', '+', 1) })).where('id', '=', lettre.compte_id).returning(['etat', 'vu']).executeTakeFirst();
       if (compte?.etat !== 'actif') return null;
+      if (this.o.presence !== undefined && compte.vu + this.o.presence <= this.o.horloge()) return null;
       const reglages = new Map((await t.selectFrom('reglages').select(['cle', 'valeur']).where('compte_id', '=', lettre.compte_id).where('cle', 'in', ['pause', 'revue', 'plafond']).execute()).map((r) => [r.cle, JSON.parse(r.valeur) as unknown]));
       if (reglages.get('pause') === true || reglages.get('revue') === true) return null;
       const intacte = identite && lettre.empreinte_confirmee === empreinte(lettre) && lettre.expediteur === identite.expediteur && lettre.reponse_a === identite.reponseA;
       if (!intacte) {
-        await t.updateTable('lettres').set({ etat: 'a_confirmer', empreinte_confirmee: null, confirmee: null }).where('id', '=', id).execute();
+        await t.updateTable('lettres').set({ etat: 'a_confirmer', empreinte_confirmee: null, confirmee: null }).where('id', '=', id).where('etat', '=', 'confirmee').execute();
         return null;
       }
       const maintenant = this.o.horloge();
       const recents = await t.selectFrom('lettres').select('compte_id').where('debut', '>', maintenant - JOUR).execute();
       const plafond = Math.min(Number(reglages.get('plafond') ?? this.o.plafond), this.o.plafond);
       if (recents.length >= this.o.plafondGlobal || recents.filter((r) => r.compte_id === lettre.compte_id).length >= plafond) return null;
+      // Sur PostgreSQL, la lettre a pu être écartée ou réécrite depuis sa lecture : l'accord doit tenir encore ici.
+      const prise = await t.updateTable('lettres').set({ etat: 'en_cours', debut: maintenant, fin: null, erreur: '' })
+        .where('id', '=', id).where('etat', '=', 'confirmee').where('empreinte_confirmee', '=', lettre.empreinte_confirmee).executeTakeFirst();
+      if (!Number(prise.numUpdatedRows)) return null;
       const numero = Number(valeur) + 1;
       await t.updateTable('globaux').set({ valeur: String(numero) }).where('cle', '=', 'envois').execute();
-      await t.updateTable('lettres').set({ etat: 'en_cours', debut: maintenant, fin: null, erreur: '' }).where('id', '=', id).execute();
       return { lettre: { ...lettre, etat: 'en_cours' as const, debut: maintenant }, numero };
     });
   }

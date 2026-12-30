@@ -24,7 +24,7 @@ export function creerPlanificateur(o: OutilsTaches) {
     }
   }
   const passes: Record<Tache, () => Promise<unknown>> = {
-    envoi: () => o.file.vider(),
+    envoi: () => o.file.vider(undefined, () => arrete),
     releve: () => o.relever(o.outils, (e) => o.souci('releve', e)),
     relances: () => pourChacun('relances', (espace) => espace.preparerRelances()),
   };
