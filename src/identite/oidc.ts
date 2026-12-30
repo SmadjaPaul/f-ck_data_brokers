@@ -4,6 +4,7 @@ import type { Base } from '../base/ouvrir.js';
 import type { Compte } from '../base/schema.js';
 import { hacher } from '../coeur/empreinte.js';
 import type { Config } from '../config.js';
+import { ligne } from '../lettres/commun.js';
 
 const Decouverte = z.object({ userinfo_endpoint: z.string().optional(), scopes_supported: z.array(z.string()).optional() });
 const Revendications = z.object({
@@ -67,7 +68,8 @@ export async function oidc(config: Config, base: Base, exclure: (adresse: string
           if (complet) await exclure(email);
           return null;
         }
-        const nom = (tout.name ?? tout.preferred_username ?? 'Sans nom').replace(/[\p{Cc}\p{Cf}]+/gu, ' ').slice(0, 80);
+        // Un annuaire peut donner un nom vide.
+        const nom = [tout.name, tout.preferred_username].map((n) => ligne(n ?? '').slice(0, 80)).find(Boolean) ?? 'Sans nom';
         entrants.set(email, { nom, courriel: (tout.email ?? '').slice(0, 320), role: admin ? 'admin' : 'personne' });
         return { id: jeton.sub, sub: jeton.sub, email, emailVerified: false, name: nom };
       },

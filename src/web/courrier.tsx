@@ -11,6 +11,9 @@ async function nomDe(v: Visite, l: Lettre): Promise<string> {
   return v.d.outils.catalogue.trouver(d.courtier)?.nom ?? d.courtier;
 }
 
+/** Une lettre partie de l'adresse commune ne laisse rien dans la boîte de la personne. */
+const commune = (v: Visite): boolean => v.d.config.TRANSPORT === 'expediteur_unique';
+
 /** Tout ce que la personne confirme : les cinq champs scellés, tels quels. */
 const Texte = ({ t, l, ouvert }: { t: Textes['courrier']; l: Lettre; ouvert: boolean }) => (
   <>
@@ -97,7 +100,7 @@ const verifier: Page = {
       corps: (
         <>
           <h1>{t.aVerifierTitre}</h1>
-          {doutes.length ? <><p>{t.cherchez}</p><ul class="cartes">{cartes}</ul></> : <p class="calme">{t.aucunDoute}</p>}
+          {doutes.length ? <><p>{commune(v) ? t.cherchezCommune : t.cherchez}</p><ul class="cartes">{cartes}</ul></> : <p class="calme">{t.aucunDoute}</p>}
         </>
       ),
     };
@@ -129,7 +132,7 @@ const revue: Page = {
           <h1>{t.apresRestauration}</h1>
           {!aFaire ? <p class="calme">{t.rienARelire}</p> : (
             <>
-              <p>{t.ancienne}</p>
+              <p>{commune(v) ? t.ancienneCommune : t.ancienne}</p>
               <ul class="cartes">{cartes}</ul>
               <Geste action="/revue/finir" csrf={csrfDe(v)}><button class="large">{t.reprendre}</button></Geste>
             </>

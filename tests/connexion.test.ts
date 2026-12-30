@@ -30,6 +30,13 @@ describe('annuaire OIDC, de bout en bout', () => {
     expect(autre.id).not.toBe(meme.id);
     expect((await comptes()).map((c) => c.id).sort()).toEqual([meme.id, autre.id].sort());
   });
+  it('un annuaire qui ne donne pas de nom, ou un nom vide : la personne garde un nom lisible', async () => {
+    for (const [i, name] of ['', '  ', '\u200b'].entries()) {
+      const { vers } = await b.entrer({ sub: `vide${i}`, name });
+      expect(vers).toBe(`${b.config.URL_PUBLIQUE}/`);
+    }
+    for (const c of await comptes()) expect(c.nom.trim()).not.toBe('');
+  });
   it('sans le bon groupe : ni compte, ni session ; le groupe est revu à chaque fois', async () => {
     const avant = (await comptes()).length;
     for (const groups of [[], ['voisins']]) {

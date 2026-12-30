@@ -61,7 +61,8 @@ describe.each(Object.keys(LANGUES) as Langue[])('en %s', (langue) => {
         expect(r.status, chemin).toBe(attendu);
         expect(r.headers.get('content-security-policy'), chemin).toMatch(/default-src 'none'.*frame-ancestors 'none'/);
         expect(r.headers.get('content-security-policy'), chemin).not.toContain('script-src');
-        expect(r.headers.get('cache-control')).toBe('no-store');
+        // Rien n'est gardé, et aucun intermédiaire ne réécrit la page : une adresse masquée ne serait plus celle qu'on confirme.
+        expect(r.headers.get('cache-control')!.split(', ').sort()).toEqual(['no-store', 'no-transform']);
         expect(r.headers.get('referrer-policy')).toBe('same-origin');
         expect(r.headers.get('x-content-type-options')).toBe('nosniff');
         const texte = await r.text();
@@ -217,6 +218,21 @@ describe.each(Object.keys(LANGUES) as Langue[])('en %s', (langue) => {
       expect((await n.envoyer('/messagerie', { adresse: 'a@example.org', motDePasse: 'x' })).status).toBe(404);
       expect(await n.lire('/plus')).not.toContain('/messagerie');
       await seul.fermer();
+    });
+    it('un doute sur un envoi : chacun cherche là où la lettre serait', async () => {
+      for (const mode of ['boite_personnelle', 'expediteur_unique']) {
+        const m = await banc({ TRANSPORT: mode, MANDATAIRE: 'Maison Exemple', EXPEDITEUR: 'service@example.org', SMTP_HOTE: 'smtp.example.org', SMTP_UTILISATEUR: 'u', SMTP_MOT_DE_PASSE: 'p' });
+        m.navigateurs.langue = langue;
+        const { n, id } = await m.entrer({ sub: 'a' });
+        await n.faire('/profil', { nom: 'Ana Exemple', courriels: 'ana@example.org', pays: 'FR', ville: '', codePostal: '' });
+        await m.messagerie.relier(id, {} as never);
+        await n.faire('/demandes/preparer', { societe: [S(0)] });
+        await m.base.updateTable('lettres').set({ etat: 'a_verifier' }).execute();
+        await m.base.insertInto('reglages').values({ compte_id: id, cle: 'revue', valeur: 'true' }).execute();
+        // Personne ne retrouve dans ses « envoyés » une lettre partie de l'adresse commune.
+        for (const chemin of ['/verifier', '/revue']) expect(/«\senvoyés\s»|“Sent” folder/.test(await n.lire(chemin)), `${mode} ${chemin}`).toBe(mode === 'boite_personnelle');
+        await m.fermer();
+      }
     });
     it('le port interne ne dit rien de personne', async () => {
       const i = b.application.interne;
