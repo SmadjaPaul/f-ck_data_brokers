@@ -181,7 +181,14 @@ describe('outils', () => {
     const mcp = creerMcp({ espacePour: () => casse, suiviPour: () => casse as unknown as Suivi, fuites: fausseSource, verifierJeton: async (j) => PORTEURS[j] ?? null, url: URL_SERVICE, version: '0', signaler: (e) => signales.push(e) });
     const texte = await (await mcp(requete(rpc('tools/call', { name: 'etat', arguments: {} }), 'a-lit'))).text();
     expect(texte).not.toContain('mot de passe');
+    expect(JSON.parse(texte)).toMatchObject({ result: { isError: true, content: [{ type: 'text' }] } });
     expect(signales).toHaveLength(1);
+  });
+  it('l’adresse de la page est la même avec ou sans barres à la fin', async () => {
+    const s = await scene();
+    const mcp = creerMcp({ espacePour: (id, acteur) => s.comme(id, acteur), suiviPour: (id, acteur) => new Suivi(s.base, id, acteur, () => s.temps.t), fuites: fausseSource, verifierJeton: async (j) => PORTEURS[j] ?? null, url: `${URL_SERVICE}//`, version: '0' });
+    const texte = await (await mcp(requete(rpc('tools/call', { name: 'etat', arguments: {} }), 'a-lit'))).text();
+    expect(texte).toContain(`${URL_SERVICE}/envois`);
   });
 });
 
@@ -215,6 +222,57 @@ describe('transport', () => {
     s.temps.t += 60;
     expect(await statut('a-lit')).toBe(200);
   });
+  it('chaque refus est une erreur JSON-RPC, avec l’en-tête qui aide', async () => {
+    const s = await scene(undefined, 100);
+    const cas: [Request, number, string?][] = [
+      [requete(rpc('tools/list'), 'a-lit', { origin: 'https://ailleurs.example' }), 403], [requete(rpc('tools/list'), null), 401, 'www-authenticate'], [requete(null, 'a-lit', {}, 'GET'), 405, 'allow'],
+      ...['{', 'null', '3', '"x"', '[]'].map((c): [Request, number] => [requete(c, 'a-lit'), 400]),
+      [requete(rpc('events/stream'), 'a-lit'), 404], [requete('x'.repeat(100_000), 'a-lit'), 413],
+    ];
+    const codes = new Set<number>();
+    for (const [r, statut, entete] of cas) {
+      const recu = await s.mcp(r);
+      expect(recu.status).toBe(statut);
+      const corps = (await recu.json()) as { jsonrpc: string; id: null; error: { code: number; message: string } };
+      expect(corps).toMatchObject({ jsonrpc: '2.0', id: null });
+      expect(corps.error.code).toBeLessThan(0);
+      expect(corps.error.message).not.toBe('');
+      if (statut === 400) codes.add(corps.error.code);
+      if (entete) expect(recu.headers.get(entete)).not.toBeNull();
+    }
+    expect(codes).toEqual(new Set([-32700, -32600])); // illisible, ou pas une requête : les codes du protocole
+  });
+  it('seul « Bearer <jeton> », seul sur sa ligne, est lu', async () => {
+    const s = await scene();
+    const statut = async (authorization: string) => (await s.mcp(requete(rpc('tools/list'), null, { authorization }))).status;
+    for (const bon of ['Bearer a-lit', 'bearer   a-lit ']) expect(await statut(bon), bon).toBe(200);
+    for (const mauvais of ['XBearer a-lit', 'Basic a-lit', 'Bearer a-lit autre', 'Bearer a-lit,x', 'Bearer']) expect(await statut(mauvais), mauvais).toBe(401);
+  });
+  it('la limite dure toute la minute, et dit quand revenir', async () => {
+    const s = await scene(undefined, 1);
+    s.temps.t -= s.temps.t % 60;
+    await s.mcp(requete(rpc('tools/list'), 'a-lit'));
+    s.temps.t += 59;
+    const r = await s.mcp(requete(rpc('tools/list'), 'a-lit'));
+    expect(r.status).toBe(429);
+    expect(Number(r.headers.get('retry-after'))).toBeGreaterThan(0);
+  });
+  it('une panne avant l’outil : 500 sans détail, et signalée', async () => {
+    const signales: unknown[] = [];
+    const mcp = creerMcp({ espacePour: () => ({}) as Espace, suiviPour: () => ({}) as Suivi, fuites: fausseSource, verifierJeton: async () => { throw new Error('mot de passe de la base'); }, url: URL_SERVICE, version: '0', signaler: (e) => signales.push(e) });
+    const r = await mcp(requete(rpc('tools/list'), 'a-lit'));
+    expect(r.status).toBe(500);
+    const texte = await r.text();
+    expect(texte).not.toContain('mot de passe');
+    expect((JSON.parse(texte) as { error: { code: number } }).error.code).toBeLessThan(0);
+    expect(signales).toHaveLength(1);
+  });
+  it('se présente, sans promettre de changements de la liste des outils', async () => {
+    const s = await scene();
+    const debut = await lancer(s, 'a-lit', rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } }));
+    expect(debut.result).toMatchObject({ serverInfo: { version: '0' }, capabilities: { tools: { listChanged: false } } });
+  });
+
   it('parle aussi le protocole sans poignée de main (2026-07-28)', async () => {
     const s = await scene();
     const version = '2026-07-28';
@@ -224,5 +282,7 @@ describe('transport', () => {
     expect(liste.result!.tools!.map((t) => t.name)).toEqual(OUTILS.filter((o) => o.niveau === 'lire').map((o) => o.nom));
     const appel = await lancer(s, 'a-lit', rpc('tools/call', { name: 'etat', arguments: {}, _meta }), entetes('tools/call', 'etat'));
     expect(appel.result!.content![0]!.text).toContain(URL_SERVICE);
+    const tout = await lancer(s, 'a-prepare', rpc('tools/list', { _meta }), entetes('tools/list'));
+    expect(tout.result!.tools!.map((t) => t.name)).toEqual(OUTILS.map((o) => o.nom));
   });
 });

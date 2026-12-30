@@ -18,7 +18,7 @@ L'ordre suit une question : que faut-il pour qu'une personne envoie une premièr
 | **4. Avant une 1.0** | Un essai réel : une boîte mail, un annuaire, deux sociétés | à faire |
 | | Interface en d'autres langues | à faire |
 | | OAuth intégré, pour les agents hébergés | à faire |
-| | Tests de mutation réguliers sur le cœur | à faire |
+| | Tests de mutation réguliers sur le cœur | fait |
 | **Plus tard** | Espace témoin, autres lois que le RGPD, fiches partagées | à décider |
 | **Conçu, pas construit** | [Renouvellement de mots de passe](renouvellement.md) | attend un accord explicite |
 

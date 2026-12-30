@@ -1,0 +1,18 @@
+{
+  "testRunner": "vitest",
+  "plugins": ["@stryker-mutator/vitest-runner"],
+  "mutate": [
+    "src/coeur/*.ts",
+    "src/transport/{coffre,smtp,releve,index}.ts",
+    "src/connecteurs/reseau.ts",
+    "src/identite/{jetons,invitations}.ts",
+    "src/mcp/index.ts",
+    "src/web/securite.ts",
+    "src/suivi/commun.ts"
+  ],
+  "mutator": { "excludedMutations": ["StringLiteral"] },
+  "concurrency": 4,
+  "reporters": ["clear-text", "progress", "json"],
+  "clearTextReporter": { "reportTests": false, "allowColor": false },
+  "cleanTempDir": "always"
+}
