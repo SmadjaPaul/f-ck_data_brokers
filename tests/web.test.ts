@@ -67,7 +67,7 @@ describe('chacun chez soi', () => {
   });
   it('sans session, rien', async () => {
     const n = b.navigateur();
-    for (const page of PAGES) expect((await n.aller(chez(page.chemin))).headers.get('location'), page.chemin).toBe('/bienvenue');
+    for (const page of PAGES) expect((await n.aller(chez(page.chemin))).headers.get('location'), page.chemin).toBe('/connexion');
     for (const action of ACTIONS) expect((await n.envoyer(chez(action.chemin), {}, { csrf: 'x' })).status, action.chemin).toBe(403);
     expect((await n.aller('/bienvenue')).status).toBe(200);
   });
@@ -205,7 +205,7 @@ describe('les gestes', () => {
     expect((await lister(b.base, () => b.temps.t, idA)).map((j) => j.id)).not.toContain(neuf.id);
   });
   it('expéditeur unique : pas de messagerie', async () => {
-    const seul = await banc({ TRANSPORT: 'expediteur_unique', EXPEDITEUR: 'service@example.org', SMTP_HOTE: 'smtp.example.org', SMTP_UTILISATEUR: 'u', SMTP_MOT_DE_PASSE: 'p' });
+    const seul = await banc({ TRANSPORT: 'expediteur_unique', MANDATAIRE: 'Maison Exemple', EXPEDITEUR: 'service@example.org', SMTP_HOTE: 'smtp.example.org', SMTP_UTILISATEUR: 'u', SMTP_MOT_DE_PASSE: 'p' });
     const { n } = await seul.entrer({ sub: 'a' });
     expect((await n.aller('/messagerie')).status).toBe(404);
     expect((await n.envoyer('/messagerie', { adresse: 'a@example.org', motDePasse: 'x' })).status).toBe(404);

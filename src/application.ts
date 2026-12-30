@@ -44,7 +44,7 @@ export async function creerApplication(p: Pieces) {
     journaliser(`erreur (${origine}) : ${e instanceof Error ? e.name : 'inconnue'} ${(e as NodeJS.ErrnoException | null)?.code ?? ''}`);
   };
 
-  const outils: Outils = { base, catalogue: p.catalogue, rediger: p.rediger, transport: p.transport, horloge, mandat: config.TRANSPORT === 'expediteur_unique', plafond: config.PLAFOND };
+  const outils: Outils = { base, catalogue: p.catalogue, rediger: p.rediger, transport: p.transport, horloge, mandat: config.TRANSPORT === 'expediteur_unique' ? config.MANDATAIRE : undefined, plafond: config.PLAFOND };
   mkdirSync(config.DONNEES, { recursive: true });
   const file = new File({ base, transport: p.transport, horloge, repere: new Repere(join(config.DONNEES, 'repere')), plafond: config.PLAFOND, plafondGlobal: config.PLAFOND_GLOBAL, presence: config.OIDC_EMETTEUR ? PRESENCE : undefined, souci: (e) => souci('envoi', e) });
   if (await file.reprendre()) journaliser('La base est plus ancienne que le dernier envoi : tous les envois attendent une relecture.');

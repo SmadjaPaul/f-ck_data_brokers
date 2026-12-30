@@ -25,8 +25,8 @@ function details(c: Contexte): string {
   ]);
 }
 
-const mandate = (c: Contexte): string | false => c.mandat === true &&
-  `This letter is written in my name, ${ligne(c.profil.nom)}, and at my request. It is sent from an address reserved for these requests: please use it only to reply to me and do not add it to your files.`;
+const mandate = (c: Contexte): string | false => !!c.mandat &&
+  `Authorisation. I, ${ligne(c.profil.nom)}, authorise ${ligne(c.mandat)} to exercise on my behalf, with ${ligne(c.courtier.nom)}, my rights of access, objection and erasure, and to receive your replies at this address. I gave this authorisation by approving this message; I can withdraw it at any time. This address is reserved for these requests: please use it only to reply and do not add it to your files.`;
 
 const letter = (c: Contexte, objet: string, ...blocks: (string | false)[]): Texte => ({
   objet,

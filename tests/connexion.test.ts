@@ -48,7 +48,7 @@ describe('annuaire OIDC, de bout en bout', () => {
     const chef = await b.entrer({ sub: 'chef', name: 'Cheffe', groups: ['chefs'] });
     const { n, id } = await b.entrer({ sub: 's4', name: 'Sam Exemple' });
     await chef.n.faire(`/admin/comptes/${id}/suspendre`);
-    expect((await n.aller('/')).headers.get('location')).toBe('/bienvenue');
+    expect((await n.aller('/')).headers.get('location')).toBe('/connexion');
     expect((await b.entrer({ sub: 's4', name: 'Sam Exemple' })).vers).not.toBe(`${b.config.URL_PUBLIQUE}/`);
     await chef.n.faire(`/admin/comptes/${id}/reactiver`);
     const retour = await b.entrer({ sub: 's4', name: 'Sam Exemple' });
@@ -84,6 +84,12 @@ describe('annuaire OIDC, de bout en bout', () => {
     await b.entrer({ sub: 's6', name: 'Max Exemple', groups: [] });
     await b.entrer({ sub: 's6', name: 'Max Exemple' });
     expect((await b.base.selectFrom('comptes').select('etat').where('id', '=', id).executeTakeFirstOrThrow()).etat).toBe('suspendu');
+  });
+  it('sans session : droit à l’annuaire, sans boucle ; un refus et une déconnexion s’arrêtent sur une page', async () => {
+    const n = b.navigateur();
+    expect((await n.aller('/')).headers.get('location')).toBe('/connexion');
+    expect(new URL((await n.aller('/connexion')).headers.get('location')!).origin).toBe(new URL(b.config.OIDC_EMETTEUR!).origin);
+    for (const arret of ['/bienvenue', '/refus']) expect((await n.aller(arret)).headers.get('location'), arret).toBeNull();
   });
   it('se déconnecter ferme la session, tout supprimer efface aussi l’identité', async () => {
     const { n } = await b.entrer({ sub: 's5', name: 'Lou Exemple' });

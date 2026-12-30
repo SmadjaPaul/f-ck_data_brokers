@@ -8,7 +8,7 @@ import { empreinte, nouvelId, nouvelleRef } from './empreinte.js';
 import type { Catalogue, Contexte, CourrierRecu, Courtier, GenreLettre, GenreReponse, Motif, Profil, Redacteur, Transport } from './types.js';
 
 export type Acteur = { genre: 'personne' } | { genre: 'agent'; nom: string; niveau: 'lire' | 'preparer' } | { genre: 'service' };
-export interface Outils { base: Base; catalogue: Catalogue; rediger: Redacteur; transport: Transport; horloge: Horloge; mandat: boolean; plafond: number }
+export interface Outils { base: Base; catalogue: Catalogue; rediger: Redacteur; transport: Transport; horloge: Horloge; mandat?: string | undefined; plafond: number }
 
 export const DELAI = 31 * JOUR;
 const VIVANTES = ['a_confirmer', 'confirmee', 'en_cours', 'a_verifier'] as const;

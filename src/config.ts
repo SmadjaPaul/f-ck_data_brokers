@@ -33,6 +33,8 @@ const Schema = z.object({
 
   TRANSPORT: z.enum(['boite_personnelle', 'expediteur_unique']).default('boite_personnelle'),
   EXPEDITEUR: z.email().optional(),
+  /** Qui tient l'adresse commune : son nom figure dans le mandat, au bas de chaque lettre. */
+  MANDATAIRE: z.string().trim().min(2).max(120).optional(),
   SMTP_HOTE: z.string().optional(),
   SMTP_PORT: entier(465, 1, 65535),
   SMTP_UTILISATEUR: z.string().optional(),
@@ -60,8 +62,8 @@ const Schema = z.object({
     if (!c.OIDC_CLIENT_ID || !c.OIDC_CLIENT_SECRET) souci('OIDC_CLIENT_ID et OIDC_CLIENT_SECRET manquent');
     if (!c.OIDC_GROUPES.length) souci('OIDC_GROUPES : dites quels groupes peuvent entrer (« * » pour tous)');
   }
-  if (c.TRANSPORT === 'expediteur_unique' && !(c.EXPEDITEUR && c.SMTP_HOTE && c.SMTP_UTILISATEUR && c.SMTP_MOT_DE_PASSE)) {
-    souci('TRANSPORT=expediteur_unique demande EXPEDITEUR, SMTP_HOTE, SMTP_UTILISATEUR et SMTP_MOT_DE_PASSE');
+  if (c.TRANSPORT === 'expediteur_unique' && !(c.EXPEDITEUR && c.MANDATAIRE && c.SMTP_HOTE && c.SMTP_UTILISATEUR && c.SMTP_MOT_DE_PASSE)) {
+    souci('TRANSPORT=expediteur_unique demande EXPEDITEUR, MANDATAIRE, SMTP_HOTE, SMTP_UTILISATEUR et SMTP_MOT_DE_PASSE');
   }
 });
 
