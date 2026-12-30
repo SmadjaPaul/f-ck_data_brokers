@@ -22,12 +22,13 @@ export class FausseMessagerie {
 
 export async function banc(env: Record<string, string> = {}, pieces: Partial<Pieces> = {}) {
   const annuaire = env['PASSKEY'] ? null : await fauxAnnuaire();
+  const { base, url } = await baseNeuve();
   const config = lireConfig({
+    DATABASE_URL: url,
     URL_PUBLIQUE: ORIGINE, CLE: 'x'.repeat(40), DONNEES: mkdtempSync(join(tmpdir(), 'donnees-')), PLANIFICATEUR: '0', MCP_ACTIF: '1',
     ...(annuaire ? { OIDC_EMETTEUR: annuaire.etat.emetteur, OIDC_CLIENT_ID: annuaire.client.id, OIDC_CLIENT_SECRET: annuaire.client.secret, OIDC_GROUPES: 'famille', OIDC_GROUPES_ADMIN: 'chefs' } : {}),
     ...env,
   });
-  const { base } = await baseNeuve();
   const transport = new FauxTransport();
   const prets = new Set<string>();
   const identiteTransport = transport.identite.bind(transport);

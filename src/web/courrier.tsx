@@ -30,6 +30,7 @@ const envois: Page = {
     const lettres = await v.espace.lettres({ etats: ['a_confirmer', 'confirmee', 'a_verifier'] });
     const noms = new Map<string, string>();
     for (const l of lettres) noms.set(l.id, await nomDe(v, l));
+    lettres.sort((a, b) => noms.get(a.id)!.localeCompare(noms.get(b.id)!, 'fr', { numeric: true }));
     const aConfirmer = lettres.filter((l) => l.etat === 'a_confirmer');
     const pretes = lettres.filter((l) => l.etat === 'confirmee');
     const doutes = lettres.filter((l) => l.etat === 'a_verifier').length;
@@ -52,7 +53,7 @@ const envois: Page = {
                   <button class="second danger" formaction={`/lettres/${l.id}/ecarter`}>Écarter cette lettre</button>
                 </li>
               ))}</ul>
-              <button class="large">Confirmer les lettres cochées</button>
+              <button class="large collant">Confirmer les lettres cochées</button>
             </Geste>
           )}
           {pretes.length > 0 && (
@@ -93,7 +94,7 @@ const verifier: Page = {
       corps: (
         <>
           <h1>Envois à vérifier</h1>
-          {doutes.length ? <><p>Cherchez chaque message dans vos « envoyés », puis dites ce que vous voyez. Rien n’est renvoyé sans vous.</p><ul class="cartes">{cartes}</ul></> : <p class="calme">Aucun doute en cours.</p>}
+          {doutes.length ? <><p>Cherchez chaque message dans vos « envoyés », puis dites ce que vous voyez. Rien n’est renvoyé sans vous.</p><ul class="cartes">{cartes}</ul></> : <p class="calme">Aucun doute en cours.</p>}
         </>
       ),
     };
@@ -124,7 +125,7 @@ const revue: Page = {
           <h1>Après une restauration</h1>
           {!aFaire ? <p class="calme">Rien à relire.</p> : (
             <>
-              <p>Le service est reparti d’une ancienne sauvegarde. Certaines de ces lettres sont peut-être déjà parties : regardez vos « envoyés ».</p>
+              <p>Le service est reparti d’une ancienne sauvegarde. Certaines de ces lettres sont peut-être déjà parties : regardez vos « envoyés ».</p>
               <ul class="cartes">{cartes}</ul>
               <Geste action="/revue/finir" csrf={csrfDe(v)}><button class="large">J’ai vérifié, reprendre les envois</button></Geste>
             </>

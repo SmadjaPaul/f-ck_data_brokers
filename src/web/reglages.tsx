@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { NOM_PROVISOIRE } from '../identite/identite.js';
 import { creer, lister, NIVEAUX, retirer, type Niveau } from '../identite/jetons.js';
 import { Souci } from '../erreurs.js';
 import { Geste } from './mise-en-page.js';
@@ -69,9 +70,9 @@ const messagerie: Page = {
       <Geste action="/messagerie" csrf={csrfDe(v)}>
         <label for="adresse">Votre adresse e-mail</label><input id="adresse" name="adresse" type="email" required autocapitalize="none" value={etat.adresse ?? profil?.courriels[0] ?? ''} />
         <label for="motDePasse">Mot de passe d’application</label><input id="motDePasse" name="motDePasse" type="password" required autocomplete="new-password" aria-describedby="aide-mdp" />
-        <p class="aide" id="aide-mdp">Pas votre mot de passe habituel : créez-en un « d’application » chez votre fournisseur. Il est chiffré ici.</p>
+        <p class="aide" id="aide-mdp">Pas votre mot de passe habituel : créez-en un « d’application » chez votre fournisseur. Il est chiffré ici.</p>
         <details class="coulisses"><summary>Réglages techniques</summary>
-          <p class="aide">Cherchez « réglages mail » chez votre fournisseur. Vide : smtp. et imap. suivis de votre domaine.</p>
+          <p class="aide">Cherchez « réglages mail » chez votre fournisseur. Vide : smtp. et imap. suivis de votre domaine.</p>
           <label for="smtpHote">Serveur d’envoi (SMTP)</label><input id="smtpHote" name="smtpHote" autocapitalize="none" placeholder="smtp.example.org" />
           <label for="imapHote">Serveur de réception (IMAP)</label><input id="imapHote" name="imapHote" autocapitalize="none" placeholder="imap.example.org" />
           <label for="preset">Ports</label>
@@ -185,7 +186,7 @@ const agents: Page = {
               <Geste action={`/agents/${j.id}/couper`} csrf={csrfDe(v)}><button class="second danger">Couper l’accès</button></Geste>
             </li>
           ))}</ul>
-          {actif && <details class="coulisses"><summary>Comment le relier</summary><p>Adresse du serveur MCP :</p><pre class="copier">{v.d.config.URL_PUBLIQUE}/mcp</pre><p class="petit">Le jeton se donne en en-tête « Authorization: Bearer ».</p></details>}
+          {actif && <details class="coulisses"><summary>Comment le relier</summary><p>Adresse du serveur MCP :</p><pre class="copier">{v.d.config.URL_PUBLIQUE}/mcp</pre><p class="petit">Le jeton se donne en en-tête « Authorization: Bearer ».</p></details>}
         </>
       ),
     };
@@ -213,6 +214,8 @@ export const actionsReglages: Action[] = [
       if (!lu.success) throw new Souci('Vérifiez votre nom et vos adresses e-mail (une par ligne, dix au plus).');
       const { ville, codePostal, ...p } = lu.data;
       await v.espace.changerProfil({ ...p, ...(ville ? { ville } : {}), ...(codePostal ? { codePostal } : {}) });
+      // Le premier administrateur n'a pas encore de nom : il prend celui qu'il vient de donner.
+      if (v.compte.nom === NOM_PROVISOIRE) await v.d.base.updateTable('comptes').set({ nom: p.nom }).where('id', '=', v.compte.id).execute();
       v.dire('Profil enregistré.');
       return '/';
     },

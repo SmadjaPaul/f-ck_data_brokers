@@ -16,6 +16,7 @@ export interface Session { id: string; compte: Compte }
 export interface Cle { id: string; nom: string; cree: number }
 
 const DOUZE_HEURES = 12 * 3600;
+export const NOM_PROVISOIRE = 'Administrateur';
 /** Les seules portes de Better Auth ouvertes au navigateur. Tout le reste répond 404. */
 const PORTES = {
   oidc: ['GET /api/auth/callback/oidc'],
@@ -95,7 +96,10 @@ export async function creerIdentite({ base, config, horloge, journaliser }: Depa
     session: { modelName: 'auth_session', expiresIn: DOUZE_HEURES, disableSessionRefresh: true, cookieCache: { enabled: false } },
     account: { modelName: 'auth_account', accountLinking: { enabled: false }, updateAccountOnSignIn: false },
     verification: { modelName: 'auth_verification' },
-    advanced: { cookiePrefix: 'fantomes', useSecureCookies: url.protocol === 'https:' },
+    // Sans adresse de client sûre, sa limite est un seul compteur pour tout le monde : une personne bloquerait les autres.
+    // Il n'y a ni mot de passe ni code court à deviner ici. Et aucune adresse IP n'est gardée.
+    rateLimit: { enabled: false },
+    advanced: { cookiePrefix: 'fantomes', useSecureCookies: url.protocol === 'https:', ipAddress: { disableIpTracking: true } },
     databaseHooks: {
       // Les jetons de l'annuaire ne servent plus après la connexion : on ne les garde pas.
       account: { create: { before: async (compte) => ({ data: { ...compte, accessToken: null, refreshToken: null, idToken: null } }) } },
@@ -133,7 +137,7 @@ export async function creerIdentite({ base, config, horloge, journaliser }: Depa
     async amorcer(): Promise<void> {
       if (mode !== 'passkey' || await base.selectFrom('comptes').select('id').limit(1).executeTakeFirst()) return;
       await base.deleteFrom('invitations').where('prise', 'is', null).execute();
-      const secret = await inviter(base, horloge, { nom: 'Administrateur', role: 'admin' });
+      const secret = await inviter(base, horloge, { nom: NOM_PROVISOIRE, role: 'admin' });
       journaliser(`Aucun compte. Pour créer le premier administrateur, ouvrez (une seule fois) : ${config.URL_PUBLIQUE}/cle#${secret}`);
     },
     async session(headers: Headers): Promise<Session | null> {
