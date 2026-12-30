@@ -100,7 +100,7 @@ describe('boîte personnelle (ImapFlow contre un faux serveur)', () => {
 });
 
 describe('boîte commune', () => {
-  const env = { TRANSPORT: 'expediteur_unique', EXPEDITEUR: 'service@famille.example', SMTP_HOTE: HOTE, SMTP_UTILISATEUR: 'service', SMTP_MOT_DE_PASSE: 'secret-app', IMAP_HOTE: HOTE };
+  const env = { TRANSPORT: 'expediteur_unique', MANDATAIRE: 'Maison Exemple', EXPEDITEUR: 'service@famille.example', SMTP_HOTE: HOTE, SMTP_UTILISATEUR: 'service', SMTP_MOT_DE_PASSE: 'secret-app', IMAP_HOTE: HOTE };
   it('chacun reçoit le sien ; le reste est seulement compté', async () => {
     const b = await branche(env);
     const [a, autre] = [await b.personne('a'), await b.personne('b')];

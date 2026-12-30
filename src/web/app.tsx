@@ -146,7 +146,8 @@ export function creerWeb(d: Dependances, options: Options = {}): Hono {
   for (const page of PAGES) {
     app.get(page.chemin, async (c) => {
       const session = await d.identite.session(c.req.raw.headers);
-      if (!session) return c.redirect('/bienvenue', 303);
+      // Avec un annuaire, droit à la connexion : qui y est déjà connecté ne voit rien passer.
+      if (!session) return c.redirect(d.identite.mode === 'oidc' && c.req.method === 'GET' ? '/connexion' : '/bienvenue', 303);
       if (!ouvert(page, session)) return c.notFound();
       const vue = await page.rendre(visite(c, session, {}));
       const flash = flashs.get(session.id);

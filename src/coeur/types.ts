@@ -51,8 +51,8 @@ export interface Contexte {
   objetInitial?: string | undefined;
   motif?: Motif | undefined;
   issue?: Issue | null | undefined;
-  /** L'adresse d'envoi est celle du service, qui écrit au nom de la personne. */
-  mandat?: boolean | undefined;
+  /** L'adresse d'envoi est celle du service : le nom de qui écrit au nom de la personne. */
+  mandat?: string | undefined;
 }
 export type Redacteur = (genre: GenreLettre, contexte: Contexte) => Texte;
 
