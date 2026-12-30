@@ -126,4 +126,10 @@ export const migrations: Record<string, Migration> = {
         .execute();
     },
   },
+  '002_suivi': {
+    async up(db: Kysely<unknown>) {
+      await db.schema.alterTable('fils').addColumn('sites', 'text', (c) => c.notNull().defaultTo('')).execute();
+      await db.schema.alterTable('fils').addColumn('sorte', 'text', (c) => c.notNull().defaultTo('achats')).execute();
+    },
+  },
 };

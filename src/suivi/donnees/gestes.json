@@ -1,0 +1,325 @@
+[
+ {
+  "cle": "cookies",
+  "niveau": 1,
+  "titre": "Dire non aux cookies",
+  "pourquoi": "Derrière beaucoup de bannières, le système TCF des publicitaires transmet votre choix à des centaines de sociétés.",
+  "etapes": [
+   "Sur chaque bannière : « Tout refuser » ou « Continuer sans accepter ».",
+   "S’il y a un onglet « Intérêt légitime », opposez-vous là aussi.",
+   "Sur ordinateur, l’extension gratuite Consent-O-Matic refuse à votre place, sur une partie des bannières seulement."
+  ],
+  "duree": "3 min",
+  "liens": [
+   {
+    "nom": "Consent-O-Matic pour Firefox",
+    "url": "https://addons.mozilla.org/en-US/firefox/addon/consent-o-matic/"
+   },
+   {
+    "nom": "Le projet et les autres navigateurs",
+    "url": "https://github.com/cavi-au/Consent-O-Matic"
+   },
+   {
+    "nom": "La Cour de justice de l’UE et le TCF (affaire C-604/22)",
+    "url": "https://curia.europa.eu/juris/liste.jsf?num=C-604/22"
+   }
+  ],
+  "source": "Université d’Aarhus, dépôt du projet (licence MIT) ; CNIL, « Les conseils pour maîtriser votre navigateur » (2020). Cour de justice de l’UE, C-604/22 (7 mars 2024) pour le TCF.",
+  "verifie_le": "2026-12-29"
+ },
+ {
+  "cle": "bloqueur",
+  "niveau": 1,
+  "titre": "Poser un anti-pub",
+  "pourquoi": "Sans publicité, beaucoup de mouchards ne se chargent même pas.",
+  "etapes": [
+   "Firefox (ordinateur ou Android) : ajoutez « uBlock Origin ».",
+   "Chrome : seule la version allégée « uBlock Origin Lite » reste possible.",
+   "iPhone : choisissez le navigateur Brave.",
+   "Un site ne s’affiche plus ? Coupez l’anti-pub pour ce site seulement."
+  ],
+  "duree": "3 min",
+  "liens": [
+   {
+    "nom": "uBlock Origin",
+    "url": "https://github.com/gorhill/uBlock"
+   },
+   {
+    "nom": "uBlock Origin Lite",
+    "url": "https://github.com/uBlockOrigin/uBOL-home"
+   }
+  ],
+  "source": "Dépôts des projets (licence GPL 3) ; retrait de l’ancienne version de Chrome : presse spécialisée, 2026.",
+  "verifie_le": "2026-12-29"
+ },
+ {
+  "cle": "navigateur",
+  "niveau": 1,
+  "titre": "Fermer la porte du navigateur",
+  "pourquoi": "Un navigateur bien réglé bloque une partie des pisteurs tout seul.",
+  "etapes": [
+   "Firefox : Paramètres, Vie privée et sécurité, « Stricte ».",
+   "Ou Brave, protégé dès le départ.",
+   "iPhone, Safari : gardez « Empêcher le suivi sur plusieurs domaines ».",
+   "Un site se casse ? Baissez la protection pour ce site seulement."
+  ],
+  "duree": "3 min",
+  "liens": [
+   {
+    "nom": "Firefox et la protection renforcée",
+    "url": "https://blog.mozilla.org/fr/firefox/naviguez-en-paix-sur-votre-smartphone-avec-la-protection-renforcee-contre-le-pistage-de-firefox/"
+   },
+   {
+    "nom": "La protection de Brave (en anglais)",
+    "url": "https://brave.com/shields/"
+   }
+  ],
+  "source": "Mozilla et Brave, pages des éditeurs.",
+  "verifie_le": "2026-12-29"
+ },
+ {
+  "cle": "publicite-telephone",
+  "niveau": 1,
+  "titre": "Couper l’identifiant publicitaire",
+  "pourquoi": "Ce numéro caché permet de vous suivre d’une application à l’autre.",
+  "etapes": [
+   "Android : Réglages, Confidentialité, Annonces, « Supprimer l’identifiant publicitaire ».",
+   "iPhone : Réglages, Confidentialité et sécurité, Suivi : refusez les demandes de suivi.",
+   "iPhone, « Publicité Apple » : coupez les annonces personnalisées."
+  ],
+  "duree": "2 min",
+  "liens": [
+   {
+    "nom": "Le guide de l’EFF (en anglais)",
+    "url": "https://www.eff.org/deeplinks/2022/05/how-disable-ad-id-tracking-ios-and-android-and-why-you-should-do-it-now"
+   }
+  ],
+  "source": "Electronic Frontier Foundation (2022). Les noms des menus changent selon les téléphones.",
+  "verifie_le": "2026-12-29"
+ },
+ {
+  "cle": "reseaux",
+  "niveau": 1,
+  "titre": "Fermer les volets de vos profils",
+  "pourquoi": "Ce qui est public se recopie, puis se revend.",
+  "etapes": [
+   "Passez chaque profil en « privé » ou « amis ».",
+   "Masquez date de naissance, numéro et adresse.",
+   "Coupez l’option qui laisse les moteurs montrer votre profil.",
+   "Supprimez les comptes que vous n’utilisez plus."
+  ],
+  "duree": "5 min",
+  "liens": [
+   {
+    "nom": "Les conseils de la CNIL",
+    "url": "https://www.cnil.fr/fr/maitriser-les-informations-publiees-sur-les-reseaux-sociaux"
+   }
+  ],
+  "source": "CNIL, « Maîtriser les informations publiées sur les réseaux sociaux ».",
+  "verifie_le": "2026-12-29"
+ },
+ {
+  "cle": "annuaires",
+  "niveau": 1,
+  "titre": "Sortir des annuaires",
+  "pourquoi": "Votre opérateur retire votre nom et votre numéro, gratuitement.",
+  "etapes": [
+   "Dans votre espace client, demandez la « liste rouge ».",
+   "Demandez aussi « anti annuaire inversé » et « anti-prospection ».",
+   "Ne cochez jamais « j’accepte d’être appelé » : sans accord, le démarchage est interdit.",
+   "Un SMS indésirable ? Transférez-le au 33700."
+  ],
+  "duree": "5 min",
+  "liens": [
+   {
+    "nom": "Les listes d’opposition (CNIL)",
+    "url": "https://www.cnil.fr/fr/les-listes-dopposition"
+   },
+   {
+    "nom": "Démarchage par téléphone : les règles",
+    "url": "https://www.cnil.fr/fr/prospection-commerciale-par-telephone-hors-automate-dappel-quelles-sont-les-regles"
+   }
+  ],
+  "source": "CNIL, « Les listes d’opposition » (12 août 2026) et règles du démarchage (10 juin 2026). Bloctel a fermé le 11 août 2026.",
+  "verifie_le": "2026-12-29"
+ },
+ {
+  "cle": "comptes-pub",
+  "niveau": 1,
+  "titre": "Calmer Google, Meta et LinkedIn",
+  "pourquoi": "Vos comptes servent à vous cibler, parfois à entraîner des IA.",
+  "etapes": [
+   "Google, « Mes préférences publicitaires » : coupez les annonces personnalisées.",
+   "Google, « Activité sur le Web » : activez la suppression automatique.",
+   "Facebook et Instagram : Espace Comptes, « Préférences publicitaires ».",
+   "LinkedIn, Confidentialité des données : coupez l’amélioration de l’IA."
+  ],
+  "duree": "5 min",
+  "liens": [
+   {
+    "nom": "Aide de Google",
+    "url": "https://support.google.com/My-Ad-Center-Help/answer/12155451?hl=fr"
+   },
+   {
+    "nom": "Espace Comptes de Meta",
+    "url": "https://www.meta.com/fr-fr/help/accounts-center/1894490827562393/"
+   },
+   {
+    "nom": "Refuser l’IA de LinkedIn",
+    "url": "https://www.blogdumoderateur.com/linkedin-utiliser-donnees-entrainer-ia"
+   }
+  ],
+  "source": "Aides de Google et de Meta ; Blog du Modérateur pour LinkedIn (2025). Menus à vérifier : ils bougent souvent.",
+  "verifie_le": "2026-12-29"
+ },
+ {
+  "cle": "courrier",
+  "niveau": 1,
+  "titre": "Refuser la pub dans la boîte aux lettres",
+  "pourquoi": "Moins de prospectus et de courriers commerciaux à votre nom.",
+  "etapes": [
+   "Collez « Stop Pub » sur la boîte aux lettres.",
+   "Inscrivez-vous sur la liste Robinson : elle ne couvre que certains expéditeurs."
+  ],
+  "duree": "5 min",
+  "liens": [
+   {
+    "nom": "Stop Pub",
+    "url": "https://www.ecologie.gouv.fr/politiques-publiques/stop-pub"
+   },
+   {
+    "nom": "Liste Robinson et autres listes",
+    "url": "https://www.cnil.fr/fr/les-listes-dopposition"
+   }
+  ],
+  "source": "Ministère de la Transition écologique ; CNIL (12 août 2026).",
+  "verifie_le": "2026-12-29"
+ },
+ {
+  "cle": "donner-moins",
+  "niveau": 2,
+  "titre": "Donner moins",
+  "pourquoi": "Ce que vous ne donnez pas ne peut ni fuiter ni se revendre.",
+  "etapes": [
+   "Laissez vides les cases facultatives.",
+   "Pas de téléphone s’il n’est pas obligatoire.",
+   "Sur un forum ou un jeu, prenez un pseudonyme.",
+   "Refusez « les offres de nos partenaires »."
+  ],
+  "duree": "1 min à chaque fois",
+  "attention": "Jamais de fausse information à la banque, à l’État, à l’assurance, au travail ou pour un achat. Jamais le nom d’une vraie personne.",
+  "liens": [
+   {
+    "nom": "4 réflexes de la CNIL",
+    "url": "https://www.cnil.fr/fr/4-reflexes-pour-mieux-proteger-votre-identite-en-ligne"
+   }
+  ],
+  "source": "CNIL, « 4 réflexes pour mieux protéger votre identité en ligne » (2017).",
+  "verifie_le": "2026-12-29"
+ },
+ {
+  "cle": "alias",
+  "niveau": 2,
+  "titre": "Une adresse par site",
+  "pourquoi": "Si une adresse reçoit de la pub, vous savez qui l’a donnée.",
+  "etapes": [
+   "Choisissez un service d’alias (ou celui de votre messagerie, si elle en a un).",
+   "Créez un alias à chaque nouvelle inscription, et notez à quel site il appartient.",
+   "Un alias reçoit du spam ? Coupez-le.",
+   "Gardez votre vraie adresse pour la banque, l’État, la santé et le travail."
+  ],
+  "duree": "30 min",
+  "attention": "Si le service d’alias ferme, vous perdez ces adresses : ne l’utilisez pas pour un compte important.",
+  "guide_alias": true,
+  "liens": [
+   {
+    "nom": "4 réflexes de la CNIL",
+    "url": "https://www.cnil.fr/fr/4-reflexes-pour-mieux-proteger-votre-identite-en-ligne"
+   }
+  ],
+  "source": "CNIL, « 4 réflexes pour mieux protéger votre identité en ligne » (2017).",
+  "verifie_le": "2026-12-29"
+ },
+ {
+  "cle": "dns-appareils",
+  "niveau": 2,
+  "titre": "Un annuaire qui bloque les mouchards",
+  "pourquoi": "Votre téléphone demande des adresses à un service : choisissez-en un qui refuse les pisteurs.",
+  "etapes": [
+   "Android : Réglages, « DNS privé », nom d’hôte dns.adguard-dns.com.",
+   "iPhone : la page AdGuard DNS propose un profil à installer.",
+   "Autre choix européen : noads.joindns4.eu.",
+   "Une application ne marche plus ? Remettez « Automatique »."
+  ],
+  "duree": "10 min",
+  "attention": "Ce service voit la liste des sites demandés.",
+  "liens": [
+   {
+    "nom": "AdGuard DNS public",
+    "url": "https://adguard-dns.io/en/public-dns.html"
+   },
+   {
+    "nom": "DNS4EU",
+    "url": "https://joindns4.eu/for-public"
+   }
+  ],
+  "source": "AdGuard et DNS4EU, pages des services. Ce service voit la liste des sites demandés.",
+  "verifie_le": "2026-12-29"
+ },
+ {
+  "cle": "box-dns",
+  "niveau": 3,
+  "titre": "Protéger toute la maison par la box",
+  "pourquoi": "Tous les appareils profitent du filtre, sans rien installer.",
+  "etapes": [
+   "Freebox : paramètres, mode avancé, DHCP.",
+   "Inscrivez les seules adresses d’AdGuard DNS, sans second service à côté.",
+   "Autres box : souvent impossible, réglez plutôt chaque appareil.",
+   "Vérifiez qu’internet marche ; sinon, remettez les anciens réglages."
+  ],
+  "duree": "30 min",
+  "attention": "Notez les anciens réglages avant de changer. Certains appareils ignorent la box.",
+  "liens": [
+   {
+    "nom": "Freebox : où changer le réglage",
+    "url": "https://www.choisir.com/box-internet/articles/189381/changer-les-dns-des-differentes-freebox"
+   },
+   {
+    "nom": "Adresses AdGuard DNS",
+    "url": "https://adguard-dns.io/en/public-dns.html"
+   },
+   {
+    "nom": "Bbox (site de passionnés)",
+    "url": "https://www.bbox-mag.fr/box/changer-dns-bbox/46608429"
+   }
+  ],
+  "source": "Guides et forums, pas les opérateurs : à vérifier sur votre box.",
+  "verifie_le": "2026-12-29"
+ },
+ {
+  "cle": "pi-hole",
+  "niveau": 3,
+  "titre": "Un Pi-hole à la maison",
+  "pourquoi": "Un petit boîtier à vous filtre pubs et mouchards pour tout le réseau.",
+  "etapes": [
+   "Un Raspberry Pi ou un vieux PC allumé en permanence suffit.",
+   "Installez Pi-hole, ou AdGuard Home.",
+   "Dans la box, déclarez-le comme seul DNS, IPv6 compris.",
+   "Désignez qui dépanne, et notez comment revenir en arrière."
+  ],
+  "duree": "Une soirée",
+  "attention": "S’il tombe en panne, plus d’internet à la maison. Il ne bloque pas les pubs venues du site lui-même, YouTube par exemple.",
+  "liens": [
+   {
+    "nom": "Pi-hole : le matériel",
+    "url": "https://docs.pi-hole.net/main/prerequisites/"
+   },
+   {
+    "nom": "AdGuard Home",
+    "url": "https://github.com/AdguardTeam/AdGuardHome"
+   }
+  ],
+  "source": "Documentation Pi-hole (version 6, décembre 2026) ; AdGuard Home 0.107.80 (novembre 2026).",
+  "verifie_le": "2026-12-29"
+ }
+]
