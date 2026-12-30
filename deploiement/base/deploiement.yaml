@@ -1,0 +1,72 @@
+# Attendus à côté : un ConfigMap « fantomes » (réglages) et un Secret « fantomes » (CLE et autres secrets).
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: fantomes
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: fantomes-donnees
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests: { storage: 2Gi }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fantomes
+spec:
+  # Une seule copie, toujours : la file d'envoi et les tâches planifiées vivent dans un seul processus.
+  replicas: 1
+  strategy: { type: Recreate }
+  template:
+    spec:
+      serviceAccountName: fantomes
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: fantomes
+          image: fantomes
+          envFrom:
+            - configMapRef: { name: fantomes }
+            - secretRef: { name: fantomes }
+          ports:
+            - { name: web, containerPort: 8080 }
+            - { name: interne, containerPort: 9090 }
+          startupProbe:
+            httpGet: { path: /readyz, port: interne }
+            periodSeconds: 2
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: { path: /readyz, port: interne }
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet: { path: /healthz, port: interne }
+            periodSeconds: 30
+            timeoutSeconds: 5
+          resources:
+            requests: { cpu: 50m, memory: 128Mi }
+            limits: { memory: 512Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          volumeMounts:
+            - { name: donnees, mountPath: /data }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: donnees
+          persistentVolumeClaim: { claimName: fantomes-donnees }
+        - name: tmp
+          emptyDir: { sizeLimit: 64Mi }

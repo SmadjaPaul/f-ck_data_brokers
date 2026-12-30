@@ -177,6 +177,25 @@ describe('réponses et suites', () => {
     expect((await a.demande(l.demande_id)).issue).toBe('effacee');
     expect(await service.recevoir(courrier({ messageId: '<3>' }), () => 'effacee')).toBe('inconnue');
   });
+  it('un brouillon resté sans lettre est repris', async () => {
+    const m = await monde();
+    const a = await m.personne('a');
+    await a.preparerDemandes([S(0)]);
+    await m.base.deleteFrom('lettres').execute();
+    expect(await a.preparerDemandes([S(0)])).toBe(1);
+    expect(await a.preparerDemandes([S(0)])).toBe(0);
+  });
+  it('un arrêt au milieu ne perd pas la réponse : elle est rangée avec son effet, ou relue', async () => {
+    const { m, a, service, l } = await partie();
+    const c = courrier({ references: [l.message_id] });
+    // La base refuse l'effet : rien ne doit rester de la réponse.
+    await m.base.schema.alterTable('demandes').renameColumn('issue', 'cassee').execute();
+    await expect(service.recevoir(c, () => 'effacee')).rejects.toThrow();
+    await m.base.schema.alterTable('demandes').renameColumn('cassee', 'issue').execute();
+    expect(await a.reponses()).toEqual([]);
+    expect(await service.recevoir(c, () => 'effacee')).toBe('rangee');
+    expect((await a.demande(l.demande_id)).etat).toBe('close');
+  });
   it('un inconnu ne clôt jamais une demande, quoi qu’il écrive', async () => {
     const { a, service, l } = await partie();
     for (const [i, genre] of GENRES_REPONSE.filter((g) => g !== 'rebond').entries()) {

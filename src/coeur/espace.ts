@@ -3,7 +3,7 @@ import type { Base } from '../base/ouvrir.js';
 import type { Compte, Demande, Lettre, Reponse, Tables } from '../base/schema.js';
 import { Interdit, Souci } from '../erreurs.js';
 import { JOUR, type Horloge } from '../horloge.js';
-import { suite } from './cycle.js';
+import { suite, type Suite } from './cycle.js';
 import { empreinte, nouvelId, nouvelleRef } from './empreinte.js';
 import type { Catalogue, Contexte, CourrierRecu, Courtier, GenreLettre, GenreReponse, Motif, Profil, Redacteur, Transport } from './types.js';
 
@@ -91,8 +91,8 @@ export class Espace {
     if (!demande) throw new Souci('Cette demande n’existe pas.', 404);
     return demande;
   }
-  lettres(filtre: { demande?: string; etats?: readonly Lettre['etat'][] } = {}): Promise<Lettre[]> {
-    let q = this.o.base.selectFrom('lettres').selectAll().where('compte_id', '=', this.compteId);
+  lettres(filtre: { demande?: string; etats?: readonly Lettre['etat'][] } = {}, db: Base | Transaction<Tables> = this.o.base): Promise<Lettre[]> {
+    let q = db.selectFrom('lettres').selectAll().where('compte_id', '=', this.compteId);
     if (filtre.demande) q = q.where('demande_id', '=', filtre.demande);
     if (filtre.etats) q = q.where('etat', 'in', [...filtre.etats]);
     return q.orderBy('cree').orderBy('id').execute();
@@ -107,13 +107,16 @@ export class Espace {
   async preparerDemandes(ids: readonly string[]): Promise<number> {
     this.preparer();
     if (!(await this.profil())) throw new Souci('Dites d’abord qui vous êtes : votre nom et vos adresses e-mail.');
+    if (!(await this.o.transport.identite(this.compteId, nouvelleRef()))) throw new Souci('Reliez d’abord votre messagerie.');
     let faites = 0;
     for (const id of new Set(ids)) {
       const courtier = this.courtier(id);
       if (!courtier.courriel) continue;
       const demande = { id: nouvelId(), compte_id: this.compteId, courtier: id, ref: nouvelleRef(), etat: 'brouillon' as const, cree: this.o.horloge() };
       const cree = await this.o.base.insertInto('demandes').values(demande).onConflict((c) => c.columns(['compte_id', 'courtier']).doNothing()).returningAll().executeTakeFirst();
-      if (cree && await this.ecrire(cree, 'demande')) faites++;
+      // Un brouillon resté sans lettre (arrêt au milieu) est repris ici.
+      const reprise = cree ?? await this.o.base.selectFrom('demandes').selectAll().where('compte_id', '=', this.compteId).where('courtier', '=', id).where('etat', '=', 'brouillon').executeTakeFirst();
+      if (reprise && await this.ecrire(reprise, 'demande')) faites++;
     }
     if (faites) await this.noter('demandes préparées', String(faites));
     return faites;
@@ -167,8 +170,8 @@ export class Espace {
         .where('compte_id', '=', this.compteId).where('id', '=', lettre.id).where('etat', 'in', ['a_confirmer', 'confirmee']).execute();
     }
   }
-  private async annuler(lettre: Lettre): Promise<void> {
-    await this.o.base.updateTable('lettres').set({ etat: 'annulee', empreinte_confirmee: null }).where('compte_id', '=', this.compteId).where('id', '=', lettre.id).where('etat', 'in', ['a_confirmer', 'confirmee']).execute();
+  private async annuler(lettre: Lettre, db: Base | Transaction<Tables> = this.o.base): Promise<void> {
+    await db.updateTable('lettres').set({ etat: 'annulee', empreinte_confirmee: null }).where('compte_id', '=', this.compteId).where('id', '=', lettre.id).where('etat', 'in', ['a_confirmer', 'confirmee']).execute();
   }
 
   /** L'accord. Chaque choix porte l'empreinte affichée à l'écran : si la lettre a changé depuis, elle n'est pas confirmée. */
@@ -248,18 +251,21 @@ export class Espace {
     this.personne();
     const demande = await this.demande(demandeId);
     if (demande.etat === 'brouillon') throw new Souci('Cette demande n’est pas encore partie.');
-    if (genre === 'abandon') await this.passer(demande, { etat: 'close', issue: 'abandon' });
-    else await this.passer(demande, suite(demande.etat === 'close' ? 'recue' : demande.etat, genre));
+    const s: Suite = genre === 'abandon' ? { etat: 'close', issue: 'abandon' } : suite(demande.etat === 'close' ? 'recue' : demande.etat, genre);
+    await this.o.base.transaction().execute((t) => this.passer(demande, s, t));
+    await this.repondre(demande, s);
     await this.noter('réponse classée', genre);
   }
-  private async passer(demande: Demande, s: ReturnType<typeof suite>): Promise<void> {
+  private async passer(demande: Demande, s: Suite, t: Transaction<Tables>): Promise<void> {
     const close = s.etat === 'close';
-    await this.o.base.updateTable('demandes').set({ etat: s.etat, issue: close ? s.issue ?? demande.issue : null, cloturee: close ? demande.cloturee ?? this.o.horloge() : null })
+    await t.updateTable('demandes').set({ etat: s.etat, issue: close ? s.issue ?? demande.issue : null, cloturee: close ? demande.cloturee ?? this.o.horloge() : null })
       .where('compte_id', '=', this.compteId).where('id', '=', demande.id).execute();
-    if (close) for (const l of await this.lettres({ demande: demande.id, etats: ['a_confirmer', 'confirmee'] })) if (l.genre !== 'preuves') await this.annuler(l);
-    if (s.repondre) {
-      try { await this.ecrire(demande, 'reponse', s.repondre); } catch (e) { if (!(e instanceof Souci)) throw e; }
-    }
+    if (close) for (const l of await this.lettres({ demande: demande.id, etats: ['a_confirmer', 'confirmee'] }, t)) if (l.genre !== 'preuves') await this.annuler(l, t);
+  }
+  /** Prépare la réponse toute faite, si elle existe. Un échec ici ne perd rien : la personne peut la redemander. */
+  private async repondre(demande: Demande, s: Suite): Promise<void> {
+    if (!s.repondre) return;
+    try { await this.ecrire(demande, 'reponse', s.repondre); } catch (e) { if (!(e instanceof Souci)) throw e; }
   }
 
   // Réponses
@@ -286,11 +292,19 @@ export class Espace {
     const lu = lire(courrier.texte);
     const deLaSociete = connus.some((d) => domaine === d || domaine.endsWith('.' + d));
     const genre: GenreReponse = deLaSociete || lu === 'rebond' ? lu : 'autre';
-    const ajoutee = await this.o.base.insertInto('reponses').values({
-      id: nouvelId(), compte_id: this.compteId, demande_id: demande.id, message_id: courrier.messageId, de: courrier.de.slice(0, 320), objet: courrier.objet.slice(0, 500), texte: courrier.texte.slice(0, 20_000), genre, recu: courrier.recu,
-    }).onConflict((c) => c.columns(['compte_id', 'message_id']).doNothing()).returning('id').executeTakeFirst();
-    if (!ajoutee) return 'deja';
-    if (demande.etat !== 'brouillon') await this.passer(demande, suite(demande.etat, genre));
+    // Ensemble ou pas du tout : une réponse rangée sans son effet serait perdue, car on ne la relira pas.
+    const s = await this.o.base.transaction().execute(async (t) => {
+      await this.verrouiller(t);
+      const ajoutee = await t.insertInto('reponses').values({
+        id: nouvelId(), compte_id: this.compteId, demande_id: demande.id, message_id: courrier.messageId, de: courrier.de.slice(0, 320), objet: courrier.objet.slice(0, 500), texte: courrier.texte.slice(0, 20_000), genre, recu: courrier.recu,
+      }).onConflict((c) => c.columns(['compte_id', 'message_id']).doNothing()).returning('id').executeTakeFirst();
+      if (!ajoutee) return null;
+      const s = suite(demande.etat, genre);
+      if (demande.etat !== 'brouillon') await this.passer(demande, s, t);
+      return s;
+    });
+    if (!s) return 'deja';
+    if (demande.etat !== 'brouillon') await this.repondre(demande, s);
     await this.noter('réponse reçue', genre);
     return 'rangee';
   }

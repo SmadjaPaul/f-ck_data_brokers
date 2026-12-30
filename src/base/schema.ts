@@ -71,12 +71,25 @@ export interface TableTraces {
   gravite: number;
   /** La personne trie : elle seule sait si c'est bien elle. */
   tri: Generated<'' | 'moi' | 'homonyme'>;
-  avis: Generated<'' | 'garder' | 'effacer' | 'demander'>;
+  /** Vide, ou en JSON : le choix conseillé par un agent, son motif et son nom. */
+  avis: Generated<string>;
   decision: Generated<'' | 'garder' | 'effacer' | 'demander' | 'fait'>;
   cree: number;
 }
 export interface TableGestes { compte_id: string; geste: string; fait: number }
-export interface TableFils { id: string; compte_id: string; service: string; identifiant: string; etat: Generated<'relie' | 'pret' | 'coupe'>; cree: number }
+/** « important » : banque, État, santé, travail. */
+export type SorteFil = 'important' | 'achats' | 'libre';
+export interface TableFils {
+  id: string;
+  compte_id: string;
+  service: string;
+  identifiant: string;
+  /** Les domaines du service, séparés par des espaces. */
+  sites: Generated<string>;
+  sorte: Generated<SorteFil>;
+  etat: Generated<'relie' | 'pret' | 'coupe'>;
+  cree: number;
+}
 export interface TableJetons {
   id: string;
   compte_id: string;
@@ -89,6 +102,8 @@ export interface TableJetons {
 }
 export interface TableInvitations { id: string; empreinte: string; nom: string; role: 'personne' | 'admin'; cree: number; expire: number; prise: number | null }
 export interface TableGlobaux { cle: string; valeur: string }
+/** Un courrier de la boîte commune que personne ne peut réclamer : une empreinte, aucun contenu. */
+export interface TableNonRattaches { id: string; recu: number }
 
 /** Tout ce qui appartient à une personne porte `compte_id`. */
 export interface Tables {
@@ -106,9 +121,11 @@ export interface Tables {
   jetons: TableJetons;
   invitations: TableInvitations;
   globaux: TableGlobaux;
+  non_rattaches: TableNonRattaches;
 }
 export type Compte = Selectable<TableComptes>;
 export type Demande = Selectable<TableDemandes>;
 export type Lettre = Selectable<TableLettres>;
 export type Reponse = Selectable<TableReponses>;
 export type Trace = Selectable<TableTraces>;
+export type Fil = Selectable<TableFils>;

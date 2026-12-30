@@ -1,0 +1,50 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: fantomes
+spec:
+  ports:
+    - { name: web, port: 80, targetPort: web }
+---
+# Le port interne (santé) a son propre service, pour ne jamais passer par l'entrée publique.
+apiVersion: v1
+kind: Service
+metadata:
+  name: fantomes-interne
+spec:
+  ports:
+    - { name: interne, port: 9090, targetPort: interne }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: fantomes
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: fantomes }
+  policyTypes: [Ingress, Egress]
+  ingress:
+    # À adapter : l'espace de noms de votre entrée HTTP, puis celui de la supervision.
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: ingress }
+      ports: [{ port: web }]
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: monitoring }
+      ports: [{ port: interne }]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: kube-system }
+      ports: [{ port: 53, protocol: UDP }, { port: 53, protocol: TCP }]
+    # L'annuaire et la messagerie, sur Internet seulement : les plages privées sont exclues.
+    # Un service chez vous s'ouvre à part (voir deploiement/exemple/reseau-interne.yaml).
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10, 169.254.0.0/16]
+        - ipBlock:
+            cidr: ::/0
+            except: ['fc00::/7', 'fe80::/10']
+      ports: [{ port: 443 }, { port: 465 }, { port: 587 }, { port: 993 }]

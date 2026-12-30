@@ -1,0 +1,44 @@
+# cp .env.example .env, remplir, puis : docker compose up -d
+# PostgreSQL (facultatif) : ajouter DB_MOT_DE_PASSE=… (lettres et chiffres) à .env,
+# DATABASE_URL=postgres://fantomes:…@postgres:5432/fantomes, puis : docker compose --profile postgres up -d
+name: fantomes
+
+services:
+  app:
+    image: ${IMAGE:-chasse-aux-fantomes:local}
+    build: .
+    env_file: .env
+    # Sur cette machine seulement : mettez un serveur HTTPS devant pour le reste de la maison.
+    ports: ['127.0.0.1:8080:8080']
+    volumes: ['donnees:/data']
+    depends_on:
+      postgres: { condition: service_healthy, required: false }
+    read_only: true
+    tmpfs: ['/tmp']
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    restart: unless-stopped
+    stop_grace_period: 60s
+
+  postgres:
+    profiles: [postgres]
+    image: postgres:17
+    user: postgres
+    environment:
+      POSTGRES_USER: fantomes
+      POSTGRES_DB: fantomes
+      POSTGRES_PASSWORD: ${DB_MOT_DE_PASSE:-}
+    volumes: ['postgres:/var/lib/postgresql/data']
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'fantomes']
+      interval: 5s
+      retries: 12
+    read_only: true
+    tmpfs: ['/tmp', '/var/run/postgresql']
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    restart: unless-stopped
+
+volumes:
+  donnees:
+  postgres:

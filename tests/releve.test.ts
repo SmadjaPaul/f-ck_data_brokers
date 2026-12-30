@@ -1,0 +1,109 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { Espace } from '../src/coeur/espace.js';
+import type { Boite } from '../src/transport/boite.js';
+import { creerTransport } from '../src/transport/index.js';
+import { compterNonRattaches, relever, type OutilsReleve } from '../src/transport/releve.js';
+import { courtier, monde, toutConfirmer } from './outils.js';
+import { config, essai, fauxImap, fauxSmtp, HOTE } from './serveurs.js';
+
+const ouverts: { fermer(): void }[] = [];
+afterEach(() => { ouverts.splice(0).forEach((s) => s.fermer()); });
+const S = courtier(0);
+
+const mail = (plus: Record<string, string>, corps = 'Vos données ont été supprimées.') =>
+  Object.entries({ From: `dpo@${S.domaines[0]}`, To: 'moi@famille.example', Subject: 'Re', ...plus }).map(([k, v]) => `${k}: ${v}`).join('\r\n') + `\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n${corps}\r\n`;
+
+const liaison = (nom: string) => ({ expediteur: `${nom}@famille.example`, smtp: { hote: HOTE, port: 465, utilisateur: nom, motDePasse: 'secret-app' }, imap: { hote: HOTE, port: 993, utilisateur: nom, motDePasse: 'secret-app' } });
+
+/** Le monde du cœur, avec le vrai transport. */
+async function branche(env: Record<string, string> = {}) {
+  const m = await monde();
+  const smtp = await fauxSmtp();
+  const imap = await fauxImap([{ uid: 3, brut: mail({ 'Message-ID': '<vieux@x.example>' }, 'Courrier personnel d’avant.') }]);
+  ouverts.push(smtp, imap);
+  const transport = creerTransport({ base: m.base, config: config(env), essai: essai({ smtp: smtp.port, imap: imap.port }) });
+  const outils = { ...m.outils, transport };
+  const lances: string[] = [];
+  const personne = async (id: string) => {
+    await m.personne(id);
+    if (!transport.adresseCommune) await transport.relier(id, liaison(id));
+    const espace = new Espace(outils, id, { genre: 'personne' });
+    await espace.preparerDemandes([S.id]);
+    await toutConfirmer(espace);
+    // Parties, sans passer par le serveur.
+    await m.base.updateTable('lettres').set({ etat: 'partie' }).where('compte_id', '=', id).execute();
+    await m.base.updateTable('demandes').set({ etat: 'envoyee' }).where('compte_id', '=', id).execute();
+    lances.push(id);
+    const [lettre] = await espace.lettres();
+    const [demande] = await espace.demandes();
+    return { espace, lettre: lettre!, demande: demande! };
+  };
+  const releve = (plus: Partial<OutilsReleve> = {}) => relever({ outils, transport, ...plus });
+  return { m, imap, transport, personne, releve };
+}
+
+describe('boîte personnelle (ImapFlow contre un faux serveur)', () => {
+  it('seuls les nouveaux messages, rangés chez la personne, sans rien marquer', async () => {
+    const b = await branche();
+    const a = await b.personne('a');
+    b.imap.messages.push({ uid: 4, brut: mail({ 'Message-ID': '<r1@x.example>', 'In-Reply-To': a.lettre.message_id }) });
+    b.imap.messages.push({ uid: 5, brut: mail({ From: 'ami@example.org', 'Message-ID': '<perso@example.org>' }, 'Déjeuner ?') });
+    expect(await b.releve()).toEqual({ lus: 2, ranges: 1, nonRattaches: 0, echecs: 0 });
+    expect((await a.espace.demandes())[0]).toMatchObject({ etat: 'close', issue: 'effacee' });
+    expect((await a.espace.reponses()).map((r) => r.message_id)).toEqual(['<r1@x.example>']);
+    expect(await b.releve()).toMatchObject({ lus: 0 });
+    expect(b.imap.commandes.filter((c) => /STORE|EXPUNGE|DELETE|MOVE|COPY| SELECT /i.test(c))).toEqual([]);
+    expect(b.imap.commandes.some((c) => /BODY\.PEEK/i.test(c))).toBe(true);
+    expect(await compterNonRattaches(b.m.base)).toBe(0);
+  });
+  it('borné par passage, et reprend où il en était', async () => {
+    const b = await branche();
+    const a = await b.personne('a');
+    for (let uid = 4; uid < 9; uid++) b.imap.messages.push({ uid, brut: mail({ 'Message-ID': `<${uid}@x.example>`, 'In-Reply-To': a.lettre.message_id }, 'Nous avons bien reçu votre demande.') });
+    expect((await b.releve({ parPassage: 3 })).lus).toBe(3);
+    expect((await b.releve({ parPassage: 3 })).lus).toBe(2);
+    expect(await a.espace.reponses()).toHaveLength(5);
+  });
+  it('une réponse automatique ne refuse rien', async () => {
+    const b = await branche();
+    const a = await b.personne('a');
+    b.imap.messages.push({ uid: 4, brut: mail({ 'Message-ID': '<abs@x.example>', 'In-Reply-To': a.lettre.message_id, 'Auto-Submitted': 'auto-replied' }, 'We are unable to process your request.') });
+    await b.releve();
+    expect((await a.espace.reponses())[0]!.genre).toBe('recue');
+  });
+  it('l’échec d’une personne n’arrête pas les autres', async () => {
+    const b = await branche();
+    const [a, autre] = [await b.personne('a'), await b.personne('b')];
+    const boite = (reponse: string): Boite => ({ ouvrir: async () => ({ uidvalidity: '7', prochain: 10 }), uids: async () => [9], lire: async () => ({ brut: Buffer.from(reponse), recu: 1 }), fermer: async () => {} });
+    const bilan = await b.releve({ ouvrirBoite: async (acces) => {
+      if (acces.utilisateur === 'a') throw new Error('panne');
+      return boite(mail({ 'Message-ID': '<r@x.example>', 'In-Reply-To': autre.lettre.message_id }));
+    } });
+    expect(bilan).toMatchObject({ echecs: 1, ranges: 1 });
+    expect(await a.espace.reponses()).toEqual([]);
+    expect(await autre.espace.reponses()).toHaveLength(1);
+  });
+});
+
+describe('boîte commune', () => {
+  const env = { TRANSPORT: 'expediteur_unique', EXPEDITEUR: 'service@famille.example', SMTP_HOTE: HOTE, SMTP_UTILISATEUR: 'service', SMTP_MOT_DE_PASSE: 'secret-app', IMAP_HOTE: HOTE };
+  it('chacun reçoit le sien ; le reste est seulement compté', async () => {
+    const b = await branche(env);
+    const [a, autre] = [await b.personne('a'), await b.personne('b')];
+    let uid = 3;
+    const arrive = (entetes: Record<string, string>) => b.imap.messages.push({ uid: ++uid, brut: mail({ 'Message-ID': `<${uid}@x.example>`, ...entetes }) });
+    arrive({ To: `service+${a.demande.ref.toLowerCase()}@famille.example` });
+    arrive({ 'In-Reply-To': autre.lettre.message_id });
+    arrive({ To: 'service@famille.example' });
+    // Deux indices, deux personnes : à personne.
+    arrive({ 'In-Reply-To': `${a.lettre.message_id} ${autre.lettre.message_id}` });
+    arrive({ To: `service+${a.demande.ref}@ailleurs.example` });
+    expect(await b.releve()).toMatchObject({ ranges: 2, nonRattaches: 4 }); // avec le vieux message
+    expect((await a.espace.reponses()).map((r) => r.message_id)).toEqual(['<4@x.example>']);
+    expect((await autre.espace.reponses()).map((r) => r.message_id)).toEqual(['<5@x.example>']);
+    expect(await compterNonRattaches(b.m.base)).toBe(4);
+    // Aucun contenu gardé.
+    expect(Object.keys((await b.m.base.selectFrom('non_rattaches').selectAll().executeTakeFirstOrThrow())).sort()).toEqual(['id', 'recu']);
+    expect((await b.releve()).lus).toBe(0);
+  });
+});

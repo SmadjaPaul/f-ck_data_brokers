@@ -47,6 +47,7 @@ const Schema = z.object({
 
   /** « smtp:courrier.example.org,oidc:annuaire.example.org ». Réservé à qui administre. */
   HOTES_INTERNES_AUTORISES: liste,
+  /** Le certificat (PEM) lui-même ; CA_PRIVEE_FICHIER pour donner son chemin. */
   CA_PRIVEE: z.string().optional(),
 
   MCP_ACTIF: oui,
@@ -65,6 +66,8 @@ const Schema = z.object({
 });
 
 export type Config = z.output<typeof Schema>;
+/** Les réglages reconnus : .env.example les liste tous (un test le vérifie). */
+export const VARIABLES: readonly string[] = Object.keys(Schema.shape);
 
 export class ConfigInvalide extends Error {}
 
