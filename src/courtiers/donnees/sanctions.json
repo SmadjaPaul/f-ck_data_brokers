@@ -1,0 +1,66 @@
+{
+ "source": "fuck_data_brokers, https://github.com/gary23w/f-ck_data_brokers",
+ "commit": "8d9061486d255e989f69d2dfbbecae710fe10d6e",
+ "licence": "MIT",
+ "auteur": "The fuck_data_brokers contributors",
+ "sanctions": [
+  {
+   "domaines": [
+    "clearview.ai"
+   ],
+   "autorite": "CNIL",
+   "date": "2022-10-17",
+   "motif": "20 millions d’euros, notamment pour non-respect des droits d’accès et d’effacement",
+   "source": "https://www.cnil.fr/fr/les-sanctions-prononcees-par-la-cnil",
+   "deliberation": "https://www.legifrance.gouv.fr/cnil/id/CNILTEXT000046444859"
+  },
+  {
+   "domaines": [
+    "criteo.com"
+   ],
+   "autorite": "CNIL",
+   "date": "2023-06-15",
+   "motif": "40 millions d’euros, notamment pour non-respect des droits d’accès et d’effacement ; confirmé par le Conseil d’État le 4 mars 2026 selon l’association noyb",
+   "source": "https://www.cnil.fr/fr/les-sanctions-prononcees-par-la-cnil",
+   "deliberation": "https://www.legifrance.gouv.fr/cnil/id/CNILTEXT000047707063"
+  },
+  {
+   "domaines": [
+    "tagadamedia.com"
+   ],
+   "autorite": "CNIL",
+   "date": "2023-12-29",
+   "motif": "75 000 euros, pour de la prospection sans base légale ; ramenés à 50 000 par le Conseil d’État le 20 mai 2026 selon une source non officielle",
+   "source": "https://www.cnil.fr/fr/les-sanctions-prononcees-par-la-cnil",
+   "deliberation": "https://www.legifrance.gouv.fr/cnil/id/CNILTEXT000049051422"
+  },
+  {
+   "domaines": [
+    "kaspr.io"
+   ],
+   "autorite": "CNIL",
+   "date": "2024-12-05",
+   "motif": "240 000 euros, pour des coordonnées collectées sur LinkedIn contre le choix des personnes",
+   "source": "https://www.cnil.fr/en/data-scraping-kaspr-fined-eu240000",
+   "deliberation": "https://www.legifrance.gouv.fr/cnil/id/CNILTEXT000050791828"
+  },
+  {
+   "domaines": [],
+   "societe": "Caloga",
+   "autorite": "CNIL",
+   "date": "2025-05-15",
+   "motif": "80 000 euros, pour démarchage sans consentement et données transmises sans base légale ; activité arrêtée en 2024",
+   "source": "https://www.cnil.fr/fr/sanction-de-80-000-euros-societe-caloga",
+   "deliberation": "https://www.legifrance.gouv.fr/cnil/id/CNILTEXT000051660380"
+  },
+  {
+   "domaines": [],
+   "societe": "Solocal Marketing Services",
+   "autorite": "CNIL",
+   "date": "2025-05-15",
+   "motif": "900 000 euros, pour démarchage sans consentement et données transmises sans base légale",
+   "source": "https://www.cnil.fr/fr/sanction-de-900-000-euros-societe-solocal-marketing-services",
+   "deliberation": "https://www.legifrance.gouv.fr/cnil/id/CNILTEXT000051630617"
+  }
+ ]
+}
