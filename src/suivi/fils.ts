@@ -7,23 +7,23 @@ import { z } from 'zod';
 import type { Fil, SorteFil } from '../base/schema.js';
 import { nouvelId } from '../coeur/empreinte.js';
 import { Interdit, Souci } from '../erreurs.js';
+import { fr } from '../langues/fr/index.js';
 import { plat, Porte, propre } from './commun.js';
 
 /** Dans l'ordre où on propose de couper. « important » n'est jamais proposé. */
 export const SORTES: readonly SorteFil[] = ['libre', 'achats', 'important'];
-export const CONSEILS: Record<SorteFil, string> = {
-  libre: 'Mettez une adresse différente pour ce site, et un nom d’emprunt si vous voulez.',
-  achats: 'Mettez une adresse différente pour ce site. Gardez votre vrai nom pour la livraison.',
-  important: 'Banque, État, santé, travail : gardez votre adresse et votre vraie identité. Protégez le compte par la double authentification.',
-};
-export const IDENTIFIANTS = ['adresse principale', 'autre adresse', 'alias', 'mon numéro', 'mon pseudo habituel'] as const;
-const A_PRECISER = 'à préciser';
+type Textes = typeof fr.suivi.fils;
+const TEXTES: Textes = fr.suivi.fils;
+export const CONSEILS = TEXTES.conseils;
+const { principale, autre, alias, numero, pseudo: habituel } = TEXTES.identifiants;
+export const IDENTIFIANTS = [principale, autre, alias, numero, habituel] as const;
+const A_PRECISER = TEXTES.aPreciser;
 export const FILS_MAX = 500;
 
 /** Devinée d'après le nom et les domaines. Dans le doute entre deux, la plus prudente. */
 export function deviner(texte: string): SorteFil {
   const t = plat(texte);
-  if (/banque|bank|credit|caisse|paypal|impot|gouv|ameli|assur|mutuelle|sante|doctolib|medec|medical|pharma|hopital|\bcaf\b|urssaf|retraite|travail|emploi|employeur|salaire|notaire/.test(t)) return 'important';
+  if (/banque|bank|credit|caisse|paypal|impot|gouv|ameli|assur|mutuelle|sante|doctolib|medec|medical|pharma|hopital|\bcaf\b|urssaf|retraite|travail|emploi|employeur|salaire|notaire|insur|health|employ|salary|payroll|pension|\btax|\bgov/.test(t)) return 'important';
   return /forum|\bjeux?\b|game|newsletter|lettre d|blog/.test(t) ? 'libre' : 'achats';
 }
 
@@ -34,14 +34,14 @@ function suspect(texte: string): boolean {
 }
 function nomSur(texte: string): string {
   const nom = propre(texte, 61);
-  if (!nom || nom.length > 60 || suspect(nom)) throw new Souci('Écrivez seulement le nom du service : ni adresse, ni numéro, ni mot de passe.');
+  if (!nom || nom.length > 60 || suspect(nom)) throw new Souci('nomService');
   return nom;
 }
 function identifiantSur(texte: string | undefined): string {
   const libelle = propre(texte ?? '', 41);
   if (!libelle) return A_PRECISER;
   if (libelle.length > 40 || suspect(libelle) || !/^[\p{L}\p{M}\p{N} '’()-]+$/u.test(libelle)) {
-    throw new Souci('Choisissez un libellé court, comme « adresse principale » ou « alias » : jamais l’adresse, le numéro ou un mot de passe.');
+    throw new Souci('libelle');
   }
   return libelle;
 }
@@ -65,15 +65,14 @@ export const Importation = z.array(z.strictObject({
   identifiant: z.string().max(200).optional(),
 })).max(FILS_MAX);
 
-const CHOSES = 'Arrosoir Artichaut Biscotte Boussole Bouilloire Cactus Cerf-volant Comète Coquillage Crayon Écureuil Fougère Galet Girouette Grenouille Hibou Igloo Kiosque Lanterne Lichen Loutre Mandoline Marmotte Moulinet Noisette Nuage Pamplemousse Parapluie Pingouin Pissenlit Sablier Tabouret Tambourin Théière Tisane Tortue Trottinette Volcan'.split(' ');
-// Des adjectifs en -e, valables aux deux genres.
-const TEINTES = 'agile calme docile drôle humble insolite libre lunaire magique mauve moderne noble nomade orange paisible pâle polaire rapide sage sauvage solaire souple tiède timide tranquille turquoise vaste'.split(' ');
-export const RAPPEL_PSEUDO = 'Un nom d’emprunt, jamais pour un achat livré, la banque, l’État, la santé ou le travail.';
+export const RAPPEL_PSEUDO = TEXTES.rappel;
 /** Des choses et des bêtes, jamais le nom d'une vraie personne. */
-export function pseudonyme(): { affiche: string; pseudo: string; rappel: string } {
-  const chose = CHOSES[randomInt(CHOSES.length)]!;
-  const teinte = TEINTES[randomInt(TEINTES.length)]!;
-  return { affiche: `${chose} ${teinte}`, pseudo: `${plat(chose + teinte).replace(/[^a-z0-9]/g, '')}${randomInt(100, 1000)}`, rappel: RAPPEL_PSEUDO };
+export function pseudonyme(textes: Textes = TEXTES): { affiche: string; pseudo: string; rappel: string } {
+  const [choses, teintes] = [textes.choses.split(' '), textes.teintes.split(' ')];
+  const chose = choses[randomInt(choses.length)]!;
+  const teinte = teintes[randomInt(teintes.length)]!;
+  const affiche = textes.nomEmprunt(chose, teinte);
+  return { affiche, pseudo: `${plat(affiche).replace(/[^a-z0-9]/g, '')}${randomInt(100, 1000)}`, rappel: textes.rappel };
 }
 
 export interface Declaration { service: string; identifiant?: string | undefined; sites?: readonly string[] | undefined; sorte?: SorteFil | undefined }
@@ -86,14 +85,14 @@ export class Fils extends Porte {
   }
   async fil(id: string): Promise<Fil> {
     const fil = await this.base.selectFrom('fils').selectAll().where('compte_id', '=', this.compteId).where('id', '=', id).executeTakeFirst();
-    if (!fil) throw new Souci('Ce compte n’est pas dans la liste.', 404);
+    if (!fil) throw new Souci('filInconnu', 404);
     return fil;
   }
 
   /** Une ligne par service. Un service déjà là n'est pas modifié. */
   async declarer(d: Declaration): Promise<{ id: string; nouveau: boolean }> {
     this.preparer();
-    if (d.sorte !== undefined && !SORTES.includes(d.sorte)) throw new Souci('Sorte de compte inconnue.');
+    if (d.sorte !== undefined && !SORTES.includes(d.sorte)) throw new Souci('sorteInconnue');
     const service = nomSur(d.service);
     const identifiant = identifiantSur(d.identifiant);
     const sites = domaines(d.sites ?? []);
@@ -104,7 +103,7 @@ export class Fils extends Porte {
       const connus = await t.selectFrom('fils').select(['id', 'service']).where('compte_id', '=', this.compteId).execute();
       const deja = connus.find((f) => plat(f.service) === plat(service));
       if (deja) return { id: deja.id, nouveau: false };
-      if (connus.length >= FILS_MAX) throw new Souci(`La liste est pleine (${FILS_MAX} comptes).`, 429);
+      if (connus.length >= FILS_MAX) throw new Souci('comptesPleins', 429, FILS_MAX);
       const id = nouvelId();
       await t.insertInto('fils').values({ id, compte_id: this.compteId, service, identifiant, sites, sorte, cree: this.horloge() }).execute();
       await this.noter('compte déclaré', '', t);
@@ -117,7 +116,7 @@ export class Fils extends Porte {
     this.preparer();
     const lu = Importation.safeParse(liste);
     // Sans les détails de Zod : ils peuvent citer ce qui a été envoyé.
-    if (!lu.success) throw new Souci(`Liste refusée : ${FILS_MAX} éléments au plus, avec seulement « ref », « nom », « sites » et « identifiant ».`);
+    if (!lu.success) throw new Souci('listeRefusee', 400, FILS_MAX);
     const bilan = { ajoutes: 0, connus: 0, refuses: [] as { rang: number; ref?: string; raison: string }[] };
     for (const [rang, e] of lu.data.entries()) {
       try {
@@ -139,8 +138,8 @@ export class Fils extends Porte {
   async preparerCoupure(id: string): Promise<void> {
     this.preparer();
     const fil = await this.fil(id);
-    if (this.acteur.genre === 'agent' && fil.sorte === 'important') throw new Interdit('Compte important : la personne garde sa vraie information. N’insistez pas.');
-    if (fil.etat !== 'relie') throw new Souci('Ce compte n’est plus à préparer.', 409);
+    if (this.acteur.genre === 'agent' && fil.sorte === 'important') throw new Interdit('compteImportant');
+    if (fil.etat !== 'relie') throw new Souci('plusAPreparer', 409);
     await this.changer(id, { etat: 'pret' }, 'fil prêt à couper');
   }
   async couper(id: string): Promise<void> {
@@ -156,7 +155,7 @@ export class Fils extends Porte {
   async corriger(id: string, v: { sorte?: SorteFil | undefined; identifiant?: string | undefined }): Promise<void> {
     this.personne();
     await this.fil(id);
-    if (v.sorte !== undefined && !SORTES.includes(v.sorte)) throw new Souci('Sorte de compte inconnue.');
+    if (v.sorte !== undefined && !SORTES.includes(v.sorte)) throw new Souci('sorteInconnue');
     const valeurs = { ...(v.sorte === undefined ? {} : { sorte: v.sorte }), ...(v.identifiant === undefined ? {} : { identifiant: identifiantSur(v.identifiant) }) };
     if (Object.keys(valeurs).length) await this.changer(id, valeurs, 'compte corrigé');
   }
@@ -173,7 +172,7 @@ export class Fils extends Porte {
    */
   async prochain(touches: readonly string[] = []): Promise<Prochain | null> {
     const relies = (await this.liste()).filter((f) => f.etat !== 'coupe');
-    const partages = (f: Fil) => (f.identifiant === A_PRECISER || f.identifiant === 'alias' ? 1 : relies.filter((x) => plat(x.identifiant) === plat(f.identifiant)).length);
+    const partages = (f: Fil) => (f.identifiant === A_PRECISER || f.identifiant === alias ? 1 : relies.filter((x) => plat(x.identifiant) === plat(f.identifiant)).length);
     const fuite = (f: Fil) => touches.includes(f.id);
     const [fil] = relies.filter((f) => f.sorte !== 'important').sort((a, b) =>
       Number(b.etat === 'pret') - Number(a.etat === 'pret') || Number(fuite(b)) - Number(fuite(a)) || partages(b) - partages(a) || SORTES.indexOf(a.sorte) - SORTES.indexOf(b.sorte));

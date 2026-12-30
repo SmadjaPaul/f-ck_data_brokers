@@ -77,23 +77,23 @@ export function creerTransport({ base, config, essai }: OutilsTransport) {
   }
 
   async function relier(compteId: string, valeur: unknown): Promise<void> {
-    if (commun) throw new Souci('Ici, les lettres partent de l’adresse du service : il n’y a rien à relier.', 409);
+    if (commun) throw new Souci('rienARelier', 409);
     const lu = Messagerie.safeParse(valeur);
     // Le champ et la raison, jamais la valeur : elle peut être un mot de passe.
-    if (!lu.success) throw new Souci(`Messagerie incomplète : ${lu.error.issues.map((i) => i.path.join(' ')).join(', ')}.`);
+    if (!lu.success) throw new Souci('messagerieIncomplete', 400, lu.error.issues.map((i) => i.path.join(' ')).join(', '));
     const m = lu.data;
     for (const s of [m.smtp, m.imap]) if (!isIP(s.hote)) s.hote = s.hote.toLowerCase();
     try {
       await essayerSmtp(reseau, m.smtp, {});
     } catch (e) {
-      throw e instanceof Souci ? e : new Souci('L’envoi (SMTP) ne marche pas : vérifiez le serveur, l’identifiant et le mot de passe d’application.');
+      throw e instanceof Souci ? e : new Souci('smtpEnPanne');
     }
     let depart;
     try {
       const boite = await boiteImap(reseau, { ...m.imap, parAdmin: false });
       try { depart = await boite.ouvrir(); } finally { await boite.fermer(); }
     } catch (e) {
-      throw e instanceof Souci ? e : new Souci('La réception (IMAP) ne marche pas : vérifiez le serveur, l’identifiant et le mot de passe d’application.');
+      throw e instanceof Souci ? e : new Souci('imapEnPanne');
     }
     const avant = await messagerie(compteId);
     const releve = etatReleve(base, compteId);

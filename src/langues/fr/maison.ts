@@ -1,0 +1,28 @@
+import { pluriel } from '../pluriel.js';
+
+const p = pluriel('fr-FR');
+
+export const maison = {
+  titre: 'Maison',
+  attrapes: (n: number, total: number) => `${n > 1 ? 'attrapés' : 'attrapé'} sur ${total}`,
+  enPause: 'Les envois sont en pause.',
+  conseils: [
+    'Un mot de passe différent par site : un gestionnaire de mots de passe s’en souvient pour vous.',
+    'Activez la double vérification sur votre boîte mail : c’est la clé de tout le reste.',
+    'Un formulaire demande votre numéro sans raison ? Laissez la case vide.',
+    'Un message urgent qui réclame un clic ? Prenez le temps : les fantômes aiment la précipitation.',
+    'Mettez à jour téléphone et ordinateur dès qu’ils le proposent.',
+  ],
+  revue: { titre: 'Vérifiez vos envois', texte: 'Le service est reparti d’une ancienne sauvegarde. Rien ne part avant votre relecture.', bouton: 'Relire mes envois' },
+  profil: { titre: 'Présentez-vous', texte: 'Les sociétés ont besoin de savoir qui vous êtes.', bouton: 'Remplir mon profil' },
+  boite: { titre: 'Reliez votre boîte mail', texte: 'Vos lettres partiront de chez vous.', bouton: 'Relier ma boîte' },
+  verifier: { titre: 'Un envoi à vérifier', texte: 'Le serveur s’est tu en plein envoi. Regardez si le message est parti.', bouton: 'Vérifier' },
+  confirmer: { titre: 'Confirmez la chasse', texte: (n: number) => `${p(n, 'lettre attend', 'lettres attendent')} votre accord.`, bouton: 'Relire les lettres' },
+  reponse: { titre: 'Une réponse est arrivée', texte: 'Un fantôme a répondu.', bouton: 'Lire la réponse' },
+  coriace: { titre: 'Un fantôme coriace', texte: (nom: string) => `${nom} attend quelque chose de vous.`, bouton: 'Voir quoi' },
+  bloquee: { titre: 'Une lettre ne part pas', texte: (erreur: string) => `${erreur} Le service réessaie.`, bouton: 'Voir ma messagerie' },
+  chasser: { titre: 'Des fantômes à chasser', texte: (n: number) => `${p(n, 'société pourrait', 'sociétés pourraient')} garder des informations sur vous.`, bouton: 'Préparer les lettres' },
+  trace: { titre: 'Une trace à regarder', bouton: 'Voir' },
+  geste: { titre: 'Protégez la maison', texte: (titre: string, duree: string) => `${titre} (${duree}).`, bouton: 'Voir comment' },
+  calme: { titre: 'Tout est calme', partent: 'Vos lettres partent toutes seules.', rien: 'Rien à faire pour le moment.' },
+};

@@ -12,6 +12,8 @@ export interface Evenement { quand: number; quoi: string }
 export interface Siege { nom: string; lignes: readonly string[] }
 
 const FRANCOPHONES = ['FR', 'BE', 'CH', 'LU', 'MC'];
+/** La plainte suit le pays de la personne. */
+export const languePlainte = (pays: string): 'fr' | 'en' => (FRANCOPHONES.includes(pays) ? 'fr' : 'en');
 const derouler = (evenements: readonly Evenement[], date: (t: number) => string, deuxPoints: string): string =>
   puces([...evenements].sort((a, b) => a.quand - b.quand).map((e) => `${date(e.quand)}${deuxPoints}${ligne(e.quoi)}`));
 const enRetard = (c: Contexte): boolean => c.envoyee !== undefined && c.envoyee + UN_MOIS <= c.maintenant;
@@ -23,7 +25,7 @@ export function plainte(c: Contexte, evenements: readonly Evenement[]): string {
   const societe = ligne(c.courtier.nom);
   const refus = c.motif === 'refus' || c.motif === 'piece_identite';
   const sansPreuve = c.issue === 'effacee' || c.issue === 'rien' || c.issue === 'opposee';
-  if (FRANCOPHONES.includes(c.profil.pays)) {
+  if (languePlainte(c.profil.pays) === 'fr') {
     return paragraphes(
       `Objet : plainte contre ${societe} pour non-respect de mes droits (RGPD, articles 12, 15, 17 et 21) [${c.ref}]`,
       'Madame, Monsieur,',

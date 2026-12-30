@@ -1,5 +1,7 @@
 # Chasse aux fantômes
 
+**Français** · [English](README.en.md)
+
 Vos données traînent chez des sociétés que vous ne connaissez pas. Ce service, à héberger chez soi, aide chaque personne d'une maison à les faire effacer.
 
 1. Il prépare les lettres (RGPD).
@@ -16,8 +18,6 @@ Il aide aussi à retrouver ses traces publiques, à se protéger par petits gest
 - [Relier son agent](docs/agents.md)
 - [Sécurité](SECURITY.md) : ce qui est protégé, et ce qui ne l'est pas
 - [Radar](docs/radar.md) et [prévention](docs/prevention.md)
-
-**In English:** a self-hosted service that helps a household exercise its GDPR rights against data brokers. It drafts the letters, each person confirms every one of them, then it sends, reads replies and prepares follow-ups. Personal agents can prepare work over MCP but can never confirm. The interface is in French for now.
 
 ## Développer
 

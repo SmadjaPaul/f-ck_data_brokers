@@ -1,12 +1,14 @@
 /** Protéger la maison : une liste fermée de petits gestes. Seule la personne les coche. */
 import { z } from 'zod';
 import { Souci } from '../erreurs.js';
+import { fr } from '../langues/fr/index.js';
 import { Porte } from './commun.js';
 import donnees from './donnees/gestes.json' with { type: 'json' };
 
-export const NIVEAUX = [{ numero: 1, nom: 'En 5 minutes' }, { numero: 2, nom: 'Une petite soirée' }, { numero: 3, nom: 'Bricoleurs' }] as const;
+const { niveaux, rangs, guideAlias: GUIDE } = fr.suivi.bouclier;
+export const NIVEAUX = ([1, 2, 3] as const).map((numero) => ({ numero, nom: niveaux[numero] }));
 /** Du premier geste au dernier : le titre gagné suit la part accomplie. */
-export const RANGS = ['Maison hantée', 'Apprenti chasseur', 'Chasseur de fantômes', 'Maître chasseur', 'Maison sans fantômes'] as const;
+export const RANGS = [rangs.hantee, rangs.apprenti, rangs.chasseur, rangs.maitre, rangs.sans] as const;
 
 const Https = z.url({ protocol: /^https$/ });
 export const Geste = z.strictObject({
@@ -34,7 +36,7 @@ export class Gestes extends Porte {
     const faits = new Map((await this.base.selectFrom('gestes').select(['geste', 'fait']).where('compte_id', '=', this.compteId).execute()).map((g) => [g.geste, g.fait]));
     return GESTES.map((g) => ({
       ...g,
-      liens: g.guide_alias && guideAlias ? [{ nom: 'Le guide des alias', url: guideAlias }, ...g.liens] : g.liens,
+      liens: g.guide_alias && guideAlias ? [{ nom: GUIDE, url: guideAlias }, ...g.liens] : g.liens,
       fait: faits.get(g.cle) ?? null,
     }));
   }
@@ -47,7 +49,7 @@ export class Gestes extends Porte {
   }
   private async changer(cle: string, fait: boolean): Promise<void> {
     this.personne();
-    if (!GESTES.some((g) => g.cle === cle)) throw new Souci('Ce geste n’existe pas.', 404);
+    if (!GESTES.some((g) => g.cle === cle)) throw new Souci('gesteInconnu', 404);
     if (fait) {
       await this.base.insertInto('gestes').values({ compte_id: this.compteId, geste: cle, fait: this.horloge() }).onConflict((c) => c.columns(['compte_id', 'geste']).doNothing()).execute();
     } else {

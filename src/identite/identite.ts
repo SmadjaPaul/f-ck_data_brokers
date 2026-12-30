@@ -170,11 +170,11 @@ export async function creerIdentite({ base, config, horloge, journaliser }: Depa
     },
     /** Envoie vers l'annuaire. */
     async entrer(): Promise<Response> {
-      if (mode !== 'oidc') throw new Souci('Page inconnue.', 404);
+      if (mode !== 'oidc') throw new Souci('pageInconnue', 404);
       await purger();
       const reponse = await api('/sign-in/social', new Headers(), { provider: 'oidc', callbackURL: `${config.URL_PUBLIQUE}/`, errorCallbackURL: `${config.URL_PUBLIQUE}/refus` });
       const lu = await reponse.json().catch(() => ({})) as { url?: string };
-      if (!lu.url) throw new Souci('L’annuaire ne répond pas. Réessayez dans un moment.');
+      if (!lu.url) throw new Souci('annuaireMuet');
       const entetes = new Headers(reponse.headers);
       entetes.delete('content-type');
       entetes.delete('content-length');
@@ -192,12 +192,12 @@ export async function creerIdentite({ base, config, horloge, journaliser }: Depa
     async cles(compteId: string): Promise<Cle[]> {
       if (mode !== 'passkey') return [];
       const lues = await contexte.adapter.findMany<{ id: string; name?: string | null; createdAt: Date | string }>({ model: 'passkey', where: [{ field: 'userId', value: compteId }] });
-      return lues.map((c) => ({ id: c.id, nom: c.name || 'Clé d’accès', cree: Math.floor(new Date(c.createdAt).getTime() / 1000) })).sort((a, b) => a.cree - b.cree);
+      return lues.map((c) => ({ id: c.id, nom: c.name ?? '', cree: Math.floor(new Date(c.createdAt).getTime() / 1000) })).sort((a, b) => a.cree - b.cree);
     },
     async retirerCle(compteId: string, id: string): Promise<void> {
       const siennes = await this.cles(compteId);
-      if (!siennes.some((c) => c.id === id)) throw new Souci('Cette clé n’existe pas.', 404);
-      if (siennes.length < 2) throw new Souci('C’est votre dernière clé : ajoutez-en une autre avant de la retirer.');
+      if (!siennes.some((c) => c.id === id)) throw new Souci('cleInconnue', 404);
+      if (siennes.length < 2) throw new Souci('derniereCle');
       await contexte.adapter.delete({ model: 'passkey', where: [{ field: 'id', value: id }, { field: 'userId', value: compteId }] });
       await noter(base, horloge, compteId, 'personne', 'clé d’accès retirée');
     },
@@ -220,13 +220,13 @@ export async function creerIdentite({ base, config, horloge, journaliser }: Depa
     },
     inviter(nom: string, role: 'personne' | 'admin'): Promise<string> {
       const propre = nom.replace(/[\p{Cc}\p{Cf}]+/gu, ' ').trim().slice(0, 80);
-      if (!propre) throw new Souci('Donnez un nom.');
+      if (!propre) throw new Souci('donnezUnNom');
       return inviter(base, horloge, { nom: propre, role });
     },
     /** Le lien de récupération est écrit dans le journal de la personne : elle le verra. */
     async recuperer(compteId: string): Promise<string> {
       const compte = await compteDe(compteId);
-      if (!compte) throw new Souci('Ce compte n’existe pas.', 404);
+      if (!compte) throw new Souci('compteInconnu', 404);
       await base.deleteFrom('invitations').where('compte_id', '=', compteId).where('prise', 'is', null).execute();
       const secret = await inviter(base, horloge, { nom: compte.nom, role: compte.role, compteId });
       await noter(base, horloge, compteId, 'administrateur', 'lien de récupération créé par l’administrateur');

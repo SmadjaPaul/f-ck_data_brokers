@@ -46,10 +46,13 @@ export async function banc(env: Record<string, string> = {}, pieces: Partial<Pie
     ...(typeof pieces === 'function' ? pieces({ config, base, horloge: () => temps.t }) : pieces),
   });
 
+  /** Ce que les navigateurs annoncent ; un test peut changer de langue. */
+  const navigateurs = { langue: 'fr' };
   function navigateur() {
     const bocal = new Map<string, string>();
     async function aller(chemin: string, init: RequestInit = {}): Promise<Response> {
       const entetes = new Headers(init.headers);
+      if (!entetes.has('accept-language')) entetes.set('accept-language', navigateurs.langue);
       if (bocal.size) entetes.set('cookie', [...bocal].map(([n, v]) => `${n}=${v}`).join('; '));
       const r = await application.app.fetch(new Request(new URL(chemin, ORIGINE), { ...init, headers: entetes, redirect: 'manual' }));
       for (const c of r.headers.getSetCookie()) {
@@ -108,7 +111,7 @@ export async function banc(env: Record<string, string> = {}, pieces: Partial<Pie
   }
 
   const fermer = async () => { await application.arreter(); await annuaire?.fermer(); await base.destroy(); };
-  return { config, base, annuaire: annuaire!, transport, messagerie, temps, journal, application, navigateur, entrer, appelCle, enregistrerCle, entrerAvec, fermer };
+  return { navigateurs, config, base, annuaire: annuaire!, transport, messagerie, temps, journal, application, navigateur, entrer, appelCle, enregistrerCle, entrerAvec, fermer };
 }
 export type Banc = Awaited<ReturnType<typeof banc>>;
 
