@@ -8,7 +8,7 @@ import { lireConfig } from '../src/config.js';
 import type { ValeursMessagerie } from '../src/web/types.js';
 import { fauxAnnuaire } from './faux-annuaire.js';
 import { creerCle, signer, type Cle } from './faux-cle.js';
-import { baseNeuve, catalogue, FauxTransport } from './outils.js';
+import { baseNeuve, catalogue, fausseSource, FauxTransport } from './outils.js';
 
 export const ORIGINE = 'http://localhost:8080';
 
@@ -20,7 +20,7 @@ export class FausseMessagerie {
   async etat(id: string) { return this.prets.has(id) ? { reliee: true, adresse: this.boites.get(id)?.adresse } : { reliee: false }; }
 }
 
-export async function banc(env: Record<string, string> = {}, pieces: Partial<Pieces> = {}) {
+export async function banc(env: Record<string, string> = {}, pieces: Partial<Pieces> | ((p: Pick<Pieces, 'config' | 'base'> & { horloge: () => number }) => Partial<Pieces>) = {}) {
   const annuaire = env['PASSKEY'] ? null : await fauxAnnuaire();
   const { base, url } = await baseNeuve();
   const config = lireConfig({
@@ -42,7 +42,8 @@ export async function banc(env: Record<string, string> = {}, pieces: Partial<Pie
     config, base, catalogue, transport, messagerie, horloge: () => temps.t, journaliser: (m) => journal.push(m),
     rediger: (genre, c) => ({ objet: `${genre} [${c.ref}]`, corps: `${genre} de ${c.profil.nom} à ${c.courtier.nom} ${c.motif ?? ''}` }),
     fiche: (id) => ({ demarche: [`Écrire à ${id}`], obstacles: [], sources: ['https://societe.example'] }),
-    relever: async () => {}, ...pieces,
+    relever: async () => {}, fuites: fausseSource,
+    ...(typeof pieces === 'function' ? pieces({ config, base, horloge: () => temps.t }) : pieces),
   });
 
   function navigateur() {

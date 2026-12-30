@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { inviter } from '../src/identite/invitations.js';
 import { creer, lister } from '../src/identite/jetons.js';
 import { ACTIONS, PAGES } from '../src/web/app.js';
+import { Suivi } from '../src/suivi/suivi.js';
 import { banc, installer, ORIGINE, type Banc } from './banc.js';
 import { courtier } from './outils.js';
 
@@ -28,6 +29,9 @@ beforeAll(async () => {
   aElle['lettres'] = lettres[0]!.id;
   aElle['agents'] = (await creer(b.base, () => b.temps.t, idA, `${MARQUE} agent`)).id;
   aElle['comptes'] = idA;
+  const suivi = new Suivi(b.base, idA, { genre: 'personne' }, () => b.temps.t);
+  aElle['traces'] = (await suivi.radar.ajouter({ titre: `${MARQUE} page`, lien: 'https://annuaire.example/a' })).id;
+  aElle['fils'] = (await suivi.fils.declarer({ service: 'Forum exemple', identifiant: 'SECRET' })).id;
 });
 afterAll(() => b.fermer());
 
@@ -38,7 +42,7 @@ function chez(chemin: string): string {
 }
 /** L'état de tout ce qui est à A : un geste venu d'ailleurs ne doit rien y changer. */
 async function photo(): Promise<string> {
-  const tables = ['demandes', 'lettres', 'reponses', 'notes', 'jetons', 'reglages'] as const;
+  const tables = ['demandes', 'lettres', 'reponses', 'notes', 'jetons', 'reglages', 'traces', 'fils', 'gestes'] as const;
   const lignes = await Promise.all(tables.map((t) => b.base.selectFrom(t).selectAll().where('compte_id', '=', idA).execute()));
   const compte = await b.base.selectFrom('comptes').select(['nom', 'etat', 'role']).where('id', '=', idA).execute();
   return JSON.stringify([...lignes, compte].map((l) => l.map((x) => JSON.stringify({ ...x, vu: 0, verrou: 0 })).sort()));
@@ -134,7 +138,11 @@ describe('échappement', () => {
     await b.base.updateTable('demandes').set({ etat: 'a_agir' }).where('id', '=', demande.id).execute();
     await b.base.insertInto('reponses').values({ id: 'r-mal', compte_id: id, demande_id: demande.id, message_id: '<m>', de: mal, objet: mal, texte: mal, genre: 'refus', recu: b.temps.t }).execute();
     await b.base.insertInto('journal').values({ id: 'j-mal', compte_id: id, quand: b.temps.t, acteur: mal, action: mal, detail: mal }).execute();
-    const pages = PAGES.filter((p) => p.qui === 'personne' && p.chemin !== '/messagerie').map((p) => p.chemin.replace(':id', p.chemin.startsWith('/demandes/') ? demande.id : S(4)));
+    const suivi = new Suivi(b.base, id, { genre: 'personne' }, () => b.temps.t);
+    const trace = await suivi.radar.ajouter({ titre: mal, lien: 'https://annuaire.example/"><script>', detail: mal });
+    await suivi.radar.trier(trace.id, 'moi');
+    await suivi.radar.decider(trace.id, 'demander');
+    const pages = PAGES.filter((p) => p.qui === 'personne' && p.chemin !== '/messagerie').map((p) => p.chemin.replace(':id', p.chemin.startsWith('/demandes/') ? demande.id : p.chemin.startsWith('/traces/') ? trace.id : S(4)));
     for (const chemin of [...pages, '/messagerie']) {
       const texte = await n.lire(chemin);
       expect(texte, chemin).not.toContain('<script');
