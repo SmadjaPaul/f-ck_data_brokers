@@ -41,7 +41,10 @@ const fantomes: Page = {
     const neuves = await aPreparer(v);
     const proposees = await conseillees(v);
     const lettres = await v.espace.lettres();
-    const demandes = await v.espace.demandes();
+    // D'abord ce qui attend la personne, puis la chasse en cours, puis les attrapés ; par nom à l'intérieur.
+    const nom = (d: Demande) => v.d.outils.catalogue.trouver(d.courtier)?.nom ?? d.courtier;
+    const rang = (d: Demande) => (d.etat === 'close' ? 2 : etatDemande(d, lettres).ton === 'p-ambre' ? 0 : 1);
+    const demandes = (await v.espace.demandes()).sort((a, b) => rang(a) - rang(b) || nom(a).localeCompare(nom(b), 'fr', { numeric: true }));
     const manuelles = profil ? (await v.espace.courtiers()).filter((c) => !c.courtier.courriel).map((c) => c.courtier) : [];
     return {
       titre: 'Fantômes', onglet: 'fantomes',
@@ -65,7 +68,7 @@ const fantomes: Page = {
           <ul class="cartes">
             {demandes.map((d) => {
               const etat = etatDemande(d, lettres);
-              return <li><a class="fiche" href={`/demandes/${d.id}`}><strong>{v.d.outils.catalogue.trouver(d.courtier)?.nom ?? d.courtier}</strong><span class={`pastille ${etat.ton}`}>{etat.mot}</span></a></li>;
+              return <li><a class="fiche" href={`/demandes/${d.id}`}><strong>{nom(d)}</strong><span class={`pastille ${etat.ton}`}>{etat.mot}</span></a></li>;
             })}
           </ul>
           {manuelles.length > 0 && <><h2>À faire soi-même</h2><ul class="menu">{manuelles.map((c) => <li><a href={`/societes/${c.id}`}>{c.nom}</a></li>)}</ul></>}

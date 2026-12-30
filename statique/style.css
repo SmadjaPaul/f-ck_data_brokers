@@ -19,6 +19,8 @@ input, select, textarea { width: 100%; min-height: 2.9rem; padding: .5rem .75rem
 .case { display: flex; gap: .65rem; align-items: center; font-weight: 400; min-height: 2.75rem; padding: .5rem 0; margin: .25rem 0; } .case input { width: 1.4rem; height: 1.4rem; min-height: 0; flex: none; margin: 0; padding: 0; accent-color: var(--fort); }
 button, .bouton { display: inline-block; min-height: 3rem; margin: .75rem 0 .25rem; padding: .7rem 1.2rem; font: inherit; font-weight: 600; line-height: 1.4; text-align: center; text-decoration: none; color: var(--sur-fort); background: var(--fort); border: 2px solid var(--fort); border-radius: .75rem; cursor: pointer; }
 .large { display: block; width: 100%; }
+/* Le geste principal d’une longue liste reste sous le pouce. */
+.collant { position: sticky; bottom: 4.25rem; box-shadow: 0 0 0 .5rem var(--fond); }
 .second { color: var(--fort); background: transparent; } .danger { color: var(--mal); background: transparent; border-color: var(--mal); }
 :focus-visible { outline: 3px solid var(--fort); outline-offset: 2px; }
 .gestes { display: flex; flex-wrap: wrap; gap: 0 .5rem; }
@@ -44,8 +46,8 @@ progress::-webkit-progress-bar { background: var(--trait); } progress::-webkit-p
 .phrase { font-size: 1.2rem; line-height: 1.4; } .calme { color: var(--doux); }
 .frise { display: grid; grid-template-columns: repeat(3, 1fr); list-style: none; margin: 1rem 0; padding: 0; text-align: center; font-size: .9rem; color: var(--doux); }
 .frise li { position: relative; padding-top: 1.9rem; }
-.frise li::before { content: ""; position: absolute; top: 0; left: calc(50% - .7rem); width: 1.4rem; height: 1.4rem; border: 2px solid var(--doux); border-radius: 50%; background: var(--fond); }
-.frise li + li::after { content: ""; position: absolute; top: .65rem; right: calc(50% + .9rem); width: calc(100% - 1.8rem); height: 2px; background: var(--trait); }
+.frise li::before { content: ""; box-sizing: border-box; z-index: 1; position: absolute; top: 0; left: calc(50% - .7rem); width: 1.4rem; height: 1.4rem; border: 2px solid var(--doux); border-radius: 50%; background: var(--fond); }
+.frise li + li::after { content: ""; box-sizing: border-box; position: absolute; top: .65rem; right: calc(50% + .9rem); width: calc(100% - 1.8rem); height: 2px; background: var(--trait); }
 .frise .fait::before { content: "✓"; color: var(--sur-fort); background: var(--fort); border-color: var(--fort); font-size: .85rem; font-weight: 700; line-height: 1.15rem; }
 .frise [aria-current] { color: var(--texte); font-weight: 700; } .frise [aria-current]:not(.fait)::before { border: .45rem solid var(--fort); }
 dl { margin: .5rem 0; } dt { color: var(--doux); font-size: .9rem; } dd { margin: 0 0 .4rem; }

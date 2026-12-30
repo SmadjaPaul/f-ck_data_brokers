@@ -40,12 +40,16 @@ async function entrer() {
 
 // Le code d'invitation arrive après le « # » : le navigateur ne l'envoie jamais dans une adresse.
 const champ = document.getElementById('code');
-let recu = location.hash.slice(1);
-if (recu && champ) {
+function lireLien() {
+  const recu = location.hash.slice(1);
+  if (!recu || !champ) return;
   history.replaceState(null, '', location.pathname);
   champ.value = recu;
   document.getElementById('invitation').open = true;
 }
+lireLien();
+// Coller le lien dans l'onglet déjà ouvert ne recharge pas la page.
+addEventListener('hashchange', lireLien);
 
 async function faire(action, suite) {
   dire('Un instant…');
