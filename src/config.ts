@@ -66,6 +66,8 @@ const Schema = z.object({
 });
 
 export type Config = z.output<typeof Schema>;
+/** Les réglages reconnus : .env.example les liste tous (un test le vérifie). */
+export const VARIABLES: readonly string[] = Object.keys(Schema.shape);
 
 export class ConfigInvalide extends Error {}
 

@@ -1,0 +1,17 @@
+# Ouvrir la sortie vers un service chez vous (ici un relais de courrier dans le cluster). Noms à adapter.
+# Pensez aussi à HOTES_INTERNES_AUTORISES, sans quoi le service refuse les adresses privées.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: fantomes-interne
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: fantomes }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: courrier }
+          podSelector:
+            matchLabels: { app.kubernetes.io/name: relais }
+      ports: [{ port: 465 }, { port: 993 }]

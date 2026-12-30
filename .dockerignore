@@ -1,0 +1,9 @@
+# Rien n'entre dans l'image sans être nommé : ni .env, ni base, ni dépôt Git.
+**
+!package.json
+!package-lock.json
+!.npmrc
+!tsconfig.json
+!tsconfig.build.json
+!src
+!statique
