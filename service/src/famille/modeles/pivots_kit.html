@@ -1,0 +1,33 @@
+{% extends 'base.html' %}{% set onglet = 'plus' %}
+{% import 'outils.html' as o %}
+{% block titre %}Kit de départ{% endblock %}
+{% block contenu %}
+<p class="retour"><a href="/pivots">‹ Couper les fils</a></p>
+<h1>Kit de départ</h1>
+<ol class="frise">{% for e in etapes %}<li{% if e.faite %} class="fait"{% endif %}{% if etape and e.cle == etape.cle %} aria-current="step"{% endif %}><a href="/pivots/kit?etape={{ e.cle }}">{{ ['Service', 'Alias', 'Nom'][loop.index0] }}<span class="cache">{{ ', fait' if e.faite }}</span></a></li>{% endfor %}</ol>
+{% if not etape %}
+<p class="bravo">Le kit est prêt. Les fantômes ont déjà moins de prise.</p>
+<p><a class="bouton" href="/pivots">Couper les fils</a></p>
+{% else %}
+<section class="suite"><h2>{{ etape.titre }}</h2>
+{% if etape.cle == 'service' %}
+<p>Un alias est une autre adresse qui arrive dans votre boîte.</p>
+{% if alias_url %}<p><a href="{{ alias_url }}" rel="noreferrer noopener">Ouvrir : {{ alias_nom }}</a></p>
+{% else %}<p><a href="/pivots/guide">Choisir un service d’alias</a></p>{% endif %}
+{% elif etape.cle == 'alias' %}
+<p>Créez-les dans ce service. Touchez un nom pour le sélectionner, puis copiez.</p>
+{% for a in alias %}<pre class="copier">{{ a }}</pre>{% endfor %}
+<p class="petit">Notez chaque adresse obtenue dans votre coffre de mots de passe. Plus tard, un alias par site si vous voulez.</p>
+<p class="petit">Achat livré : votre vrai nom. Banque, État, santé, travail, assurance : votre vraie adresse.</p>
+{% else %}
+<p>Pour un forum ou un jeu. Copiez-le dans votre coffre de mots de passe.</p>
+<pre class="copier">Nom d’emprunt : {{ emprunt.affiche }}
+Pseudo : {{ emprunt.pseudo }}</pre>
+<p class="petit">Il n’est pas gardé ici et change à chaque visite. <a href="/pivots/kit?etape=nom">En tirer un autre</a></p>
+<p class="petit">Jamais pour un achat livré : donnez votre vrai nom. Jamais pour la banque, l’État, la santé, le travail ou l’assurance : gardez aussi votre vraie adresse.</p>
+{% endif %}
+{% if etape.faite %}<p class="bravo">✓ Fait</p>{{ o.bouton(session, '/pivots/kit', 'Remettre à faire', {'etape': etape.cle, 'faite': '0'}, 'discret') }}
+{% else %}{{ o.bouton(session, '/pivots/kit', 'C’est fait', {'etape': etape.cle, 'faite': '1'}, '') }}{% endif %}
+</section>
+{% endif %}
+{% endblock %}

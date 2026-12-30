@@ -14,7 +14,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 from starlette.routing import Route
 
-from . import fiches
+from . import fiches, pivots
 from .actions import Actions
 from .autorisation import PREFIXE_ACCES, Autorisation, trop_vite
 from .comptes import PORTEES, PREFIXE_JETON, Comptes, hacher
@@ -94,6 +94,7 @@ def fils(a: Actions, f: Fond) -> Any:
     t = a.fils()
     champs = ('id', 'service', 'sorte', 'etat', 'conseil')
     return {'propose': t['propose']['id'] if t['propose'] else None,
+            'kit_de_depart': {'page': a.comptes.config.url + '/pivots/kit', 'etapes': t['kit'], 'alias_suggeres': list(pivots.ALIAS_DE_DEPART)},
             'fils': [{'identifiant_partage': g['nom'], 'comptes': [{c: k[c] for c in champs} for k in g['comptes']]} for g in t['groupes']]}
 
 
@@ -137,6 +138,7 @@ OUTILS: dict[str, tuple[str, dict[str, Any], list[str], bool, Callable[..., Any]
     'proposer_protection': ('Conseille à la personne un geste de la liste « bouclier », avec un motif court. Elle seule le coche ; un geste posé ou écarté ne se repropose pas.',
                             {'cle': TEXTE, 'motif': {**TEXTE, 'description': '200 caractères au plus, sans lien'}}, ['cle', 'motif'], False, _fait('proposer_protection')),
     'pivots': ('« Couper les fils » : les comptes que la personne a listés, l’identifiant réutilisé que chacun partage (une étiquette, jamais sa valeur) et où elle en est. '
+               'Aussi le kit de départ : guidez la personne, elle seule coche ses étapes. '
                'Vous pouvez préparer un alias avec vos propres outils et son accord ; n’ouvrez pas de comptes en série et ne contournez aucun captcha.', {}, [], True, fils),
     'proposer_coupure': ('Propose à la personne le compte à changer maintenant, avec un motif court. Jamais un compte « important ». Elle seule décide.',
                          {'fil': NOMBRE, 'motif': {**TEXTE, 'description': '200 caractères au plus, sans lien ni adresse'}}, ['fil', 'motif'], False, _fait('proposer_coupure')),

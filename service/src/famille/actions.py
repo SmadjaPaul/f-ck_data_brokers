@@ -414,6 +414,12 @@ class Actions:
             d.noter(self.acteur, 'remplacement noté prêt', pivots.preparer(d, fil, self.acteur))
 
     @reserve_a_la_personne
+    def cocher_kit(self, etape: str, faite: bool) -> None:
+        with self._dossier() as d:
+            pivots.cocher_kit(d, etape, faite)
+            d.noter(self.acteur, 'kit : étape faite' if faite else 'kit : étape à refaire', pivots.KIT[etape])
+
+    @reserve_a_la_personne
     def ajouter_fil(self, service: str, pivot: str, sorte: str) -> str:
         with self._dossier() as d:
             nom = pivots.ajouter(d, service, pivot, sorte)

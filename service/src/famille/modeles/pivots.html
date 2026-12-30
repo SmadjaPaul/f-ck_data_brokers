@@ -11,6 +11,10 @@
 <select id="c-sorte" name="sorte" required><option value="">Choisissez</option>{% for cle, nom in SORTES.items() %}<option value="{{ cle }}">{{ nom }}</option>{% endfor %}</select>
 <button class="{{ classe }}">Ajouter</button></form>
 {% endmacro %}
+{% macro carte_kit() %}
+{% set faites = t.kit|selectattr('faite')|list|length %}
+{% if faites < t.kit|length %}<ul class="cartes"><li><a class="fiche" href="/pivots/kit"><strong>Kit de départ</strong><span>{{ faites }} sur {{ t.kit|length }}</span></a></li></ul>{% endif %}
+{% endmacro %}
 {% block contenu %}
 <h1>Couper les fils</h1>
 <p class="calme">La même adresse partout relie vos comptes. Les fantômes suivent le fil.</p>
@@ -36,6 +40,7 @@
 {% endif %}
 </section>
 {% else %}<p class="bravo">Tous vos comptes sont triés. Les fantômes perdent le fil.</p>{% endif %}
+{{ carte_kit() }}
 <p><a href="/pivots/guide">Comment faire, pas à pas</a></p>
 <p><a href="/pivots/pseudo">Trouver un nom d’emprunt</a></p>
 {% for g in t.groupes %}
@@ -53,5 +58,5 @@
 {% endfor %}
 <details class="coulisses"><summary>Ajouter un compte</summary>{{ formulaire('second') }}</details>
 {% endif %}
-{% if not t.total %}<p><a href="/pivots/guide">Comment faire, pas à pas</a></p>{% endif %}
+{% if not t.total %}{{ carte_kit() }}<p><a href="/pivots/guide">Comment faire, pas à pas</a></p>{% endif %}
 {% endblock %}

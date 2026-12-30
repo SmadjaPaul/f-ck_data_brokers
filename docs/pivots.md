@@ -124,6 +124,18 @@ class FournisseurAlias(Protocol):
 - Cloudflare : « Email Routing Rules Write » sur une zone, jeton du service.
 - Migadu : portée des clés non trouvée, à traiter comme un accès d'administration. Un motif de réécriture par personne, posé à la main, évite toute clé.
 
+## Le kit de départ
+
+`/pivots/kit` : trois étapes, une fois. Ouvrir son service d'alias ; créer trois alias (« achats », « forums », « newsletters ») ; prendre un nom d'emprunt tiré au hasard. La personne recopie elle-même les textes dans son coffre de mots de passe.
+
+Le service n'écrit rien dans le coffre, ne voit aucun mot de passe, ne garde ni alias ni nom d'emprunt : seulement les étapes cochées, par la personne seule. Son agent les lit et la guide.
+
+Un alias « achats » commun à toutes les boutiques les relie encore entre elles : il coupe le lien avec l'adresse principale, pas tous les fils. Un alias par site va plus loin.
+
+## Pas de boîte commune pour de vrais comptes
+
+Une seule boîte ouverte à tous paraît simple, et brouille l'identité. Mais **celui qui la lit peut réinitialiser les mots de passe des autres** (le lien arrive dans la boîte), voir leurs achats et leurs codes. Un membre ou un appareil compromis les expose tous, et personne ne sait qui a fait quoi. Elle ne convient qu'à ce qui n'a **aucune valeur** : un téléchargement, une inscription jetable. Jamais un compte à garder, à payer ou à récupérer.
+
 ## Intégrer à son homelab
 
 | Besoin | Comment |
