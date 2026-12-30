@@ -13,7 +13,7 @@ async function imap(...a: Parameters<typeof fauxImap>) { const s = await fauxIma
 
 const envoi: Envoi = { expediteur: 'moi@famille.example', reponseA: 'moi@famille.example', destinataire: 'dpo@societe.example', objet: 'Demande d’effacement', corps: 'Bonjour.\n.\nUne ligne avec un point seul.', messageId: '<abc123@famille.example>', enReponseA: '<avant@famille.example>' };
 const boite = (plus: object = {}, port = 465) => ({ expediteur: 'moi@famille.example', smtp: { hote: HOTE, port, utilisateur: 'moi', motDePasse: 'secret-app' }, imap: { hote: HOTE, port: 993, utilisateur: 'moi', motDePasse: 'secret-app' }, ...plus });
-const commun = { TRANSPORT: 'expediteur_unique', EXPEDITEUR: 'service@famille.example', SMTP_HOTE: HOTE, SMTP_UTILISATEUR: 'service', SMTP_MOT_DE_PASSE: 'secret-app', IMAP_HOTE: HOTE };
+const commun = { TRANSPORT: 'expediteur_unique', MANDATAIRE: 'Maison Exemple', EXPEDITEUR: 'service@famille.example', SMTP_HOTE: HOTE, SMTP_UTILISATEUR: 'service', SMTP_MOT_DE_PASSE: 'secret-app', IMAP_HOTE: HOTE };
 
 async function envoyer(scenario: Scenario, mode: 'tls' | 'starttls' | 'clair' = 'tls', delai = 2000, groupe = false) {
   const s = await smtp(scenario, mode, groupe);

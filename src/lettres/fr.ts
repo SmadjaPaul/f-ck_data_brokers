@@ -26,8 +26,9 @@ function reperes(c: Contexte): string {
   ]);
 }
 
-const mandat = (c: Contexte): string | false => c.mandat === true &&
-  `Cette lettre est écrite en mon nom, ${ligne(c.profil.nom)}, et à ma demande. Elle part d’une adresse réservée à ces demandes : merci de ne l’utiliser que pour me répondre et de ne pas l’ajouter à vos fichiers.`;
+/** Ce que la CNIL demande à un mandat : son objet, qui le donne, qui le reçoit. Confirmer la lettre, c'est le donner. */
+const mandat = (c: Contexte): string | false => !!c.mandat &&
+  `Mandat. Moi, ${ligne(c.profil.nom)}, je donne mandat à ${ligne(c.mandat)} pour exercer en mon nom, auprès de ${ligne(c.courtier.nom)}, mes droits d’accès, d’opposition et d’effacement, et pour recevoir vos réponses à cette adresse. J’ai donné ce mandat en validant ce message ; je peux le retirer à tout moment. Cette adresse est réservée à ces demandes : merci de ne l’utiliser que pour répondre et de ne pas l’ajouter à vos fichiers.`;
 
 /** Salutation, corps, puis la référence, la mention de mandat et la signature. */
 const lettre = (c: Contexte, objet: string, ...blocs: (string | false)[]): Texte => ({

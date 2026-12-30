@@ -73,6 +73,8 @@ OIDC_GROUPES=famille            # « * » : tout compte de l'annuaire
 OIDC_GROUPES_ADMIN=admins
 ```
 
+Sans session, le service envoie droit à l'annuaire : une personne déjà connectée ailleurs entre sans rien faire. C'est aussi ce qui évite une double connexion derrière un portail comme Cloudflare Access, s'il utilise le même annuaire.
+
 Retirer quelqu'un des groupes ferme sa porte à la prochaine connexion : ses agents sont alors coupés et ses lettres confirmées attendent un nouvel accord. S'il n'essaie pas de revenir, ses agents et ses envois s'arrêtent 30 jours après sa dernière connexion. **Pour un effet immédiat, suspendez aussi son compte**, page « Administration » : l'annuaire ne lève jamais une suspension.
 
 ## Kubernetes
@@ -95,7 +97,7 @@ kubectl -n fantomes logs deployment/fantomes     # le lien du premier administra
 | | Boîte personnelle (`boite_personnelle`, par défaut) | Adresse commune (`expediteur_unique`) |
 | --- | --- | --- |
 | Qui écrit | chacun, de sa propre adresse | le service, au nom de la personne |
-| À régler | chacun relie sa messagerie dans l'interface (mot de passe d'application) | `EXPEDITEUR`, `SMTP_*`, `IMAP_HOTE` |
+| À régler | chacun relie sa messagerie dans l'interface (mot de passe d'application) | `EXPEDITEUR`, `MANDATAIRE`, `SMTP_*`, `IMAP_HOTE` |
 | Pour | rien à héberger, adresse reconnue par les sociétés | les boîtes personnelles restent hors du service |
 | Contre | le service garde un mot de passe de messagerie, chiffré | une société peut douter de l'identité ; les réponses arrivent dans la boîte commune |
 
@@ -103,6 +105,7 @@ Ports acceptés : SMTP 465 ou 587, IMAP 993, toujours chiffrés.
 
 Pour l'adresse commune :
 
+- chaque lettre porte un **mandat** : la personne autorise `MANDATAIRE` (votre nom, ou celui de votre association) à écrire en son nom, et le donne en confirmant la lettre. [La CNIL demande](https://www.cnil.fr/fr/professionnels-comment-repondre-une-demande-de-droit-dacces) que le mandat dise son objet, qui le donne et qui le reçoit. Une société peut quand même vérifier l'identité de la personne ;
 - la boîte doit accepter les sous-adresses (`demandes+REF@example.org`) : c'est ainsi qu'une réponse retrouve sa demande ;
 - `SMTP_UTILISATEUR` et `SMTP_MOT_DE_PASSE` servent aussi à lire la boîte ;
 - **vérifiez par écrit les conditions de votre fournisseur** : beaucoup d'offres interdisent l'envoi automatisé ou pour le compte de tiers, et ferment le compte ;

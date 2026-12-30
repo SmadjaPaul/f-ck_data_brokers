@@ -73,6 +73,8 @@ OIDC_GROUPES=family            # "*": any account in the directory
 OIDC_GROUPES_ADMIN=admins
 ```
 
+Without a session, the service goes straight to the directory: someone already signed in elsewhere enters without doing anything. This also avoids a double sign-in behind a gateway such as Cloudflare Access, if it uses the same directory.
+
 Removing someone from the groups closes the door at their next sign-in: their agents are then cut off and their confirmed letters wait for a new approval. If they never try to come back, their agents and letters stop 30 days after their last sign-in. **For an immediate effect, also suspend their account**, on the "Administration" page: the directory never lifts a suspension.
 
 ## Kubernetes
@@ -95,7 +97,7 @@ kubectl -n fantomes logs deployment/fantomes     # the first administrator's lin
 | | Personal mailbox (`boite_personnelle`, default) | Shared address (`expediteur_unique`) |
 | --- | --- | --- |
 | Who writes | each person, from their own address | the service, on the person's behalf |
-| To set up | each person links their mailbox in the interface (app password) | `EXPEDITEUR`, `SMTP_*`, `IMAP_HOTE` |
+| To set up | each person links their mailbox in the interface (app password) | `EXPEDITEUR`, `MANDATAIRE`, `SMTP_*`, `IMAP_HOTE` |
 | Pros | nothing to host, companies recognise the address | personal mailboxes stay out of the service |
 | Cons | the service keeps a mailbox password, encrypted | a company may doubt the identity; replies land in the shared mailbox |
 
@@ -103,6 +105,7 @@ Accepted ports: SMTP 465 or 587, IMAP 993, always encrypted.
 
 For the shared address:
 
+- each letter carries an **authorisation**: the person allows `MANDATAIRE` (your name, or your association's) to write on their behalf, and gives it by confirming the letter. [The CNIL asks](https://www.cnil.fr/fr/professionnels-comment-repondre-une-demande-de-droit-dacces) that it state its purpose, who gives it and who receives it. A company may still check the person's identity;
 - the mailbox must accept sub-addresses (`requests+REF@example.org`): that is how a reply finds its request;
 - `SMTP_UTILISATEUR` and `SMTP_MOT_DE_PASSE` are also used to read the mailbox;
 - **check your provider's terms in writing**: many forbid automated sending or sending for third parties, and close the account;
