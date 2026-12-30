@@ -44,7 +44,7 @@ jobs:
           provenance: mode=max
           sbom: true
           cache-from: type=gha
-      - uses: sigstore/cosign-installer@v4
+      - uses: sigstore/cosign-installer@v4.1.4
       # On signe l'empreinte, pas une étiquette qui pourrait bouger.
       - run: cosign sign --yes "ghcr.io/${GITHUB_REPOSITORY,,}@${EMPREINTE}"
         env: { EMPREINTE: '${{ steps.image.outputs.digest }}' }
