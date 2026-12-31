@@ -9,7 +9,7 @@ export const courrier: typeof fr = {
   reponseA: 'Reply to',
   a: 'To',
   objet: 'Subject',
-  lire: 'Read the letter',
+  lire: 'See the exact text of the letter',
   relire: 'Read and confirm',
   doutes: (n: number) => p(n, 'send to check', 'sends to check'),
   aucune: 'No letter to confirm.',

@@ -53,11 +53,11 @@ const envois: Page = {
             <Geste action="/envois/confirmer" csrf={csrf}>
               <p>{t.rien}</p>
               {t.aideLangue && <p class="aide">{t.aideLangue}</p>}
-              <ul class="cartes">{aConfirmer.map((l, i) => (
+              <ul class="cartes">{aConfirmer.map((l) => (
                 <li>
                   <label class="case"><input type="checkbox" name="lettre" value={l.id} checked /> <strong>{noms.get(l.id)} · {v.t.mots.genreLettre[l.genre]}</strong></label>
                   <input type="hidden" name={`e-${l.id}`} value={empreinte(l)} />
-                  <Texte t={t} l={l} ouvert={i === 0} />
+                  <Texte t={t} l={l} ouvert={false} />
                   <button class="second danger" formaction={`/lettres/${l.id}/ecarter`}>{t.ecarter}</button>
                 </li>
               ))}</ul>

@@ -37,7 +37,7 @@ export function valeurSure(sorte: SorteIdentifiant, brut: string): string {
 }
 
 export class Sondes extends Porte {
-  constructor(base: ConstructorParameters<typeof Porte>[0], compteId: string, acteur: ConstructorParameters<typeof Porte>[2], horloge: ConstructorParameters<typeof Porte>[3], private readonly radar: Radar, private readonly parJour = 10) {
+  constructor(base: ConstructorParameters<typeof Porte>[0], compteId: string, acteur: ConstructorParameters<typeof Porte>[2], horloge: ConstructorParameters<typeof Porte>[3], private readonly radar: Radar, readonly parJour = 10) {
     super(base, compteId, acteur, horloge);
   }
 
@@ -85,7 +85,7 @@ export class Sondes extends Porte {
 
   /** Cherche, note chaque trouvaille dans les traces de la personne, puis écrit au journal. */
   async chercher(id: string, moteur: Moteur): Promise<{ trouvees: number; nouvelles: number }> {
-    this.personne();
+    this.preparer();
     const ligne = await this.un(id);
     // Compter et noter dans la même transaction : deux requêtes en parallèle ne passent pas le plafond.
     // Le journal d'abord : une recherche qui plante compte quand même, pour que le plafond tienne.

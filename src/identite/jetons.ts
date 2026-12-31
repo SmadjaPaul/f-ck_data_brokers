@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto';
+import { randomBytes, timingSafeEqual } from 'node:crypto';
 import type { Base } from '../base/ouvrir.js';
 import { hacher, nouvelId } from '../coeur/empreinte.js';
 import { Souci } from '../erreurs.js';
@@ -60,4 +60,24 @@ export async function retirer(base: Base, horloge: Horloge, compteId: string, id
 /** Les jetons périmés ne servent plus à rien : ils ne sont pas montrés. */
 export function lister(base: Base, horloge: Horloge, compteId: string): Promise<Jeton[]> {
   return base.selectFrom('jetons').select(['id', 'nom', 'niveau', 'cree', 'expire', 'vu']).where('compte_id', '=', compteId).where('expire', '>', horloge()).orderBy('cree').orderBy('id').execute();
+}
+
+const PREFIXE_PASSERELLE = 'fg_';
+/** La clé que la passerelle calcule pour une personne : « fg_ » + sha256(graine:fantomes:sujet), sujet = identifiant du compte. */
+export const clePasserelle = (graine: string, compteId: string): string => PREFIXE_PASSERELLE + hacher(`${graine}:fantomes:${compteId}`);
+
+/**
+ * Une clé de la passerelle ouvre le compte dont elle est le calcul : aucun jeton à créer ni à coller. Mêmes gardes que
+ * `verifier` (compte actif, présence). Niveau « préparer » : la passerelle borne les outils ; aucun ne confirme ni n'envoie.
+ * Comparaison sur l'ensemble des comptes actifs, sans court-circuit : le temps ne dit pas lequel s'en approche.
+ */
+export async function verifierPasserelle(base: Base, horloge: Horloge, secret: string, graine: string, presence?: number): Promise<Porteur | null> {
+  if (!/^fg_[0-9a-f]{64}$/.test(secret)) return null;
+  const maintenant = horloge();
+  const comptes = await base.selectFrom('comptes').select(['id', 'nom']).where('etat', '=', 'actif')
+    .$if(presence !== undefined, (q) => q.where('vu', '>', maintenant - presence!)).orderBy('id').limit(1000).execute();
+  const voulu = Buffer.from(secret);
+  let trouve: { id: string; nom: string } | null = null;
+  for (const c of comptes) if (timingSafeEqual(Buffer.from(clePasserelle(graine, c.id)), voulu)) trouve = c;
+  return trouve ? { compteId: trouve.id, nom: 'agent personnel', niveau: 'preparer' } : null;
 }

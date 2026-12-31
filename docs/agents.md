@@ -18,14 +18,18 @@ claude mcp add --transport http fantomes https://donnees.example.org/mcp --heade
 
 Ne partagez pas un jeton : il ouvre tout l'espace de la personne qui l'a créé, et le journal ne saurait plus qui a fait quoi.
 
+## Sans jeton : par la passerelle
+
+Quand `PASSERELLE_GRAINE` est posée (au moins 32 caractères, la même que celle de la passerelle MCP), la passerelle calcule pour chaque personne une clé `fg_` + sha256(`graine:fantomes:identifiant du compte`) : personne ne crée ni ne colle rien. La clé ouvre le compte dont elle est le calcul, niveau « préparer », avec les mêmes gardes (compte actif, présence) ; aucun outil ne confirme ni n'envoie. Un compte suspendu ou sans connexion depuis 30 jours n'ouvre plus rien. Les jetons de la page « Mes agents » restent valables.
+
 ## Deux niveaux
 
 | Niveau | Ce que l'agent peut faire |
 | --- | --- |
-| Regarder (`lire`, par défaut) | `etat`, `societes`, `fiche_societe`, `demandes`, `demande`, `lettre`, `notes`, `journal`, `traces`, `protection`, `comptes_en_ligne` |
-| Regarder et préparer (`preparer`) | en plus : `completer_profil`, `preparer_demandes`, `ecarter_lettre`, `preparer_relances`, `preparer_suite`, `ajouter_note`, `noter_trace`, `conseiller_trace`, `importer_comptes`, `compte_pret` |
+| Regarder (`lire`, par défaut) | `etat`, `societes`, `fiche_societe`, `demandes`, `demande`, `lettre`, `notes`, `journal`, `traces`, `protection`, `comptes_en_ligne`, `adresses` (identifiants déclarés par la personne, abrégés) |
+| Regarder et préparer (`preparer`) | en plus : `completer_profil`, `preparer_demandes`, `ecarter_lettre`, `preparer_relances`, `preparer_suite`, `ajouter_note`, `noter_trace`, `conseiller_trace`, `importer_comptes`, `compte_pret`, `chercher_adresse` (recherche OSINT sur un identifiant déjà déclaré ; plafond par jour, journal) |
 
-Aucun outil ne confirme, n'envoie, ne relie une messagerie, ne classe une réponse, ne change un réglage ni ne supprime un espace. `completer_profil` ajoute ce qui manque et ne remplace rien. `importer_comptes` prend des noms de services et leurs sites, jamais un identifiant ni un mot de passe.
+Un agent ne peut pas ajouter d’identifiant à chercher : seule la personne le déclare comme sien, sur la page web. Aucun outil ne confirme, n'envoie, ne relie une messagerie, ne classe une réponse, ne change un réglage ni ne supprime un espace. `completer_profil` ajoute ce qui manque et ne remplace rien. `importer_comptes` prend des noms de services et leurs sites, jamais un identifiant ni un mot de passe.
 
 ## Derrière une passerelle
 
