@@ -37,10 +37,10 @@ Posez alors `URL_PUBLIQUE=https://donnees.example.org`. **Faites-le avant de cr�
 Une version étiquetée est publiée sur `ghcr.io/<propriétaire>/<dépôt>`, pour amd64 et arm64, avec sa provenance et une signature. Vérifiez-la, puis utilisez-la :
 
 ```sh
-cosign verify ghcr.io/<propriétaire>/<dépôt>:0.1.5 \
+cosign verify ghcr.io/<propriétaire>/<dépôt>:0.1.6 \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
   --certificate-identity-regexp '^https://github.com/<propriétaire>/<dépôt>/.github/workflows/image.yml@refs/tags/v'
-IMAGE=ghcr.io/<propriétaire>/<dépôt>:0.1.5 docker compose up -d --no-build
+IMAGE=ghcr.io/<propriétaire>/<dépôt>:0.1.6 docker compose up -d --no-build
 ```
 
 Écrivez `IMAGE=…` dans `.env` pour ne pas l'oublier.
