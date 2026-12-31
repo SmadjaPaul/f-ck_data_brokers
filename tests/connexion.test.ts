@@ -118,7 +118,7 @@ describe('annuaire OIDC, de bout en bout', () => {
     const perdu = await n.aller('/refus?error=state_mismatch');
     expect(perdu.status).toBe(400);
     expect(await perdu.text()).toContain('Connexion interrompue');
-    for (const url of ['/refus', '/refus?error=unable_to_get_user_info']) {
+    for (const url of ['/refus', '/refus?error=unable_to_get_user_info', '/refus?error=access_denied']) {
       const r = await n.aller(url);
       expect(r.status, url).toBe(403);
       expect(await r.text(), url).toContain('Connexion refusée');
