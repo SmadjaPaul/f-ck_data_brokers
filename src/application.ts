@@ -12,6 +12,7 @@ import { creerInterne } from './interne.js';
 import { creerPlanificateur, type Relever } from './taches.js';
 import { creerWeb } from './web/app.js';
 import type { SourceFuites } from './suivi/fuites.js';
+import type { Moteur } from './suivi/moteur.js';
 import type { Fiches, Messagerie } from './web/types.js';
 
 export interface Pieces {
@@ -24,6 +25,8 @@ export interface Pieces {
   fiche: Fiches;
   relever: Relever;
   fuites: SourceFuites;
+  /** Le moteur de « Mes adresses » ; sans lui, on ne fait que noter les adresses. */
+  moteur?: Moteur | undefined;
   mcp?: ((outils: Outils, fuites: SourceFuites, souci: (e: unknown) => void) => (requete: Request) => Response | Promise<Response>) | undefined;
   horloge?: Horloge | undefined;
   journaliser?: ((message: string) => void) | undefined;
@@ -51,7 +54,7 @@ export async function creerApplication(p: Pieces) {
 
   const identite = await creerIdentite({ base, config, horloge, journaliser });
   await identite.amorcer();
-  const app = creerWeb({ config, base, outils, identite, messagerie: p.messagerie, fiche: p.fiche, fuites: p.fuites }, { journaliser, mcp: p.mcp?.(outils, p.fuites, (e) => souci('mcp', e)) });
+  const app = creerWeb({ config, base, outils, identite, messagerie: p.messagerie, fiche: p.fiche, fuites: p.fuites, moteur: p.moteur }, { journaliser, mcp: p.mcp?.(outils, p.fuites, (e) => souci('mcp', e)) });
   const planificateur = creerPlanificateur({ base, outils, file, relever: p.relever, actif: config.PLANIFICATEUR, souci });
   return { app, interne: creerInterne(base, planificateur, erreurs), file, identite, outils, planificateur, arreter: () => planificateur.arreter() };
 }

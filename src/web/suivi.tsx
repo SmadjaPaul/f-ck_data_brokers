@@ -2,6 +2,7 @@ import { direSouci, Souci } from '../erreurs.js';
 import { jour, jourDit, redire, type Textes } from '../langues/index.js';
 import { IDENTIFIANTS, pseudonyme, SORTES } from '../suivi/fils.js';
 import type { GesteVu } from '../suivi/gestes.js';
+import { SORTES_IDENTIFIANT } from '../suivi/sondes.js';
 import { CHOIX, DECISIONS, lettrePage, recherches, TRIS } from '../suivi/radar.js';
 import type { Fil } from '../base/schema.js';
 import { Geste } from './mise-en-page.js';
@@ -220,7 +221,46 @@ const fils: Page = {
   },
 };
 
-export const pagesSuivi: Page[] = [traces, trace, bouclier, fils];
+const adresses: Page = {
+  chemin: '/adresses', qui: 'personne',
+  async rendre(v) {
+    const t = v.t.suivi.adresses;
+    const liste = await v.suivi.sondes.liste();
+    const csrf = csrfDe(v);
+    const actif = Boolean(v.d.moteur);
+    return {
+      titre: t.titre, onglet: 'plus',
+      corps: (
+        <>
+          <h1>{t.h1}</h1>
+          <p>{t.aide}</p>
+          <p class="petit">{t.cadre}</p>
+          {!actif && <p class="message">{t.sansMoteur}</p>}
+          <details open={!liste.length}><summary>{t.ajouter}</summary>
+            <Geste action="/adresses/ajouter" csrf={csrf}>
+              <label for="sorte">{t.genre}</label><select id="sorte" name="sorte">{SORTES_IDENTIFIANT.map((s) => <option value={s}>{t.sortes[s]}</option>)}</select>
+              <label for="valeur">{t.valeur}</label><input id="valeur" name="valeur" required maxlength={200} autocapitalize="none" />
+              <label for="libelle">{t.libelle}</label><input id="libelle" name="libelle" maxlength={40} placeholder={t.exempleLibelle} />
+              <button class="large">{t.bouton}</button>
+            </Geste>
+          </details>
+          <ul class="cartes">{liste.map((a) => (
+            <li>
+              <strong>{a.valeur}</strong> <span class="pastille">{t.sortes[a.sorte]}</span>{a.libelle ? <> · {a.libelle}</> : null}
+              <p class="petit">{a.vu ? t.cherche(jour(v.t, a.vu)) : t.jamaisCherche}</p>
+              {actif && <Geste action={`/adresses/${a.id}/chercher`} csrf={csrf}><button class="second">{t.chercher}</button></Geste>}
+              <Geste action={`/adresses/${a.id}/retirer`} csrf={csrf}><button class="second danger">{t.retirer}</button></Geste>
+            </li>
+          ))}</ul>
+          {liste.length > 0 && <p><a href="/traces">{t.voirTraces}</a></p>}
+          <p class="petit">{t.rienTrouve}</p>
+        </>
+      ),
+    };
+  },
+};
+
+export const pagesSuivi: Page[] = [traces, trace, bouclier, fils, adresses];
 
 const action = (chemin: string, faire: (v: Visite) => Promise<string>): Action => ({ chemin, qui: 'personne', faire });
 export const actionsSuivi: Action[] = [
@@ -248,6 +288,22 @@ export const actionsSuivi: Action[] = [
       v.dire(v.t.suivi.bouclier.bravo);
     } else await v.suivi.gestes.decocher(v.champ('geste'));
     return '/bouclier';
+  }),
+  action('/adresses/ajouter', async (v) => {
+    const { nouveau } = await v.suivi.sondes.ajouter(un(SORTES_IDENTIFIANT, v.champ('sorte')), v.champ('valeur'), v.champ('libelle'));
+    v.dire(nouveau ? v.t.suivi.adresses.ajoutee : v.t.suivi.adresses.deja);
+    return '/adresses';
+  }),
+  action('/adresses/:id/chercher', async (v) => {
+    if (!v.d.moteur) throw new Souci('moteurIndisponible');
+    const r = await v.suivi.sondes.chercher(v.param('id'), v.d.moteur);
+    v.dire(v.t.suivi.adresses.resultat(r.trouvees, r.nouvelles));
+    return r.nouvelles ? '/traces' : '/adresses';
+  }),
+  action('/adresses/:id/retirer', async (v) => {
+    await v.suivi.sondes.retirer(v.param('id'));
+    v.dire(v.t.suivi.adresses.retiree);
+    return '/adresses';
   }),
   action('/fils/declarer', async (v) => {
     const { nouveau } = await v.suivi.fils.declarer({ service: v.champ('service'), sites: v.champ('site') ? [v.champ('site')] : [], identifiant: v.champ('identifiant') });

@@ -1,5 +1,5 @@
 export const reglages = {
-  plus: { titre: 'Plus', traces: 'Mes traces sur Internet', bouclier: 'Mon bouclier', fils: 'Mes comptes en ligne', profil: 'Mon profil', messagerie: 'Ma messagerie', agents: 'Mes agents', reglages: 'Réglages', admin: 'Administration', deconnecter: 'Se déconnecter' },
+  plus: { titre: 'Plus', traces: 'Mes traces sur Internet', bouclier: 'Mon bouclier', fils: 'Mes comptes en ligne', adresses: 'Mes adresses', profil: 'Mon profil', messagerie: 'Ma messagerie', agents: 'Mes agents', reglages: 'Réglages', admin: 'Administration', deconnecter: 'Se déconnecter' },
   profil: {
     titre: 'Mon profil',
     ecrit: 'Ce qui sera écrit dans vos lettres, rien de plus.',

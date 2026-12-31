@@ -76,6 +76,8 @@ export interface TableTraces {
   decision: Generated<'' | 'garder' | 'effacer' | 'demander' | 'fait'>;
   cree: number;
 }
+export type SorteIdentifiant = 'courriel' | 'pseudo' | 'domaine' | 'telephone';
+export interface TableIdentifiants { compte_id: string; id: string; sorte: SorteIdentifiant; valeur: string; libelle: string; cree: number; vu: number | null }
 export interface TableGestes { compte_id: string; geste: string; fait: number }
 /** « important » : banque, État, santé, travail. */
 export type SorteFil = 'important' | 'achats' | 'libre';
@@ -116,6 +118,7 @@ export interface Tables {
   journal: TableJournal;
   notes: TableNotes;
   traces: TableTraces;
+  identifiants: TableIdentifiants;
   gestes: TableGestes;
   fils: TableFils;
   jetons: TableJetons;
@@ -129,3 +132,4 @@ export type Lettre = Selectable<TableLettres>;
 export type Reponse = Selectable<TableReponses>;
 export type Trace = Selectable<TableTraces>;
 export type Fil = Selectable<TableFils>;
+export type Identifiant = Selectable<TableIdentifiants>;

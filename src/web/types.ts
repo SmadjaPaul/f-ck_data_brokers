@@ -5,6 +5,7 @@ import type { Config } from '../config.js';
 import type { Identite } from '../identite/identite.js';
 import type { Siege } from '../lettres/index.js';
 import type { SourceFuites } from '../suivi/fuites.js';
+import type { Moteur } from '../suivi/moteur.js';
 import type { Suivi } from '../suivi/suivi.js';
 import type { Child } from 'hono/jsx';
 import type { Langue, Textes } from '../langues/index.js';
@@ -38,6 +39,7 @@ export interface Dependances {
   messagerie: Messagerie;
   fiche: Fiches;
   fuites: SourceFuites;
+  moteur?: Moteur | undefined;
 }
 
 /** Ce qu'on dit à la personne après un geste, une seule fois. */
