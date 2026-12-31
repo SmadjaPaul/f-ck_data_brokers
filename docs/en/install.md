@@ -37,10 +37,10 @@ Then set `URL_PUBLIQUE=https://data.example.org`. **Do it before creating the pa
 Tagged versions are published on `ghcr.io/<owner>/<repository>`, for amd64 and arm64, with provenance and a signature. Verify it, then use it:
 
 ```sh
-cosign verify ghcr.io/<owner>/<repository>:0.1.3 \
+cosign verify ghcr.io/<owner>/<repository>:0.1.4 \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
   --certificate-identity-regexp '^https://github.com/<owner>/<repository>/.github/workflows/image.yml@refs/tags/v'
-IMAGE=ghcr.io/<owner>/<repository>:0.1.3 docker compose up -d --no-build
+IMAGE=ghcr.io/<owner>/<repository>:0.1.4 docker compose up -d --no-build
 ```
 
 Write `IMAGE=…` in `.env` so you don't forget it.

@@ -20,7 +20,7 @@ spec:
         seccompProfile: { type: RuntimeDefault }
       containers:
         - name: restauration
-          image: registre.example.org/fantomes:0.1.3
+          image: registre.example.org/fantomes:0.1.4
           command: [node, dist/commandes.js, restaurer, /data/copie.db]
           envFrom:
             - configMapRef: { name: fantomes }
