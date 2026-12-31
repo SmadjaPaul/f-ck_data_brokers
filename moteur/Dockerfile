@@ -1,5 +1,7 @@
 # syntax=docker/dockerfile:1
-# Le moteur de « Mes adresses » : OpenOSINT (MIT) derrière un serveur HTTP de 100 lignes, sans autre rôle.
+# Le moteur de « Mes adresses » : OpenOSINT (MIT), holehe (GPL-3.0) et sherlock (MIT) derrière un serveur HTTP de 100 lignes, sans autre rôle.
+# Licences : holehe est sous GPL-3.0. Le code source de cette image (ce dépôt, dossier moteur/ et requirements.txt) est public, les versions
+# de chaque paquet sont verrouillées ; le texte de licence de chaque paquet est dans son dossier dist-info de /venv.
 # Dépendances verrouillées avec leurs empreintes (requirements.txt, produit par `uv pip compile --generate-hashes`).
 FROM python:3.13-slim-trixie AS construction
 ENV PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_NO_CACHE_DIR=1

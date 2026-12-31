@@ -13,6 +13,10 @@ const administration: Page = {
   chemin: '/admin', qui: 'admin',
   async rendre(v) {
     const comptes = await v.d.base.selectFrom('comptes').select(['id', 'nom', 'courriel', 'role', 'etat', 'vu']).orderBy('cree').orderBy('id').execute();
+    // Le journal des recherches : qui, quand, sorte et valeur masquée. Jamais le résultat, jamais la valeur entière.
+    const recherches = await v.d.base.selectFrom('journal').innerJoin('comptes', 'comptes.id', 'journal.compte_id')
+      .select(['journal.id', 'journal.quand', 'journal.detail', 'comptes.nom']).where('journal.action', '=', 'recherche faite')
+      .orderBy('journal.quand', 'desc').orderBy('journal.id').limit(100).execute();
     const csrf = csrfDe(v);
     const t = v.t.reglages.admin;
     return {
@@ -50,6 +54,13 @@ const administration: Page = {
               )}
             </li>
           ))}</ul>
+          <h2>{t.recherches}</h2>
+          <p class="petit">{t.recherchesAide}</p>
+          {recherches.length === 0 ? <p class="petit">{t.aucuneRecherche}</p> : (
+            <ul class="cartes">{recherches.map((r) => (
+              <li><p class="petit">{jour(v.t, r.quand)} · {r.nom === NOM_PROVISOIRE ? v.t.commun.administrateur : r.nom} · {r.detail}</p></li>
+            ))}</ul>
+          )}
         </>
       ),
     };
