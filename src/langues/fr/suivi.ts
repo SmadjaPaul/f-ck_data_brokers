@@ -82,7 +82,7 @@ export const suivi = {
     titre: 'Mes adresses',
     h1: 'Mes adresses',
     aide: 'Ajoutez vos adresses (anciennes, de travail, personnelles), vos pseudos, vos domaines et vos numéros. Le service cherche ce qu’on voit facilement de vous en ligne et le note dans « Mes traces ».',
-    cadre: 'Ce sont des recherches sur vous, pour vos conseils. Seul vous lisez les résultats ; chaque recherche est inscrite au journal, avec la date et une valeur abrégée. Pour chercher, la valeur complète part vers un moteur de recherche qui interroge des sites tiers avec elle : ces sites peuvent la voir, et certains peuvent vous envoyer un courriel de réinitialisation. Ne cherchez que ce qui est à vous.',
+    cadre: 'Ce sont des recherches sur vous, pour vos conseils. Seul vous lisez les résultats ; chaque recherche est inscrite au journal, avec la date et une valeur abrégée. L’administrateur du service peut lire ce journal, jamais le résultat. Pour chercher, la valeur complète part vers un moteur de recherche qui interroge des sites tiers avec elle : ces sites peuvent la voir, et certains peuvent vous envoyer un courriel de réinitialisation. Ne cherchez que ce qui est à vous.',
     miens: 'Cette valeur est la mienne.',
     sansMoteur: 'La recherche n’est pas encore branchée sur ce service : vous pouvez déjà noter vos adresses.',
     ajouter: 'Ajouter une adresse',
