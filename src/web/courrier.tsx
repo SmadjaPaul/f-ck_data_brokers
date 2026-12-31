@@ -18,6 +18,8 @@ const commune = (v: Visite): boolean => v.d.config.TRANSPORT === 'expediteur_uni
 const Texte = ({ t, l, ouvert }: { t: Textes['courrier']; l: Lettre; ouvert: boolean }) => (
   <>
     <dl>
+      <dt>{t.de}</dt><dd>{l.expediteur}</dd>
+      <dt>{t.reponseA}</dt><dd>{l.reponse_a}</dd>
       <dt>{t.a}</dt><dd>{l.destinataire}</dd>
       <dt>{t.objet}</dt><dd>{l.objet}</dd>
     </dl>

@@ -75,7 +75,7 @@ export async function verifierPasserelle(base: Base, horloge: Horloge, secret: s
   if (!/^fg_[0-9a-f]{64}$/.test(secret)) return null;
   const maintenant = horloge();
   const comptes = await base.selectFrom('comptes').select(['id', 'nom']).where('etat', '=', 'actif')
-    .$if(presence !== undefined, (q) => q.where('vu', '>', maintenant - presence!)).limit(1000).execute();
+    .$if(presence !== undefined, (q) => q.where('vu', '>', maintenant - presence!)).orderBy('id').limit(1000).execute();
   const voulu = Buffer.from(secret);
   let trouve: { id: string; nom: string } | null = null;
   for (const c of comptes) if (timingSafeEqual(Buffer.from(clePasserelle(graine, c.id)), voulu)) trouve = c;
