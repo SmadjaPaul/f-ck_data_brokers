@@ -50,23 +50,24 @@ async function suite(v: Visite): Promise<Suite> {
   return { titre: t.calme.titre, texte: combien('confirmee') ? t.calme.partent : t.calme.rien };
 }
 
-/** Le score global : quatre axes, chacun avec ses points et le geste qui en rapporte. Rien de caché. */
-async function protection(v: Visite, demandes: readonly { etat: string }[], attrapes: number) {
-  const e = v.espace;
-  const miseEnRoute = (await e.profil() ? 10 : 0) + (await expediteurPret(v) ? 10 : 0);
-  const restantes = (await aPreparer(v)).length;
-  const prevenues = demandes.length + restantes ? Math.round((40 * demandes.length) / (demandes.length + restantes)) : 0;
-  const effaces = demandes.length ? Math.round((20 * attrapes) / demandes.length) : 0;
-  const { faits, total } = await v.suivi.gestes.resume();
-  const gestes = total ? Math.round((20 * faits) / total) : 0;
+/** Le score global : quatre axes, chacun avec ses points et le geste qui en rapporte. Rien de caché ; chaque axe et le total restent dans leurs bornes. */
+export function calculerProtection(m: { profil: boolean; boite: boolean; demandes: number; restantes: number; attrapes: number; faits: number; total: number }) {
+  const part = (max: number, num: number, den: number) => (den > 0 ? Math.min(max, Math.max(0, Math.round((max * num) / den))) : 0);
   const axes = [
-    { cle: 'miseEnRoute', points: miseEnRoute, max: 20 },
-    { cle: 'prevenues', points: prevenues, max: 40 },
-    { cle: 'effaces', points: effaces, max: 20 },
-    { cle: 'gestes', points: gestes, max: 20 },
+    { cle: 'miseEnRoute', points: (m.profil ? 10 : 0) + (m.boite ? 10 : 0), max: 20 },
+    { cle: 'prevenues', points: part(40, m.demandes, m.demandes + m.restantes), max: 40 },
+    { cle: 'effaces', points: part(20, m.attrapes, m.demandes), max: 20 },
+    { cle: 'gestes', points: part(20, m.faits, m.total), max: 20 },
   ] as const;
-  const total100 = axes.reduce((n, a) => n + a.points, 0);
-  return { axes, total: total100 };
+  return { axes, total: Math.min(100, axes.reduce((n, a) => n + a.points, 0)) };
+}
+
+async function protection(v: Visite, demandes: readonly { etat: string }[], attrapes: number) {
+  const { faits, total } = await v.suivi.gestes.resume();
+  return calculerProtection({
+    profil: Boolean(await v.espace.profil()), boite: await expediteurPret(v),
+    demandes: demandes.length, restantes: (await aPreparer(v)).length, attrapes, faits, total,
+  });
 }
 
 export const maison: Page = {

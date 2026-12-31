@@ -27,8 +27,8 @@ export const maison = {
   chasserEtranger: { titre: 'Des sociétés hors de France', texte: (n: number) => `${p(n, 'société étrangère pourrait', 'sociétés étrangères pourraient')} garder des informations sur vous. Leur lettre part en anglais, avec les mêmes droits : c’est pourquoi elles sont proposées à part, après celles qui écrivent en français.`, bouton: 'Préparer les lettres' },
   protection: {
     titre: 'Protection', sur: (n: number) => `${n} sur 100`,
-    palier: (n: number): string => (n >= 90 ? 'imprenable' : n >= 65 ? 'bien protégé' : n >= 30 ? 'en route' : 'au départ'),
-    comment: 'Comment ce score se calcule',
+    palier: (n: number): string => (n >= 90 ? 'très bien protégé' : n >= 65 ? 'bien protégé' : n >= 30 ? 'en route' : 'au départ'),
+    comment: 'Ce score mesure les gestes faits, pas l’absence de vos données chez les sociétés. Comment il se calcule',
     complet: 'Complet.',
     axes: {
       miseEnRoute: { nom: 'Mise en route', astuce: 'Remplissez votre profil et reliez la boîte d’envoi.' },

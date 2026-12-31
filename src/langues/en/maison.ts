@@ -28,8 +28,8 @@ export const maison: typeof fr = {
   chasserEtranger: { titre: 'Companies outside France', texte: (n: number) => `${p(n, 'foreign company may', 'foreign companies may')} be keeping information about you. Their letter is in English, with the same rights: that is why they come after the ones that write in French.`, bouton: 'Prepare the letters' },
   protection: {
     titre: 'Protection', sur: (n: number) => `${n} out of 100`,
-    palier: (n: number): string => (n >= 90 ? 'impregnable' : n >= 65 ? 'well protected' : n >= 30 ? 'on the way' : 'just starting'),
-    comment: 'How this score is worked out',
+    palier: (n: number): string => (n >= 90 ? 'very well protected' : n >= 65 ? 'well protected' : n >= 30 ? 'on the way' : 'just starting'),
+    comment: 'This score measures the steps you have taken, not whether companies still hold your data. How it is worked out',
     complet: 'Complete.',
     axes: {
       miseEnRoute: { nom: 'Getting started', astuce: 'Fill in your profile and connect the sending mailbox.' },
