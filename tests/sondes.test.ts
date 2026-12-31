@@ -88,4 +88,17 @@ describe('Mes adresses', () => {
     const liens = (await b.base.selectFrom('traces').select('lien').execute()).map((r) => r.lien);
     expect(liens).toEqual(['https://exemple.test/p']);
   });
+
+  it('un domaine ou un numéro se note mais ne se cherche pas, sans entamer le plafond', async () => {
+    const m = moteur();
+    const b = await banc({}, { moteur: m });
+    afterAll(() => b.fermer());
+    const { n } = await b.entrer({ sub: 'd1', name: 'Dan Exemple' });
+    await n.faire('/adresses/ajouter', { sorte: 'domaine', valeur: 'monsite.example', miens: '1' });
+    const [{ id }] = await b.base.selectFrom('identifiants').select('id').execute() as [{ id: string }];
+    expect(await n.lire('/adresses')).not.toContain(`/adresses/${id}/chercher`);
+    await expect(n.faire(`/adresses/${id}/chercher`)).rejects.toThrow(/400/);
+    expect(m.appels).toEqual([]);
+    expect(await b.base.selectFrom('journal').select('id').where('action', '=', 'recherche faite').execute()).toHaveLength(0);
+  });
 });

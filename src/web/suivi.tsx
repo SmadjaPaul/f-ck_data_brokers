@@ -249,7 +249,7 @@ const adresses: Page = {
             <li>
               <strong>{a.valeur}</strong> <span class="pastille">{t.sortes[a.sorte]}</span>{a.libelle ? <> · {a.libelle}</> : null}
               <p class="petit">{a.vu ? t.cherche(jour(v.t, a.vu)) : t.jamaisCherche}</p>
-              {actif && <Geste action={`/adresses/${a.id}/chercher`} csrf={csrf}><button class="second">{t.chercher}</button></Geste>}
+              {actif && (a.sorte === 'courriel' || a.sorte === 'pseudo') && <Geste action={`/adresses/${a.id}/chercher`} csrf={csrf}><button class="second">{t.chercher}</button></Geste>}
               <Geste action={`/adresses/${a.id}/retirer`} csrf={csrf}><button class="second danger">{t.retirer}</button></Geste>
             </li>
           ))}</ul>

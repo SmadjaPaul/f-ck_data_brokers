@@ -1,0 +1,54 @@
+name: Moteur
+on:
+  pull_request:
+    paths: ['moteur/**', '.github/workflows/moteur.yml']
+  push:
+    tags: ['moteur-v*']
+permissions: { contents: read }
+
+jobs:
+  essayer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 -m unittest -q test_serveur
+        working-directory: moteur
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with: { context: ., file: moteur/Dockerfile, load: true, tags: 'moteur-fantomes:essai' }
+      # Le serveur démarre, refuse sans clé, et répond sur /sante.
+      - run: |
+          docker run -d --name essai -e SONDE_CLE="$(head -c 32 /dev/urandom | base64 | tr -d '=+/')" -p 18080:8080 moteur-fantomes:essai
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:18080/sante && break || sleep 1; done
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:18080/sonder -d '{}')" = 401
+          docker exec essai python -c "import openosint, holehe, sherlock_project; print('imports ok')"
+
+  publier:
+    if: startsWith(github.ref, 'refs/tags/moteur-v')
+    needs: essayer
+    runs-on: ubuntu-latest
+    permissions: { contents: read, packages: write, id-token: write }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with: { registry: ghcr.io, username: '${{ github.actor }}', password: '${{ secrets.GITHUB_TOKEN }}' }
+      - uses: docker/metadata-action@v6
+        id: noms
+        with:
+          images: ghcr.io/${{ github.repository }}-moteur
+          tags: type=match,pattern=moteur-v(.*),group=1
+      - uses: docker/build-push-action@v7
+        id: image
+        with:
+          context: .
+          file: moteur/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.noms.outputs.tags }}
+          labels: ${{ steps.noms.outputs.labels }}
+          provenance: mode=max
+          sbom: true
+      - uses: sigstore/cosign-installer@v4.1.4
+      - run: cosign sign --yes "ghcr.io/${GITHUB_REPOSITORY,,}-moteur@${EMPREINTE}"
+        env: { EMPREINTE: '${{ steps.image.outputs.digest }}' }
