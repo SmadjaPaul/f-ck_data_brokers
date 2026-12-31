@@ -5,12 +5,14 @@ import type { Profil } from '../coeur/types.js';
 import { Souci } from '../erreurs.js';
 import type { Horloge } from '../horloge.js';
 import { FILS_MAX, Importation } from '../suivi/fils.js';
+import type { Moteur } from '../suivi/moteur.js';
+import { masquer } from '../suivi/sondes.js';
 import type { SourceFuites } from '../suivi/fuites.js';
 import { CHOIX } from '../suivi/radar.js';
 import type { Suivi } from '../suivi/suivi.js';
 
 export type Niveau = 'lire' | 'preparer';
-export interface Contexte { espace: Espace; suivi: Suivi; fuites: SourceFuites; page: string; horloge: Horloge }
+export interface Contexte { espace: Espace; suivi: Suivi; fuites: SourceFuites; moteur?: Moteur | undefined; page: string; horloge: Horloge }
 export interface Outil {
   nom: string;
   description: string;
@@ -102,6 +104,16 @@ export const OUTILS: readonly Outil[] = [
         resume, prochaine: prochaine?.id ?? null,
         traces: (await suivi.radar.liste()).slice(0, 100).map((t) => ({ id: t.id, gravite: t.gravite, montre: t.montre, tri: t.tri, decision: t.decision, contenu_non_fiable: { titre: t.titre, lien: t.lien, detail: t.detail, avis: t.avis } })),
       };
+    }),
+  outil('adresses', 'lire', 'Les identifiants (adresse, pseudo, domaine, numéro) que la personne a elle-même déclarés comme siens pour la recherche, abrégés. Vous ne pouvez pas en ajouter : elle seule les déclare sur la page web.', z.strictObject({}),
+    async ({ suivi, horloge }) => ({
+      adresses: (await suivi.sondes.liste()).map((a) => ({ id: a.id, sorte: a.sorte, valeur_abregee: masquer(a.sorte, a.valeur), libelle: a.libelle, cherchee: date(a.vu) })),
+      recherches_par_jour: suivi.sondes.parJour, maintenant: date(horloge()),
+    })),
+  outil('chercher_adresse', 'preparer', 'Lance la recherche OSINT sur un identifiant que la personne a déclaré (voir « adresses »). Les trouvailles arrivent dans ses traces, qu’elle seule décide. Plafond par jour, noté au journal.',
+    z.strictObject({ adresse: identifiant }), async ({ suivi, moteur }, a) => {
+      if (!moteur) throw new Souci('moteurIndisponible');
+      return suivi.sondes.chercher(a.adresse, moteur);
     }),
   outil('protection', 'lire', 'Les petits gestes qui protègent la personne, et le prochain à lui proposer. Elle seule les coche.', z.strictObject({}),
     async ({ suivi }) => {

@@ -59,6 +59,8 @@ const Schema = z.object({
   CA_PRIVEE: z.string().optional(),
 
   MCP_ACTIF: oui,
+  /** Graine commune avec la passerelle MCP : elle en calcule une clé par personne (docs/agents.md). Au moins 32 caractères. */
+  PASSERELLE_GRAINE: z.string().min(32).optional(),
   GUIDE_ALIAS_URL: z.url({ protocol: /^https$/ }).optional(),
 }).superRefine((c, ctx) => {
   const souci = (message: string) => ctx.addIssue({ code: 'custom', message });

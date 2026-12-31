@@ -5,6 +5,7 @@ import {
 import type { Acteur, Espace } from '../coeur/espace.js';
 import { Souci } from '../erreurs.js';
 import { horloge as horlogeReelle, type Horloge } from '../horloge.js';
+import type { Moteur } from '../suivi/moteur.js';
 import type { SourceFuites } from '../suivi/fuites.js';
 import type { Suivi } from '../suivi/suivi.js';
 import { OUTILS, type Contexte, type Niveau, type Outil } from './outils.js';
@@ -17,6 +18,8 @@ export interface OptionsMcp {
   espacePour(compteId: string, acteur: Acteur): Espace;
   suiviPour(compteId: string, acteur: Acteur): Suivi;
   fuites: SourceFuites;
+  /** Le moteur de « Mes adresses », s'il est branché. */
+  moteur?: Moteur | undefined;
   verifierJeton(secret: string): Promise<Porteur | null>;
   /** L'adresse publique du service (URL_PUBLIQUE). */
   url: string;
@@ -67,7 +70,7 @@ export function creerMcp(options: OptionsMcp): (requete: Request) => Promise<Res
 
   function serveur(porteur: Porteur): McpServer {
     const acteur: Acteur = { genre: 'agent', nom: porteur.nom, niveau: porteur.niveau };
-    const contexte: Contexte = { espace: options.espacePour(porteur.compteId, acteur), suivi: options.suiviPour(porteur.compteId, acteur), fuites: options.fuites, page, horloge };
+    const contexte: Contexte = { espace: options.espacePour(porteur.compteId, acteur), suivi: options.suiviPour(porteur.compteId, acteur), fuites: options.fuites, moteur: options.moteur, page, horloge };
     const s = new McpServer({ name: 'chasse-aux-fantomes', version: options.version }, { instructions: CONSIGNES, capabilities: { tools: { listChanged: false } } });
     for (const outil of OUTILS) {
       if (outil.niveau === 'preparer' && porteur.niveau !== 'preparer') continue;

@@ -30,14 +30,16 @@ async function scene(limites?: Partial<Limites>, parMinute = 100_000) {
   const trace = await suivi.radar.ajouter({ titre: `Page ${PIEGE}`, lien: 'https://annuaire.example/a', detail: 'secret de a' });
   await suivi.radar.trier(trace.id, 'moi');
   const fil = await suivi.fils.declarer({ service: 'Forum exemple', identifiant: 'secret de a' });
+  const adresse = (await suivi.sondes.ajouter('courriel', 'ana.secrete@example.org', 'secret de a', true)).id;
+  const moteur = { nom: 'faux', async sonder() { return [{ titre: 'Compte trouvé', lien: 'https://exemple.test/ana', source: 'holehe' }]; } };
   const signales: unknown[] = [];
   const mcp = creerMcp({
-    espacePour: (id, acteur) => m.comme(id, acteur), suiviPour: (id, acteur) => new Suivi(m.base, id, acteur, () => m.temps.t), fuites: fausseSource, verifierJeton: async (s) => PORTEURS[s] ?? null, url: URL_SERVICE, version: '0', horloge: () => m.temps.t,
+    espacePour: (id, acteur) => m.comme(id, acteur), suiviPour: (id, acteur) => new Suivi(m.base, id, acteur, () => m.temps.t), fuites: fausseSource, moteur, verifierJeton: async (s) => PORTEURS[s] ?? null, url: URL_SERVICE, version: '0', horloge: () => m.temps.t,
     limites: { parMinute, ...limites }, signaler: (e) => signales.push(e),
   });
   const brouillon = (await a.lettres({ etats: ['a_confirmer'] }))[0]!;
   const demandes = await a.demandes();
-  return { ...m, a, mcp, trace: trace.id, fil: fil.id, signales, brouillon, partie: partie!, demande: demandes.find((d) => d.id === partie!.demande_id)! };
+  return { ...m, a, mcp, adresse, trace: trace.id, fil: fil.id, signales, brouillon, partie: partie!, demande: demandes.find((d) => d.id === partie!.demande_id)! };
 }
 type Scene = Awaited<ReturnType<typeof scene>>;
 
@@ -71,6 +73,7 @@ const exemples = (s: Scene): Record<string, unknown[]> => ({
   noter_trace: [{ titre: 'Fiche', lien: 'https://annuaire.example/autre' }], conseiller_trace: [{ trace: s.trace, choix: 'effacer', motif: 'Adresse visible' }],
   importer_comptes: [{ comptes: [{ nom: 'Boutique', sites: ['https://boutique.example/moi'] }] }], compte_pret: [{ compte: s.fil }],
   ajouter_note: [{ societe: S(0), texte: 'lu' }],
+  adresses: [{}], chercher_adresse: [{ adresse: s.adresse }],
 });
 
 /** Ce qu'un agent n'a jamais le droit de toucher. */
@@ -128,7 +131,7 @@ describe('outils', () => {
     const s = await scene();
     const chezA = async () => Promise.all((['demandes', 'lettres', 'reponses', 'notes', 'journal', 'reglages', 'traces', 'fils', 'gestes'] as const).map((t) => s.base.selectFrom(t).selectAll().where('compte_id', '=', 'a').execute()));
     const avant = await chezA();
-    const marques = ['Personne a', 'a@example.org', 'secret de a', 'IGNOREZ', 'robot', s.demande.ref, s.partie.message_id, s.partie.expediteur];
+    const marques = ['ana.secrete', 'Compte trouvé', 'Personne a', 'a@example.org', 'secret de a', 'IGNOREZ', 'robot', s.demande.ref, s.partie.message_id, s.partie.expediteur];
     for (const o of OUTILS) {
       for (const args of exemples(s)[o.nom]!) {
         const { texte } = await appeler(s, 'b-prepare', o.nom, args);
@@ -284,5 +287,25 @@ describe('transport', () => {
     expect(appel.result!.content![0]!.text).toContain(URL_SERVICE);
     const tout = await lancer(s, 'a-prepare', rpc('tools/list', { _meta }), entetes('tools/list'));
     expect(tout.result!.tools!.map((t) => t.name)).toEqual(OUTILS.map((o) => o.nom));
+  });
+});
+
+describe('clé de la passerelle', () => {
+  const GRAINE = 'g'.repeat(40);
+  it('chaque personne ouvre son compte avec sa clé calculée, et seulement le sien', async () => {
+    const { clePasserelle, verifierPasserelle } = await import('../src/identite/jetons.js');
+    const m = await monde();
+    await m.personne('a');
+    await m.personne('b');
+    const v = (s: string, graine = GRAINE) => verifierPasserelle(m.base, () => m.temps.t, s, graine);
+    expect(await v(clePasserelle(GRAINE, 'a'))).toMatchObject({ compteId: 'a', niveau: 'preparer' });
+    expect(await v(clePasserelle(GRAINE, 'b'))).toMatchObject({ compteId: 'b' });
+    expect(await v(clePasserelle(GRAINE, 'inconnu'))).toBeNull();
+    expect(await v(clePasserelle(GRAINE, 'a'), 'h'.repeat(40))).toBeNull();
+    expect(await v('fg_court')).toBeNull();
+    expect(await v('ft_' + 'a'.repeat(64))).toBeNull();
+    await m.base.updateTable('comptes').set({ etat: 'suspendu' }).where('id', '=', 'a').execute();
+    expect(await v(clePasserelle(GRAINE, 'a'))).toBeNull();
+    expect(await verifierPasserelle(m.base, () => m.temps.t + 40 * 86_400, clePasserelle(GRAINE, 'b'), GRAINE, 30 * 86_400)).toBeNull();
   });
 });
