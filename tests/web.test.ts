@@ -5,6 +5,8 @@ import { LANGUES, type Langue } from '../src/langues/index.js';
 import { ACTIONS, PAGES } from '../src/web/app.js';
 import { Suivi } from '../src/suivi/suivi.js';
 import { banc, installer, ORIGINE, type Banc } from './banc.js';
+import { calculerProtection } from '../src/web/maison.js';
+import { toutEtranger } from '../src/web/societes.js';
 import { courtier } from './outils.js';
 
 const S = (n: number) => courtier(n).id;
@@ -270,5 +272,28 @@ describe('la maison reste ouverte', () => {
     expect(r.status).toBe(200);
     expect(await r.text()).toContain('societe-disparue');
     await b.fermer();
+  });
+  it('l’accueil donne un score de protection, avec ses points et le geste qui en rapporte', async () => {
+    const b = await banc();
+    const { n } = await b.entrer({ sub: 'sc' });
+    await installer(n, 'Ana Exemple', [S(0)]);
+    const html = await n.lire('/');
+    expect(html).toMatch(/Protection<\/strong> \d+ sur 100/);
+    expect(html).toContain('Mise en route');
+    expect(html).toContain('Gestes de prévention');
+    await b.fermer();
+  });
+  it('le score reste entre 0 et 100, axe par axe, même avec des doublons ou rien du tout', () => {
+    const tout0 = calculerProtection({ profil: false, boite: false, demandes: 0, restantes: 0, attrapes: 0, faits: 0, total: 0 });
+    expect(tout0.total).toBe(0);
+    const trop = calculerProtection({ profil: true, boite: true, demandes: 3, restantes: 0, attrapes: 9, faits: 7, total: 5 });
+    for (const a of trop.axes) expect(a.points, a.cle).toBeLessThanOrEqual(a.max);
+    expect(trop.total).toBe(100);
+  });
+  it('le lot hors de France ne se dit que s’il ne reste rien en français', () => {
+    expect(toutEtranger('FR', [{ langue: 'en' }, { langue: 'en' }])).toBe(true);
+    expect(toutEtranger('FR', [{ langue: 'fr' }, { langue: 'en' }])).toBe(false);
+    expect(toutEtranger('', [{ langue: 'en' }])).toBe(false);
+    expect(toutEtranger('FR', [])).toBe(false);
   });
 });

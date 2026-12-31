@@ -27,6 +27,15 @@ export async function conseillees(v: Visite): Promise<Courtier[]> {
   return proches.length ? proches : toutes;
 }
 
+/** Pour un francophone, quand il ne reste que des sociétés qui écrivent en anglais : un lot à part, à dire comme tel. Un reste mixte garde le texte ordinaire. */
+export function toutEtranger(pays: string, restantes: readonly { langue: string }[]): boolean {
+  return ['FR', 'BE', 'CH', 'LU'].includes(pays) && restantes.length > 0 && restantes.every((c) => c.langue !== 'fr');
+}
+
+export async function lotEtranger(v: Visite): Promise<boolean> {
+  return toutEtranger((await v.espace.profil())?.pays ?? '', await aPreparer(v));
+}
+
 async function preparer(v: Visite, ids: string[]): Promise<string> {
   if (!ids.length) throw new Souci('cochezSociete');
   if (!(await expediteurPret(v))) throw new Souci('relierMessagerie');
