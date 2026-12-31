@@ -87,6 +87,8 @@ export class Sondes extends Porte {
   async chercher(id: string, moteur: Moteur): Promise<{ trouvees: number; nouvelles: number }> {
     this.preparer();
     const ligne = await this.un(id);
+    // Le moteur ne cherche que les adresses et les pseudos : le reste se note, sans entamer le plafond.
+    if (ligne.sorte !== 'courriel' && ligne.sorte !== 'pseudo') throw new Souci('moteurIndisponible', 400);
     // Compter et noter dans la même transaction : deux requêtes en parallèle ne passent pas le plafond.
     // Le journal d'abord : une recherche qui plante compte quand même, pour que le plafond tienne.
     await this.verrouille(async (t) => {
