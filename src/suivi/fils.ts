@@ -9,6 +9,7 @@ import { nouvelId } from '../coeur/empreinte.js';
 import { Interdit, Souci } from '../erreurs.js';
 import { fr } from '../langues/fr/index.js';
 import { plat, Porte, propre } from './commun.js';
+import { risques as calculerRisques } from './risque.js';
 
 /** Dans l'ordre où on propose de couper. « important » n'est jamais proposé. */
 export const SORTES: readonly SorteFil[] = ['libre', 'achats', 'important'];
@@ -19,6 +20,8 @@ const { principale, autre, alias, numero, pseudo: habituel } = TEXTES.identifian
 export const IDENTIFIANTS = [principale, autre, alias, numero, habituel] as const;
 const A_PRECISER = TEXTES.aPreciser;
 export const FILS_MAX = 500;
+/** Ces libellés ne disent pas que deux comptes partagent la même adresse. */
+export const NEUTRES: readonly string[] = [A_PRECISER, alias];
 
 /** Devinée d'après le nom et les domaines. Dans le doute entre deux, la plus prudente. */
 export function deviner(texte: string): SorteFil {
@@ -177,6 +180,11 @@ export class Fils extends Porte {
     const [fil] = relies.filter((f) => f.sorte !== 'important').sort((a, b) =>
       Number(b.etat === 'pret') - Number(a.etat === 'pret') || Number(fuite(b)) - Number(fuite(a)) || partages(b) - partages(a) || SORTES.indexOf(a.sorte) - SORTES.indexOf(b.sorte));
     return fil ? { fil, partages: partages(fil), fuite: fuite(fil), conseil: CONSEILS[fil.sorte] } : null;
+  }
+
+  /** Le score de chaque compte et la protection de la personne, avec les raisons. Jamais un mot de passe. */
+  async risques(touches: readonly string[] = []): Promise<ReturnType<typeof calculerRisques>> {
+    return calculerRisques(await this.liste(), touches, NEUTRES);
   }
 
   async resume(touches: readonly string[] = []): Promise<{ total: number; coupes: number; prets: number; importants: number; identifiants: { identifiant: string; comptes: number }[]; prochain: Prochain | null }> {

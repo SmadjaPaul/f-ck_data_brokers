@@ -26,7 +26,7 @@ Quand `PASSERELLE_GRAINE` est posée (au moins 32 caractères, la même que cell
 
 | Niveau | Ce que l'agent peut faire |
 | --- | --- |
-| Regarder (`lire`, par défaut) | `etat`, `societes`, `fiche_societe`, `demandes`, `demande`, `lettre`, `notes`, `journal`, `traces`, `protection`, `comptes_en_ligne`, `adresses` (identifiants déclarés par la personne, abrégés) |
+| Regarder (`lire`, par défaut) | `etat`, `societes`, `fiche_societe`, `demandes`, `demande`, `lettre`, `notes`, `journal`, `traces`, `protection`, `comptes_en_ligne`, `risques` (score par compte et protection globale, sans mot de passe), `adresses` (identifiants déclarés par la personne, abrégés) |
 | Regarder et préparer (`preparer`) | en plus : `completer_profil`, `preparer_demandes`, `ecarter_lettre`, `preparer_relances`, `preparer_suite`, `ajouter_note`, `noter_trace`, `conseiller_trace`, `importer_comptes`, `compte_pret`, `chercher_adresse` (recherche OSINT sur un identifiant déjà déclaré ; plafond par jour, journal) |
 
 Un agent ne peut pas ajouter d’identifiant à chercher : seule la personne le déclare comme sien, sur la page web. Aucun outil ne confirme, n'envoie, ne relie une messagerie, ne classe une réponse, ne change un réglage ni ne supprime un espace. `completer_profil` ajoute ce qui manque et ne remplace rien. `importer_comptes` prend des noms de services et leurs sites, jamais un identifiant ni un mot de passe.
