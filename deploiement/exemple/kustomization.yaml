@@ -10,7 +10,7 @@ resources:
 images:
   - name: fantomes
     newName: registre.example.org/fantomes   # ou ghcr.io/<propriétaire>/<dépôt>
-    newTag: 0.1.2
+    newTag: 0.1.3
 # Un nom fixe, pour que restauration.yaml le retrouve. Après un changement : kubectl rollout restart.
 generatorOptions: { disableNameSuffixHash: true }
 configMapGenerator:
