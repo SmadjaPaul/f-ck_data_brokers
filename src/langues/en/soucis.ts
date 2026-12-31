@@ -45,6 +45,7 @@ export const soucis: typeof fr = {
   titrePage: 'Give this page a title.',
   tracesPleines: (max: number) => `The list is full (${max} pages).`,
   choixInconnu: 'Unknown choice.',
+  identifiantPasAMoi: 'Tick the box: this search is only for your own identifiers.',
   identifiantInvalide: 'That value does not look right. Check the address, nickname, domain or number.',
   identifiantsPleins: (max: number) => `The list is full (${max} entries).`,
   identifiantInconnu: 'That entry does not exist.',

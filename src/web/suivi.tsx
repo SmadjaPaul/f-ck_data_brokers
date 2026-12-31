@@ -241,6 +241,7 @@ const adresses: Page = {
               <label for="sorte">{t.genre}</label><select id="sorte" name="sorte">{SORTES_IDENTIFIANT.map((s) => <option value={s}>{t.sortes[s]}</option>)}</select>
               <label for="valeur">{t.valeur}</label><input id="valeur" name="valeur" required maxlength={200} autocapitalize="none" />
               <label for="libelle">{t.libelle}</label><input id="libelle" name="libelle" maxlength={40} placeholder={t.exempleLibelle} />
+              <label class="ligne"><input type="checkbox" name="miens" value="1" required /> {t.miens}</label>
               <button class="large">{t.bouton}</button>
             </Geste>
           </details>
@@ -290,7 +291,7 @@ export const actionsSuivi: Action[] = [
     return '/bouclier';
   }),
   action('/adresses/ajouter', async (v) => {
-    const { nouveau } = await v.suivi.sondes.ajouter(un(SORTES_IDENTIFIANT, v.champ('sorte')), v.champ('valeur'), v.champ('libelle'));
+    const { nouveau } = await v.suivi.sondes.ajouter(un(SORTES_IDENTIFIANT, v.champ('sorte')), v.champ('valeur'), v.champ('libelle'), v.champ('miens') === '1');
     v.dire(nouveau ? v.t.suivi.adresses.ajoutee : v.t.suivi.adresses.deja);
     return '/adresses';
   }),

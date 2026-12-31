@@ -47,6 +47,7 @@ export const soucis = {
   titrePage: 'Donnez un titre à cette page.',
   tracesPleines: (max: number) => `La liste est pleine (${max} pages).`,
   choixInconnu: 'Choix inconnu.',
+  identifiantPasAMoi: 'Cochez la case : cette recherche ne vaut que pour vos propres identifiants.',
   identifiantInvalide: 'Cette valeur n’a pas la bonne forme. Vérifiez l’adresse, le pseudo, le domaine ou le numéro.',
   identifiantsPleins: (max: number) => `La liste est pleine (${max} entrées).`,
   identifiantInconnu: 'Cette entrée n’existe pas.',

@@ -3,8 +3,10 @@
  * Saisie libre, sans preuve : les résultats ne sont lus que par leur auteur, chaque recherche entre dans le journal
  * (qui, quand, sorte, valeur masquée, moteur) et le nombre de recherches par jour est plafonné.
  */
+import type { Transaction } from 'kysely';
 import { z } from 'zod';
-import type { Identifiant, SorteIdentifiant } from '../base/schema.js';
+import type { Base } from '../base/ouvrir.js';
+import type { Identifiant, SorteIdentifiant, Tables } from '../base/schema.js';
 import { nouvelId } from '../coeur/empreinte.js';
 import { Souci } from '../erreurs.js';
 import { Porte, propre } from './commun.js';
@@ -20,7 +22,7 @@ export function masquer(sorte: SorteIdentifiant, valeur: string): string {
   const debut = (t: string, n = 2) => `${t.slice(0, n)}…`;
   if (sorte === 'courriel') { const [nom = '', domaine = ''] = valeur.split('@'); return `${debut(nom, 1)}@${domaine}`; }
   if (sorte === 'telephone') return `${valeur.slice(0, 3)}…${valeur.slice(-2)}`;
-  return debut(valeur);
+  return valeur.length <= 4 ? '…' : debut(valeur);
 }
 
 /** Une valeur propre et de la bonne forme, ou un refus clair. */
@@ -43,9 +45,10 @@ export class Sondes extends Porte {
     return this.base.selectFrom('identifiants').selectAll().where('compte_id', '=', this.compteId).orderBy('cree').orderBy('id').execute();
   }
 
-  async ajouter(sorte: SorteIdentifiant, brut: string, libelle = ''): Promise<{ id: string; nouveau: boolean }> {
+  async ajouter(sorte: SorteIdentifiant, brut: string, libelle = '', miens = false): Promise<{ id: string; nouveau: boolean }> {
     this.personne();
     if (!SORTES_IDENTIFIANT.includes(sorte)) throw new Souci('choixInconnu');
+    if (!miens) throw new Souci('identifiantPasAMoi');
     const valeur = valeurSure(sorte, brut);
     const etiquette = propre(libelle, 40);
     return this.verrouille(async (t) => {
@@ -55,7 +58,7 @@ export class Sondes extends Porte {
       if (Number(n) >= IDENTIFIANTS_MAX) throw new Souci('identifiantsPleins', 429, IDENTIFIANTS_MAX);
       const id = nouvelId();
       await t.insertInto('identifiants').values({ compte_id: this.compteId, id, sorte, valeur, libelle: etiquette, cree: this.horloge(), vu: null }).execute();
-      await this.noter('adresse ajoutée', `${sorte} ${masquer(sorte, valeur)}`, t);
+      await this.noter('adresse ajoutée', `${sorte} ${masquer(sorte, valeur)} (déclaré comme sien)`, t);
       return { id, nouveau: true };
     });
   }
@@ -74,8 +77,8 @@ export class Sondes extends Porte {
   }
 
   /** Recherches faites depuis un jour : le plafond se lit dans le journal, qui sert de preuve. */
-  private async faitesAujourdhui(): Promise<number> {
-    const { n } = await this.base.selectFrom('journal').select((e) => e.fn.countAll<number>().as('n'))
+  private async faitesAujourdhui(db: Base | Transaction<Tables> = this.base): Promise<number> {
+    const { n } = await db.selectFrom('journal').select((e) => e.fn.countAll<number>().as('n'))
       .where('compte_id', '=', this.compteId).where('action', '=', 'recherche faite').where('quand', '>', this.horloge() - JOUR).executeTakeFirstOrThrow();
     return Number(n);
   }
@@ -84,9 +87,12 @@ export class Sondes extends Porte {
   async chercher(id: string, moteur: Moteur): Promise<{ trouvees: number; nouvelles: number }> {
     this.personne();
     const ligne = await this.un(id);
-    if (await this.faitesAujourdhui() >= this.parJour) throw new Souci('plafondRecherches', 429, this.parJour);
+    // Compter et noter dans la même transaction : deux requêtes en parallèle ne passent pas le plafond.
     // Le journal d'abord : une recherche qui plante compte quand même, pour que le plafond tienne.
-    await this.noter('recherche faite', `${ligne.sorte} ${masquer(ligne.sorte, ligne.valeur)} (${moteur.nom})`);
+    await this.verrouille(async (t) => {
+      if (await this.faitesAujourdhui(t) >= this.parJour) throw new Souci('plafondRecherches', 429, this.parJour);
+      await this.noter('recherche faite', `${ligne.sorte} ${masquer(ligne.sorte, ligne.valeur)} (${moteur.nom})`, t);
+    });
     const trouvailles = await moteur.sonder(ligne.sorte, ligne.valeur).catch(() => { throw new Souci('moteurIndisponible', 400); });
     let nouvelles = 0;
     for (const f of trouvailles) {
