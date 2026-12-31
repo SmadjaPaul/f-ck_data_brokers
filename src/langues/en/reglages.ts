@@ -1,7 +1,7 @@
 import type { reglages as fr } from '../fr/reglages.js';
 
 export const reglages: typeof fr = {
-  plus: { titre: 'More', traces: 'My traces on the web', bouclier: 'My shield', fils: 'My online accounts', profil: 'My profile', messagerie: 'My mailbox', agents: 'My agents', reglages: 'Settings', admin: 'Administration', deconnecter: 'Sign out' },
+  plus: { titre: 'More', traces: 'My traces on the web', bouclier: 'My shield', fils: 'My online accounts', adresses: 'My addresses', profil: 'My profile', messagerie: 'My mailbox', agents: 'My agents', reglages: 'Settings', admin: 'Administration', deconnecter: 'Sign out' },
   profil: {
     titre: 'My profile',
     ecrit: 'What will be written in your letters, nothing more.',

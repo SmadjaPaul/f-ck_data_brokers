@@ -16,7 +16,7 @@ const plus: Page = {
   async rendre(v) {
     const t = v.t.reglages.plus;
     const liens: [string, string][] = [
-      ['/traces', t.traces], ['/bouclier', t.bouclier], ['/fils', t.fils],
+      ['/traces', t.traces], ['/bouclier', t.bouclier], ['/fils', t.fils], ['/adresses', t.adresses],
       ['/profil', t.profil],
       ...(boitePersonnelle(v.d) ? [['/messagerie', t.messagerie] as [string, string]] : []),
       ['/agents', t.agents], ['/reglages', t.reglages],

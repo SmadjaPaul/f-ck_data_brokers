@@ -31,6 +31,12 @@ const Schema = z.object({
   OIDC_GROUPES: liste,
   OIDC_GROUPES_ADMIN: liste,
 
+  /** Le moteur de recherche d'exposition (voir docs/radar.md). Sans adresse, « Mes adresses » ne fait que noter. */
+  SONDE_URL: z.url().optional(),
+  SONDE_CLE: z.string().optional(),
+  /** Recherches par personne et par jour. */
+  SONDES_PAR_JOUR: entier(10, 1, 200),
+
   TRANSPORT: z.enum(['boite_personnelle', 'expediteur_unique']).default('boite_personnelle'),
   EXPEDITEUR: z.email().optional(),
   /** Qui tient l'adresse commune : son nom figure dans le mandat, au bas de chaque lettre. */

@@ -10,6 +10,7 @@ import { jourDit, LANGUES, type Langue } from './langues/index.js';
 import { rediger } from './lettres/index.js';
 import { creerMcp } from './mcp/index.js';
 import { CatalogueHibp, chercherCatalogue } from './suivi/fuites.js';
+import { moteurHttp } from './suivi/moteur.js';
 import { Suivi } from './suivi/suivi.js';
 import { creerTransport, type OutilsTransport } from './transport/index.js';
 import { relever } from './transport/releve.js';
@@ -36,10 +37,11 @@ export function assembler({ config, base, horloge = horlogeSysteme, essai }: { c
     },
     fiche: ficheWeb,
     fuites: new CatalogueHibp(() => chercherCatalogue(), horloge),
+    moteur: config.SONDE_URL ? moteurHttp(config.SONDE_URL, config.SONDE_CLE, 'OpenOSINT') : undefined,
     relever: async (outils, souci) => { await relever({ outils, transport, souci }); },
     mcp: (outils, fuites, souci) => creerMcp({
       espacePour: (id, acteur) => new Espace(outils, id, acteur),
-      suiviPour: (id, acteur) => new Suivi(base, id, acteur, horloge),
+      suiviPour: (id, acteur) => new Suivi(base, id, acteur, horloge, config.SONDES_PAR_JOUR),
       verifierJeton: (secret) => verifier(base, horloge, secret, config.OIDC_EMETTEUR ? PRESENCE : undefined),
       fuites, url: config.URL_PUBLIQUE, version, horloge, signaler: souci,
     }),

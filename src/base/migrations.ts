@@ -144,4 +144,19 @@ export const migrations: Record<string, Migration> = {
       await db.schema.alterTable('invitations').addColumn('compte_id', 'text', (c) => c.references('comptes.id').onDelete('cascade')).execute();
     },
   },
+  /** « Mes adresses » : ce qu'une personne fait chercher sur elle-même. Saisie libre, résultats à elle seule. */
+  '005_adresses': {
+    async up(db: Kysely<unknown>) {
+      await db.schema.createTable('identifiants')
+        .addColumn('compte_id', 'text', (c) => c.notNull().references('comptes.id').onDelete('cascade'))
+        .addColumn('id', 'text', (c) => c.primaryKey())
+        .addColumn('sorte', 'text', (c) => c.notNull())
+        .addColumn('valeur', 'text', (c) => c.notNull())
+        .addColumn('libelle', 'text', (c) => c.notNull().defaultTo(''))
+        .addColumn('cree', 'bigint', (c) => c.notNull())
+        .addColumn('vu', 'bigint')
+        .addUniqueConstraint('identifiant_unique', ['compte_id', 'sorte', 'valeur'])
+        .execute();
+    },
+  },
 };

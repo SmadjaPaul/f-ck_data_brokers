@@ -167,7 +167,7 @@ export function creerWeb(d: Dependances, options: Options = {}): Hono {
       langue: langueDe(c),
       t: textesDe(c),
       espace: new Espace(d.outils, session.compte.id, { genre: 'personne' }),
-      suivi: new Suivi(d.base, session.compte.id, { genre: 'personne' }, d.outils.horloge),
+      suivi: new Suivi(d.base, session.compte.id, { genre: 'personne' }, d.outils.horloge, d.config.SONDES_PAR_JOUR),
       param: (nom) => c.req.param(nom) ?? '',
       champ: (nom) => textes(nom)[0] ?? '',
       champs: textes,

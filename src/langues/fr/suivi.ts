@@ -1,4 +1,4 @@
-import type { Fil, SorteFil } from '../../base/schema.js';
+import type { Fil, SorteFil, SorteIdentifiant } from '../../base/schema.js';
 import { pluriel } from '../pluriel.js';
 
 const p = pluriel('fr-FR');
@@ -77,6 +77,31 @@ export const suivi = {
     guideAlias: 'Le guide des alias',
     niveaux: { 1: 'En 5 minutes', 2: 'Une petite soirée', 3: 'Bricoleurs' },
     rangs: { hantee: 'Maison hantée', apprenti: 'Apprenti chasseur', chasseur: 'Chasseur de fantômes', maitre: 'Maître chasseur', sans: 'Maison sans fantômes' },
+  },
+  adresses: {
+    titre: 'Mes adresses',
+    h1: 'Mes adresses',
+    aide: 'Ajoutez vos adresses (anciennes, de travail, personnelles), vos pseudos, vos domaines et vos numéros. Le service cherche ce qu’on voit facilement de vous en ligne et le note dans « Mes traces ».',
+    cadre: 'Ce sont des recherches sur vous, pour vos conseils. Seul vous lisez les résultats ; chaque recherche est inscrite au journal, avec la date et une valeur abrégée. Pour chercher, la valeur complète part vers un moteur de recherche qui interroge des sites tiers avec elle : ces sites peuvent la voir. Ne cherchez que ce qui est à vous.',
+    miens: 'Cette valeur est la mienne.',
+    sansMoteur: 'La recherche n’est pas encore branchée sur ce service : vous pouvez déjà noter vos adresses.',
+    ajouter: 'Ajouter une adresse',
+    genre: 'Ce que c’est',
+    sortes: { courriel: 'Adresse e-mail', pseudo: 'Pseudo', domaine: 'Site ou domaine', telephone: 'Numéro de téléphone' } as Record<SorteIdentifiant, string>,
+    valeur: 'La valeur',
+    libelle: 'Pour vous y retrouver (facultatif)',
+    exempleLibelle: 'ancienne adresse, travail…',
+    bouton: 'Ajouter',
+    chercher: 'Chercher ce qu’on en voit',
+    retirer: 'Retirer',
+    jamaisCherche: 'Pas encore cherchée.',
+    cherche: (quand: string) => `Dernière recherche : ${quand}.`,
+    ajoutee: 'Ajoutée à votre liste.',
+    deja: 'Cette entrée était déjà dans votre liste.',
+    retiree: 'Retirée de votre liste.',
+    resultat: (trouvees: number, nouvelles: number) => (trouvees ? `${p(trouvees, 'trace trouvée', 'traces trouvées')}, dont ${p(nouvelles, 'nouvelle', 'nouvelles')}.` : 'Rien trouvé pour l’instant.'),
+    voirTraces: 'Voir mes traces',
+    rienTrouve: 'Rien trouvé ne prouve rien : une adresse neuve peut n’être dans aucune base, et les outils ne voient pas tout.',
   },
   fils: {
     titre: 'Mes comptes en ligne',
