@@ -56,7 +56,7 @@ const etat = async (s: Suivi) => ({ traces: await s.radar.liste(), fils: await s
 describe('méthodes', () => {
   it('la liste des écritures du test est complète', async () => {
     const { a } = await garni();
-    const lectures = ['liste', 'trace', 'fil', 'tableau', 'resume', 'prochain', 'fuites', 'vue', 'vus', 'changer'];
+    const lectures = ['liste', 'trace', 'fil', 'tableau', 'resume', 'prochain', 'fuites', 'vue', 'vus', 'changer', 'risques'];
     for (const [nom, partie] of Object.entries({ radar: a.radar, gestes: a.gestes, fils: a.fils })) {
       for (const methode of Object.getOwnPropertyNames(Object.getPrototypeOf(partie))) {
         if (methode !== 'constructor' && !lectures.includes(methode)) expect(ecritures).toHaveProperty([`${nom}.${methode}`]);

@@ -130,6 +130,12 @@ export const OUTILS: readonly Outil[] = [
         fuites: lues ? lues.fuites.slice(0, 50) : 'La liste des fuites est indisponible.', attention: 'Une fuite touche le service, pas forcément ce compte.',
       };
     }),
+  outil('risques', 'lire', 'Le score de risque de chaque compte en ligne déclaré (fuite publique du service, identifiant partagé, importance), la protection globale de la personne et l’action conseillée. Jamais un mot de passe. Un compte « important » (banque, État, santé, travail) n’est jamais pour l’agent : « agentPeutAgir » est faux.', z.strictObject({}),
+    async ({ suivi, fuites }) => {
+      const lues = await suivi.radar.fuites(fuites).catch((e: unknown) => { if (e instanceof Souci) return null; throw e; });
+      const { comptes, protection } = await suivi.fils.risques(lues?.fuites.flatMap((f) => f.fils));
+      return { protection, comptes, attention: lues ? 'Une fuite touche le service, pas forcément ce compte.' : 'La liste des fuites est indisponible : le score ne la compte pas.' };
+    }),
   outil('noter_trace', 'preparer', 'Ajoute une page web publique qui parle peut-être de la personne. Le service ne l’ouvre pas. La personne dira si c’est elle.',
     z.strictObject({ titre: ligne(150), lien: z.url().max(1000), detail: ligne(300).optional() }), async ({ suivi }, a) => suivi.radar.ajouter(a)),
   outil('conseiller_trace', 'preparer', 'Donne votre avis sur une trace que la personne a reconnue : garder, effacer ou demander l’effacement. Elle décide.',

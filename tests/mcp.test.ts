@@ -69,7 +69,7 @@ const exemples = (s: Scene): Record<string, unknown[]> => ({
   completer_profil: [{ ville: 'Ville' }, { courriels: ['autre@example.org'] }],
   preparer_demandes: [{ societes: [S(0), S(2)] }], ecarter_lettre: [{ lettre: s.brouillon.id }, { lettre: s.partie.id }], preparer_relances: [{}],
   preparer_suite: (['reponse', 'preuves', 'dernier_avis'] as const).map((genre) => ({ demande: s.demande.id, genre, motif: 'refus' })),
-  traces: [{}], protection: [{}], comptes_en_ligne: [{}],
+  traces: [{}], protection: [{}], comptes_en_ligne: [{}], risques: [{}],
   noter_trace: [{ titre: 'Fiche', lien: 'https://annuaire.example/autre' }], conseiller_trace: [{ trace: s.trace, choix: 'effacer', motif: 'Adresse visible' }],
   importer_comptes: [{ comptes: [{ nom: 'Boutique', sites: ['https://boutique.example/moi'] }] }], compte_pret: [{ compte: s.fil }],
   ajouter_note: [{ societe: S(0), texte: 'lu' }],
