@@ -22,7 +22,8 @@ export interface RisqueCompte {
   agentPeutAgir: boolean;
 }
 
-export interface Protection { score: number | null; niveau: Niveau | null; comptes: number; critiques: number }
+/** `score` : 100 = bien protégé. `niveauDeRisque` : le contraire (« faible » = peu de risque), pour ne pas être lu comme « mal protégé ». */
+export interface Protection { score: number | null; niveauDeRisque: Niveau | null; comptes: number; critiques: number }
 
 const POIDS = { fuite: 45, partage3: 20, partage2: 10, important: 10 } as const;
 const niveauDe = (s: number): Niveau => (s >= 70 ? 'critique' : s >= 40 ? 'eleve' : s >= 20 ? 'moyen' : 'faible');
@@ -43,9 +44,9 @@ export function risques(fils: readonly Fil[], touches: readonly string[] = [], n
     const action: Action = fuite ? 'changer_mot_de_passe' : raisons.includes('identifiant_partage') ? 'separer_identifiant' : 'surveiller';
     return { id: f.id, service: f.service, sorte: f.sorte, score, niveau: niveauDe(score), raisons, action, agentPeutAgir: f.sorte !== 'important' };
   }).sort((a, b) => b.score - a.score || a.service.localeCompare(b.service, 'fr') || a.id.localeCompare(b.id));
-  if (comptes.length === 0) return { comptes, protection: { score: null, niveau: null, comptes: 0, critiques: 0 } };
+  if (comptes.length === 0) return { comptes, protection: { score: null, niveauDeRisque: null, comptes: 0, critiques: 0 } };
   const pire = comptes[0]!.score;
   const moyenne = comptes.reduce((s, c) => s + c.score, 0) / comptes.length;
   const protection = 100 - Math.round(Math.min(100, 0.6 * pire + 0.4 * moyenne));
-  return { comptes, protection: { score: protection, niveau: niveauDe(100 - protection), comptes: comptes.length, critiques: comptes.filter((c) => c.niveau === 'critique').length } };
+  return { comptes, protection: { score: protection, niveauDeRisque: niveauDe(100 - protection), comptes: comptes.length, critiques: comptes.filter((c) => c.niveau === 'critique').length } };
 }

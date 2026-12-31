@@ -7,7 +7,7 @@ const fil = (id: string, service: string, identifiant: string, sorte: Fil['sorte
 
 describe('risque des comptes', () => {
   it('sans compte : pas de score inventé', () => {
-    expect(risques([]).protection).toEqual({ score: null, niveau: null, comptes: 0, critiques: 0 });
+    expect(risques([]).protection).toEqual({ score: null, niveauDeRisque: null, comptes: 0, critiques: 0 });
   });
 
   it('une fuite pèse plus qu’un identifiant partagé ; un compte coupé ne compte pas ; les libellés neutres ne font pas un partage', () => {
@@ -30,6 +30,7 @@ describe('risque des comptes', () => {
     expect(touche.comptes[0]).toMatchObject({ id: 'x', agentPeutAgir: false, score: 55, action: 'changer_mot_de_passe' });
     expect(sain).toBe(100);
     expect(touche.protection.score!).toBeLessThan(sain!);
+    expect(risques([fil('y', 'Forum', 'alias', 'libre')], [], ['alias']).protection).toMatchObject({ score: 100, niveauDeRisque: 'faible' });
     expect(touche.protection.score!).toBeGreaterThanOrEqual(0);
   });
 });
