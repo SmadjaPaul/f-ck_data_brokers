@@ -1,3 +1,4 @@
+import { JOUR } from './horloge.js';
 import type { Base } from './base/ouvrir.js';
 import { Espace, type Outils } from './coeur/espace.js';
 import type { File } from './coeur/file.js';
@@ -9,7 +10,7 @@ export interface OutilsTaches { base: Base; outils: Outils; file: File; relever:
 export type Tache = 'envoi' | 'releve' | 'relances' | 'purge';
 export const RYTHMES: Record<Tache, number> = { envoi: 60, releve: 15 * 60, relances: 86_400, purge: 86_400 };
 /** Le journal des recherches (« Mes adresses ») se garde trois ans, puis s'efface. Le reste du journal reste. */
-export const CONSERVATION_RECHERCHES = 3 * 365 * 86_400;
+export const CONSERVATION_RECHERCHES = 1095 * JOUR;
 
 /** Une boucle par tâche, jamais deux passes en même temps. L'erreur d'une personne n'arrête pas les autres. */
 export function creerPlanificateur(o: OutilsTaches) {
