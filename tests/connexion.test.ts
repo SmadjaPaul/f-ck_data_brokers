@@ -113,6 +113,17 @@ describe('annuaire OIDC, de bout en bout', () => {
     expect(new URL((await n.aller('/connexion')).headers.get('location')!).origin).toBe(new URL(b.config.OIDC_EMETTEUR!).origin);
     for (const arret of ['/bienvenue', '/refus']) expect((await n.aller(arret)).headers.get('location'), arret).toBeNull();
   });
+  it('un état de connexion perdu ne se fait pas passer pour un refus de droit', async () => {
+    const n = b.navigateur();
+    const perdu = await n.aller('/refus?error=state_mismatch');
+    expect(perdu.status).toBe(400);
+    expect(await perdu.text()).toContain('Connexion interrompue');
+    for (const url of ['/refus', '/refus?error=unable_to_get_user_info', '/refus?error=access_denied']) {
+      const r = await n.aller(url);
+      expect(r.status, url).toBe(403);
+      expect(await r.text(), url).toContain('Connexion refusée');
+    }
+  });
   it('se déconnecter ferme la session, tout supprimer efface aussi l’identité', async () => {
     const { n } = await b.entrer({ sub: 's5', name: 'Lou Exemple' });
     const copie = new Map(n.bocal);

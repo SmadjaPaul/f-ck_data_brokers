@@ -17,6 +17,7 @@ export const commun = {
   tropLong: 'C’est trop long. Raccourcissez le texte et recommencez.',
   origine: 'Cette demande ne vient pas de ce service. Ouvrez-le depuis son adresse habituelle et recommencez.',
   refus: 'Connexion refusée. Votre compte n’a pas accès à ce service, ou il est suspendu : voyez avec la personne qui l’administre.',
+  connexionInterrompue: 'Connexion interrompue : la page de connexion a expiré ou a été ouverte dans un autre onglet. Revenez à l’accueil et reconnectez-vous une seule fois.',
   reconnectez: 'Reconnectez-vous.',
   expiree: 'Cette page a expiré. Revenez-y et recommencez.',
   administrateur: 'Administrateur',

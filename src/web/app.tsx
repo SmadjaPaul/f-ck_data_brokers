@@ -104,7 +104,11 @@ export function creerWeb(d: Dependances, options: Options = {}): Hono {
 
   app.all('/api/auth/*', (c) => d.identite.porte(c.req.raw) ?? c.notFound());
   app.get('/connexion', (c) => (d.identite.mode === 'oidc' ? d.identite.entrer() : c.redirect('/cle', 303)));
-  app.get('/refus', (c) => souci(c, textesDe(c).commun.refus, 403));
+  // Better Auth ajoute `?error=<code>`. Seul « pas de droit » dit refus ; un état de connexion perdu (onglet resté ouvert, retour arrière, cookie bloqué) demande de recommencer.
+  // `access_denied` : l'annuaire lui-même a refusé la personne.
+  app.get('/refus', (c) => ['unable_to_get_user_info', 'access_denied'].includes(c.req.query('error') ?? 'unable_to_get_user_info')
+    ? souci(c, textesDe(c).commun.refus, 403)
+    : souci(c, textesDe(c).commun.connexionInterrompue, 400));
   app.get('/bienvenue', (c) => {
     const t = textesDe(c).commun.bienvenue;
     return rendre(c, {

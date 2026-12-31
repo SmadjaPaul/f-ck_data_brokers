@@ -19,6 +19,7 @@ export const commun: typeof fr = {
   tropLong: 'That is too long. Shorten the text and try again.',
   origine: 'This request did not come from this service. Open it from its usual address and try again.',
   refus: 'Sign-in refused. Your account has no access to this service, or it is suspended: ask whoever runs it.',
+  connexionInterrompue: 'Sign-in interrupted: the sign-in page expired or was opened in another tab. Go back home and sign in once.',
   reconnectez: 'Please sign in again.',
   expiree: 'This page has expired. Go back to it and try again.',
   administrateur: 'Administrator',
