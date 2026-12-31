@@ -7,3 +7,5 @@
 !tsconfig.build.json
 !src
 !statique
+!moteur/requirements.txt
+!moteur/serveur.py
