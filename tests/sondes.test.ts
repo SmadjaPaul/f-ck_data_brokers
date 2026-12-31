@@ -18,6 +18,21 @@ describe('Mes adresses', () => {
     expect(masquer('pseudo', 'ab')).toBe('…');
   });
 
+  it('l’administration lit le journal des recherches : qui, quand, valeur masquée ; une personne ne le lit pas', async () => {
+    const b = await banc({}, { moteur: moteur() });
+    afterAll(() => b.fermer());
+    const ana = await b.entrer({ sub: 'a1', name: 'Ana Exemple' });
+    await ana.n.faire('/adresses/ajouter', { sorte: 'courriel', valeur: 'neuve@example.org', miens: '1' });
+    const [ligne] = await b.base.selectFrom('identifiants').selectAll().execute();
+    await ana.n.faire(`/adresses/${ligne!.id}/chercher`);
+    const chef = await b.entrer({ sub: 'c1', name: 'Chef Exemple', groups: ['chefs'] });
+    const page = await chef.n.lire('/admin');
+    expect(page).toContain('Ana Exemple');
+    expect(page).toContain('n…@example.org');
+    expect(page).not.toContain('neuve@example.org');
+    expect((await ana.n.aller('/admin')).status).not.toBe(200);
+  });
+
   it('ajouter, chercher, retrouver les traces chez soi seulement, retirer', async () => {
     const m = moteur();
     const b = await banc({}, { moteur: m });

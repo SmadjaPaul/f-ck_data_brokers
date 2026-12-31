@@ -82,7 +82,7 @@ export const suivi: typeof fr = {
     titre: 'My addresses',
     h1: 'My addresses',
     aide: 'Add your addresses (old, work, personal), nicknames, domains and numbers. The service looks for what is easy to see about you online and notes it in “My traces”.',
-    cadre: 'These are searches about you, to advise you. Only you read the results; every search is written in the log, with the date and a shortened value. To search, the full value is sent to a search engine that queries third-party sites with it: those sites may see it. Only search what is yours.',
+    cadre: 'These are searches about you, to advise you. Only you read the results; every search is written in the log, with the date and a shortened value. To search, the full value is sent to a search engine that queries third-party sites with it: those sites may see it, and some may send you a password-reset email. Only search what is yours.',
     miens: 'This value is mine.',
     sansMoteur: 'Searching is not connected to this service yet: you can already note your addresses.',
     ajouter: 'Add an address',

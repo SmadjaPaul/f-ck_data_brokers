@@ -11,3 +11,6 @@ L'ancien service Python reste lisible sur la branche archive/python (8d9061486d2
 
 Les adresses postales (src/courtiers/donnees/adresses.json) viennent de Datenanfragen.de e. V. et ses contributeurs
 (https://github.com/datenanfragen/data), sous licence CC0 1.0.
+
+L'image du moteur (dossier moteur/) embarque, sans les modifier, OpenOSINT (MIT), sherlock-project (MIT) et holehe (GPL-3.0, https://github.com/megadose/holehe) :
+leur code source est public, leurs versions sont dans moteur/requirements.txt et leurs licences dans l'image (dist-info de chaque paquet).
