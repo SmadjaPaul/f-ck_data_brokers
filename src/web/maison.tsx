@@ -2,7 +2,7 @@ import type { Child } from 'hono/jsx';
 import { Geste, Scene } from './mise-en-page.js';
 import { attrape, direErreur } from './mots.js';
 import { csrfDe } from './securite.js';
-import { conseillees, expediteurPret } from './societes.js';
+import { aPreparer, conseillees, expediteurPret, lotEtranger } from './societes.js';
 import { geste } from './suivi.js';
 import type { Page, Visite } from './types.js';
 
@@ -33,9 +33,10 @@ async function suite(v: Visite): Promise<Suite> {
   }
   const neuves = await conseillees(v);
   if (neuves.length) {
+    const etranger = await lotEtranger(v);
     return {
-      titre: t.chasser.titre,
-      texte: t.chasser.texte(neuves.length),
+      titre: etranger ? t.chasserEtranger.titre : t.chasser.titre,
+      texte: etranger ? t.chasserEtranger.texte(neuves.length) : t.chasser.texte(neuves.length),
       bouton: <Geste action="/demandes/preparer-tout" csrf={csrfDe(v)}><button>{t.chasser.bouton}</button></Geste>,
     };
   }
@@ -49,12 +50,32 @@ async function suite(v: Visite): Promise<Suite> {
   return { titre: t.calme.titre, texte: combien('confirmee') ? t.calme.partent : t.calme.rien };
 }
 
+/** Le score global : quatre axes, chacun avec ses points et le geste qui en rapporte. Rien de caché. */
+async function protection(v: Visite, demandes: readonly { etat: string }[], attrapes: number) {
+  const e = v.espace;
+  const miseEnRoute = (await e.profil() ? 10 : 0) + (await expediteurPret(v) ? 10 : 0);
+  const restantes = (await aPreparer(v)).length;
+  const prevenues = demandes.length + restantes ? Math.round((40 * demandes.length) / (demandes.length + restantes)) : 0;
+  const effaces = demandes.length ? Math.round((20 * attrapes) / demandes.length) : 0;
+  const { faits, total } = await v.suivi.gestes.resume();
+  const gestes = total ? Math.round((20 * faits) / total) : 0;
+  const axes = [
+    { cle: 'miseEnRoute', points: miseEnRoute, max: 20 },
+    { cle: 'prevenues', points: prevenues, max: 40 },
+    { cle: 'effaces', points: effaces, max: 20 },
+    { cle: 'gestes', points: gestes, max: 20 },
+  ] as const;
+  const total100 = axes.reduce((n, a) => n + a.points, 0);
+  return { axes, total: total100 };
+}
+
 export const maison: Page = {
   chemin: '/', qui: 'personne',
   async rendre(v) {
     const demandes = await v.espace.demandes();
     const attrapes = demandes.filter(attrape).length;
     const prochaine = await suite(v);
+    const globale = await protection(v, demandes, attrapes);
     const prefs = await v.espace.preferences();
     const t = v.t.maison;
     const commune = v.d.config.TRANSPORT === 'expediteur_unique';
@@ -64,6 +85,13 @@ export const maison: Page = {
         <>
           <h1 class="cache">{t.titre}</h1>
           <Scene />
+          <section class="score global">
+            <label for="protection"><strong>{t.protection.titre}</strong> {t.protection.sur(globale.total)} · {t.protection.palier(globale.total)}</label>
+            <progress id="protection" max={100} value={globale.total}>{globale.total}</progress>
+            <details><summary>{t.protection.comment}</summary>
+              <ul class="menu">{globale.axes.map((a) => <li>{t.protection.axes[a.cle].nom} : {a.points}/{a.max}. {a.points < a.max ? t.protection.axes[a.cle].astuce : t.protection.complet}</li>)}</ul>
+            </details>
+          </section>
           {demandes.length > 0 && (
             <div class="score">
               <label for="chasse"><strong>{attrapes}</strong> {t.attrapes(attrapes, demandes.length)}</label>

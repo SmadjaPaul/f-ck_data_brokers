@@ -271,4 +271,14 @@ describe('la maison reste ouverte', () => {
     expect(await r.text()).toContain('societe-disparue');
     await b.fermer();
   });
+  it('l’accueil donne un score de protection, avec ses points et le geste qui en rapporte', async () => {
+    const b = await banc();
+    const { n } = await b.entrer({ sub: 'sc' });
+    await installer(n, 'Ana Exemple', [S(0)]);
+    const html = await n.lire('/');
+    expect(html).toMatch(/Protection<\/strong> \d+ sur 100/);
+    expect(html).toContain('Mise en route');
+    expect(html).toContain('Gestes de prévention');
+    await b.fermer();
+  });
 });
