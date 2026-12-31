@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { Espace } from '../src/coeur/espace.js';
 import { DELAI } from '../src/coeur/espace.js';
-import { creerPlanificateur, RYTHMES, type Tache } from '../src/taches.js';
+import { creerPlanificateur, CONSERVATION_RECHERCHES, RYTHMES, type Tache } from '../src/taches.js';
+import { JOUR } from '../src/horloge.js';
 import { banc, installer } from './banc.js';
 import { catalogue, COURTIERS, fausseSource, monde } from './outils.js';
 
@@ -74,6 +75,13 @@ describe('tâches', () => {
     for (const tache of Object.keys(RYTHMES) as Tache[]) await p.passer(tache);
     expect(soucis).toEqual(['releve', 'relances']);
     expect(vus).toEqual(['b']);
+    // Le journal des recherches se purge à trois ans ; les autres lignes du journal restent.
+    const ancien = m.outils.horloge() - CONSERVATION_RECHERCHES - 1;
+    for (const [id, action, quand] of [['p1', 'recherche faite', ancien], ['p2', 'recherche faite', m.outils.horloge()], ['p4', 'recherche faite', m.outils.horloge() - 30 * JOUR], ['p3', 'compte déclaré', ancien]] as const) {
+      await m.base.insertInto('journal').values({ id, compte_id: 'a', quand, acteur: 'test', action, detail: '' }).execute();
+    }
+    await p.passer('purge');
+    expect((await m.base.selectFrom('journal').select('id').where('id', 'in', ['p1', 'p2', 'p3', 'p4']).orderBy('id').execute()).map((r) => r.id)).toEqual(['p2', 'p3', 'p4']);
     p.demarrer(); // PLANIFICATEUR=0 : rien n'est armé
     await p.arreter();
     await m.base.destroy();

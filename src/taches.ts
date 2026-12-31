@@ -1,3 +1,4 @@
+import { JOUR } from './horloge.js';
 import type { Base } from './base/ouvrir.js';
 import { Espace, type Outils } from './coeur/espace.js';
 import type { File } from './coeur/file.js';
@@ -6,8 +7,10 @@ import type { File } from './coeur/file.js';
 export type Relever = (outils: Outils, souci: (e: unknown) => void) => Promise<unknown>;
 
 export interface OutilsTaches { base: Base; outils: Outils; file: File; relever: Relever; actif: boolean; souci: (tache: Tache, e: unknown) => void }
-export type Tache = 'envoi' | 'releve' | 'relances';
-export const RYTHMES: Record<Tache, number> = { envoi: 60, releve: 15 * 60, relances: 86_400 };
+export type Tache = 'envoi' | 'releve' | 'relances' | 'purge';
+export const RYTHMES: Record<Tache, number> = { envoi: 60, releve: 15 * 60, relances: 86_400, purge: 86_400 };
+/** Le journal des recherches (« Mes adresses ») se garde trois ans, puis s'efface. Le reste du journal reste. */
+export const CONSERVATION_RECHERCHES = 1095 * JOUR;
 
 /** Une boucle par tâche, jamais deux passes en même temps. L'erreur d'une personne n'arrête pas les autres. */
 export function creerPlanificateur(o: OutilsTaches) {
@@ -27,6 +30,7 @@ export function creerPlanificateur(o: OutilsTaches) {
     envoi: () => o.file.vider(undefined, () => arrete),
     releve: () => o.relever(o.outils, (e) => o.souci('releve', e)),
     relances: () => pourChacun('relances', (espace) => espace.preparerRelances()),
+    purge: () => o.base.deleteFrom('journal').where('action', '=', 'recherche faite').where('quand', '<', o.outils.horloge() - CONSERVATION_RECHERCHES).execute(),
   };
 
   async function passer(tache: Tache): Promise<void> {
