@@ -18,8 +18,6 @@ const commune = (v: Visite): boolean => v.d.config.TRANSPORT === 'expediteur_uni
 const Texte = ({ t, l, ouvert }: { t: Textes['courrier']; l: Lettre; ouvert: boolean }) => (
   <>
     <dl>
-      <dt>{t.de}</dt><dd>{l.expediteur}</dd>
-      <dt>{t.reponseA}</dt><dd>{l.reponse_a}</dd>
       <dt>{t.a}</dt><dd>{l.destinataire}</dd>
       <dt>{t.objet}</dt><dd>{l.objet}</dd>
     </dl>
@@ -53,11 +51,11 @@ const envois: Page = {
             <Geste action="/envois/confirmer" csrf={csrf}>
               <p>{t.rien}</p>
               {t.aideLangue && <p class="aide">{t.aideLangue}</p>}
-              <ul class="cartes">{aConfirmer.map((l, i) => (
+              <ul class="cartes">{aConfirmer.map((l) => (
                 <li>
                   <label class="case"><input type="checkbox" name="lettre" value={l.id} checked /> <strong>{noms.get(l.id)} · {v.t.mots.genreLettre[l.genre]}</strong></label>
                   <input type="hidden" name={`e-${l.id}`} value={empreinte(l)} />
-                  <Texte t={t} l={l} ouvert={i === 0} />
+                  <Texte t={t} l={l} ouvert={false} />
                   <button class="second danger" formaction={`/lettres/${l.id}/ecarter`}>{t.ecarter}</button>
                 </li>
               ))}</ul>

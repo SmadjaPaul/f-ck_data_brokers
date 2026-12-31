@@ -8,7 +8,7 @@ export const courrier = {
   reponseA: 'Réponse à',
   a: 'À',
   objet: 'Objet',
-  lire: 'Lire la lettre',
+  lire: 'Voir le texte exact (modèle standard, rempli avec votre profil)',
   relire: 'Relire et confirmer',
   doutes: (n: number) => p(n, 'envoi à vérifier', 'envois à vérifier'),
   aucune: 'Aucune lettre à confirmer.',
