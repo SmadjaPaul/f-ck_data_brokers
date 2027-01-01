@@ -63,6 +63,7 @@ export const mots: typeof fr = {
     'adresse retirée': 'address removed',
     'recherche faite': 'search done',
     'compte déclaré': 'account declared',
+    'mots de passe contrôlés': 'passwords checked',
     'fil prêt à couper': 'account ready to separate',
     'fil coupé': 'account separated',
     'fil remis': 'account linked again',

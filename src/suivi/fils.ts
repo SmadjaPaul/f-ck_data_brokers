@@ -9,7 +9,7 @@ import { nouvelId } from '../coeur/empreinte.js';
 import { Interdit, Souci } from '../erreurs.js';
 import { fr } from '../langues/fr/index.js';
 import { plat, Porte, propre } from './commun.js';
-import { risques as calculerRisques } from './risque.js';
+import { DRAPEAUX_MOTS, risques as calculerRisques } from './risque.js';
 
 /** Dans l'ordre où on propose de couper. « important » n'est jamais proposé. */
 export const SORTES: readonly SorteFil[] = ['libre', 'achats', 'important'];
@@ -66,6 +66,13 @@ export const Importation = z.array(z.strictObject({
   nom: z.string().max(200),
   sites: z.array(z.string().max(2000)).max(50),
   identifiant: z.string().max(200).optional(),
+})).max(FILS_MAX);
+
+/** Ce que le navigateur envoie après avoir lu l'export du gestionnaire : un nom, un domaine et des drapeaux. Pas de mot de passe, pas d'identifiant. */
+export const ControleMots = z.array(z.strictObject({
+  n: z.string().max(200),
+  s: z.string().max(100),
+  m: z.array(z.enum(DRAPEAUX_MOTS)).max(DRAPEAUX_MOTS.length),
 })).max(FILS_MAX);
 
 export const RAPPEL_PSEUDO = TEXTES.rappel;
@@ -130,6 +137,37 @@ export class Fils extends Porte {
         bilan.refuses.push({ rang, ...(e.ref === undefined ? {} : { ref: e.ref }), raison: erreur.message });
       }
     }
+    return bilan;
+  }
+
+  /**
+   * Le contrôle des mots de passe : un compte connu (même domaine ou même nom) reçoit ses drapeaux, un compte inconnu est ajouté.
+   * Chaque passage remplace les drapeaux des comptes qu'il cite ; les autres ne bougent pas.
+   */
+  async controlerMots(liste: unknown): Promise<{ vus: number; ajoutes: number; refuses: number }> {
+    this.personne();
+    const lu = ControleMots.safeParse(liste);
+    if (!lu.success) throw new Souci('listeRefusee', 400, FILS_MAX);
+    const bilan = { vus: 0, ajoutes: 0, refuses: 0 };
+    const maintenant = this.horloge();
+    for (const e of lu.data) {
+      try {
+        const connus = await this.liste();
+        const domaine = domaines([e.s]);
+        let fil = connus.find((f) => (domaine !== '' && f.sites.split(' ').includes(domaine)) || plat(f.service) === plat(e.n));
+        if (!fil) {
+          const { id, nouveau } = await this.declarer({ service: e.n, sites: domaine ? [domaine] : [] });
+          if (nouveau) bilan.ajoutes++;
+          fil = await this.fil(id);
+        }
+        await this.base.updateTable('fils').set({ mots: e.m.join(' '), mots_le: maintenant }).where('compte_id', '=', this.compteId).where('id', '=', fil.id).execute();
+        bilan.vus++;
+      } catch (erreur) {
+        if (!(erreur instanceof Souci)) throw erreur;
+        bilan.refuses++;
+      }
+    }
+    await this.noter('mots de passe contrôlés', `${bilan.vus} comptes`);
     return bilan;
   }
 

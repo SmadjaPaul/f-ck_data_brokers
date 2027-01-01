@@ -1,6 +1,6 @@
 import { direSouci, Souci } from '../erreurs.js';
 import { jour, jourDit, redire, type Textes } from '../langues/index.js';
-import { IDENTIFIANTS, pseudonyme, SORTES } from '../suivi/fils.js';
+import { FILS_MAX, IDENTIFIANTS, pseudonyme, SORTES } from '../suivi/fils.js';
 import type { GesteVu } from '../suivi/gestes.js';
 import { SORTES_IDENTIFIANT } from '../suivi/sondes.js';
 import { CHOIX, DECISIONS, lettrePage, recherches, TRIS } from '../suivi/radar.js';
@@ -167,11 +167,21 @@ const fils: Page = {
     const guide = v.d.config.GUIDE_ALIAS_URL;
     const csrf = csrfDe(v);
     return {
-      titre: t.titre, onglet: 'plus',
+      titre: t.titre, onglet: 'plus', script: 'mots',
       corps: (
         <>
           <h1>{t.titre}</h1>
           <p>{t.aide}</p>
+          <details id="mots" data-lecture={t.mots.lecture} data-illisible={t.mots.illisible} data-trop={t.mots.trop} data-echec={t.mots.echec}>
+            <summary>{t.mots.titre}</summary>
+            <p>{t.mots.aide}</p>
+            <p class="petit">{t.mots.garanties}</p>
+            <form id="mots-forme" method="post" action="/fils/mots"><input type="hidden" name="csrf" value={csrf} /><input type="hidden" id="mots-lignes" name="lignes" />
+              <label for="mots-fichier">{t.mots.fichier}</label><input id="mots-fichier" type="file" accept=".csv,text/csv" />
+              <p id="mots-etat" class="petit" role="status"></p>
+            </form>
+            <noscript><p class="message mal">{v.t.commun.cle.sansScript}</p></noscript>
+          </details>
           {p && (
             <section class="suite">
               <h2>{p.fil.service}</h2>
@@ -309,6 +319,13 @@ export const actionsSuivi: Action[] = [
   action('/fils/declarer', async (v) => {
     const { nouveau } = await v.suivi.fils.declarer({ service: v.champ('service'), sites: v.champ('site') ? [v.champ('site')] : [], identifiant: v.champ('identifiant') });
     v.dire(nouveau ? v.t.suivi.fils.ajoute : v.t.suivi.fils.deja);
+    return '/fils';
+  }),
+  action('/fils/mots', async (v) => {
+    let lignes: unknown;
+    try { lignes = JSON.parse(v.champ('lignes')); } catch { throw new Souci('listeRefusee', 400, FILS_MAX); }
+    const b = await v.suivi.fils.controlerMots(lignes);
+    v.dire(v.t.suivi.fils.mots.fait(b.vus, b.ajoutes, b.refuses));
     return '/fils';
   }),
   action('/fils/:id/etat', async (v) => {

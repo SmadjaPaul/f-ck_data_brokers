@@ -40,6 +40,7 @@ const ecritures: Record<string, { droit: 'preparer' | 'personne' | 'agent'; fair
   'fils.relier': { droit: 'personne', faire: (s, i) => s.fils.relier(i.fil) },
   'fils.corriger': { droit: 'personne', faire: (s, i) => s.fils.corriger(i.fil, { sorte: 'libre' }) },
   'fils.retirer': { droit: 'personne', faire: (s, i) => s.fils.retirer(i.fil) },
+  'fils.controlerMots': { droit: 'personne', faire: (s) => s.fils.controlerMots([{ n: 'Autre', s: 'autre.example', m: ['faible'] }]) },
 };
 
 async function garni() {
@@ -299,5 +300,23 @@ describe('fils', () => {
       expect(p.pseudo).toMatch(/^[a-z0-9]+$/);
       for (const mot of ['banque', 'État', 'santé', 'travail', 'livré']) expect(p.rappel).toContain(mot);
     }
+  });
+});
+
+describe('contrôle des mots de passe', () => {
+  it('les drapeaux arrivent, les comptes inconnus s’ajoutent, un champ de trop fait tout refuser', async () => {
+    const { de } = await deux();
+    const s = de('a');
+    await s.fils.declarer({ service: 'Boutique', sites: ['boutique.example'] });
+    const bilan = await s.fils.controlerMots([{ n: 'La boutique', s: 'boutique.example', m: ['expose'] }, { n: 'Nouveau', s: 'nouveau.example', m: [] }, { n: 'a@b.example', s: '', m: [] }]);
+    expect(bilan).toEqual({ vus: 2, ajoutes: 1, refuses: 1 });
+    const liste = await s.fils.liste();
+    expect(liste.find((f) => f.service === 'Boutique')).toMatchObject({ mots: 'expose' });
+    expect(liste.find((f) => f.service === 'Nouveau')).toMatchObject({ mots: '', sites: 'nouveau.example' });
+    await expect(s.fils.controlerMots([{ n: 'X', s: 'x.example', m: [], mot: 'secret' }])).rejects.toThrow(Souci);
+    expect((await s.fils.liste()).length).toBe(2);
+    const r = await s.fils.risques();
+    expect(r.comptes.find((c) => c.service === 'Boutique')).toMatchObject({ raisons: ['mot_de_passe_expose'], action: 'changer_mot_de_passe' });
+    expect(JSON.stringify(await de('a').fils.liste())).not.toMatch(/secret/);
   });
 });

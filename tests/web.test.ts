@@ -62,14 +62,16 @@ describe.each(Object.keys(LANGUES) as Langue[])('en %s', (langue) => {
         const attendu = page.si && !page.si({ config: b.config, identite: b.application.identite } as never) ? 404 : 200;
         expect(r.status, chemin).toBe(attendu);
         expect(r.headers.get('content-security-policy'), chemin).toMatch(/default-src 'none'.*frame-ancestors 'none'/);
-        expect(r.headers.get('content-security-policy'), chemin).not.toContain('script-src');
+        // Deux pages ont du JavaScript, et lui seul : la clé d'accès, et le contrôle des mots de passe (lui seul joint le service des fuites).
+        const regle = r.headers.get('content-security-policy')!;
+        if (page.chemin === '/fils') { expect(regle).toContain("script-src 'self'"); expect(regle).toContain('https://api.pwnedpasswords.com'); } else expect(regle, chemin).not.toContain('script-src');
         // Rien n'est gardé, et aucun intermédiaire ne réécrit la page : une adresse masquée ne serait plus celle qu'on confirme.
         expect(r.headers.get('cache-control')!.split(', ').sort()).toEqual(['no-store', 'no-transform']);
         expect(r.headers.get('referrer-policy')).toBe('same-origin');
         expect(r.headers.get('x-content-type-options')).toBe('nosniff');
         const texte = await r.text();
         expect(texte, chemin).toContain(`<html lang="${langue}">`);
-        expect(texte, chemin).not.toContain('<script');
+        expect(texte.replace('<script type="module" src="/statique/mots.js"></script>', ''), chemin).not.toContain('<script');
         expect(texte, chemin).not.toContain('style="');
       }
     });
@@ -152,7 +154,7 @@ describe.each(Object.keys(LANGUES) as Langue[])('en %s', (langue) => {
       await suivi.radar.decider(trace.id, 'demander');
       const pages = PAGES.filter((p) => p.qui === 'personne' && p.chemin !== '/messagerie').map((p) => p.chemin.replace(':id', p.chemin.startsWith('/demandes/') ? demande.id : p.chemin.startsWith('/traces/') ? trace.id : S(4)));
       for (const chemin of [...pages, '/messagerie']) {
-        const texte = await n.lire(chemin);
+        const texte = (await n.lire(chemin)).replace('<script type="module" src="/statique/mots.js"></script>', '');
         expect(texte, chemin).not.toContain('<script');
         expect(texte, chemin).not.toContain('<img src=x');
       }

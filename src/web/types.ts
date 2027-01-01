@@ -63,7 +63,7 @@ export interface Visite {
 }
 
 export type Onglet = 'maison' | 'fantomes' | 'courrier' | 'plus';
-export interface Vue { titre: string; onglet: Onglet; corps: Child }
+export interface Vue { titre: string; onglet: Onglet; corps: Child; script?: 'mots' }
 export type Qui = 'personne' | 'admin';
 interface Route { chemin: string; qui: Qui; si?: (d: Dependances) => boolean }
 export interface Page extends Route { rendre(v: Visite): Promise<Vue> }

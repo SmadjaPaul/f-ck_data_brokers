@@ -159,4 +159,11 @@ export const migrations: Record<string, Migration> = {
         .execute();
     },
   },
+  /** Le contrôle des mots de passe d'un export du gestionnaire, fait dans le navigateur : seuls des drapeaux par service arrivent ici. */
+  '006_mots': {
+    async up(db: Kysely<unknown>) {
+      await db.schema.alterTable('fils').addColumn('mots', 'text', (c) => c.notNull().defaultTo('')).execute();
+      await db.schema.alterTable('fils').addColumn('mots_le', 'bigint').execute();
+    },
+  },
 };

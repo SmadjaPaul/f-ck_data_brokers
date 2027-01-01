@@ -210,6 +210,7 @@ describe('clé d’accès et invitations', () => {
     expect(r.headers.get('content-security-policy')).toContain("script-src 'self'");
     expect(await r.text()).toContain('/statique/cle.js');
     expect((await n.aller('/statique/cle.js')).headers.get('content-type')).toContain('javascript');
+    for (const js of ['mots.js', 'mots-calcul.js']) expect((await n.aller('/statique/' + js)).headers.get('content-type'), js).toContain('javascript');
     for (const chemin of ['/statique/..%2Fpackage.json', '/statique/inconnu.svg', '/statique/style.map']) expect((await n.aller(chemin)).status).toBe(404);
     expect((await n.aller('/connexion')).headers.get('location')).toBe('/cle');
   });

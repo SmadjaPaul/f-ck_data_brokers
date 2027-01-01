@@ -82,3 +82,13 @@ Un retour arrière rétablit l'accès, pas un mot de passe fuité : il faut ensu
 - S'arrêter à l'étape 1, ou financer l'étape 2 ?
 - L'agent personnel tourne-t-il sur le même ordinateur que le coffre ?
 - Bitwarden hébergé par l'éditeur ou à la maison (Vaultwarden) ? La compatibilité de `bw` avec ce dernier devra être testée.
+
+## Première étape faite : le contrôle des mots de passe (page « Couper les fils »)
+
+La personne exporte son gestionnaire (CSV : Bitwarden, 1Password, Chrome, Proton Pass) et choisit le fichier sur la page. Tout se calcule dans son navigateur (`statique/mots-calcul.js`, testé dans `tests/mots.test.ts`) :
+
+- **Exposé** : l'empreinte SHA-1 du mot de passe est cherchée par préfixe de 5 caractères (k-anonymat) chez Have I Been Pwned. Le service des fuites ne reçoit que ces 5 caractères ; la page est la seule dont la politique de sécurité (CSP) autorise ce domaine.
+- **Réutilisé** : le même mot de passe sur plusieurs comptes de l'export.
+- **Faible** : moins de 10 caractères, une seule sorte de caractères, une suite ou un mot courant. Une aide, pas une garantie.
+
+Le serveur reçoit seulement, par compte, un nom, un domaine et ces drapeaux (`fils.mots`, migration `006_mots`) : ni mot de passe, ni identifiant, ni empreinte. Un compte inconnu est ajouté à la liste. Le score (`risque.ts`) pèse l'exposé à 45, le réutilisé à 25, le faible à 15, et conseille de changer le mot de passe. L'outil `risques` rend la liste à renouveler (`action: changer_mot_de_passe`, `agentPeutAgir: false` pour les comptes importants). La rotation elle-même, par l'agent de la personne avec son coffre déverrouillé, reste hors de ce dépôt.

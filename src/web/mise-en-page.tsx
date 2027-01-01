@@ -10,7 +10,7 @@ export interface Cadre {
   onglet?: Onglet | undefined;
   nom?: string | undefined;
   flash?: Flash | undefined;
-  script?: boolean | undefined;
+  script?: boolean | 'mots' | undefined;
   corps: Child;
 }
 
@@ -40,7 +40,7 @@ export const MiseEnPage: FC<Cadre> = ({ langue, titre, onglet, nom, flash, scrip
         {flash?.secret && <section class="suite"><h2>{flash.secret.titre}</h2><p class="petit">{t.affiche1fois}</p><pre class="copier">{flash.secret.valeur}</pre></section>}
         {corps}
       </main>
-      {script && <script src="/statique/cle.js" defer></script>}
+      {script === 'mots' ? <script type="module" src="/statique/mots.js"></script> : script && <script src="/statique/cle.js" defer></script>}
     </body>
   </html>
   );
