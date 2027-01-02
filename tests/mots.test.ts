@@ -50,6 +50,7 @@ describe('contrôle dans le navigateur', () => {
     expect(demandes.every((p) => p.length === 5)).toBe(true);
     expect(JSON.stringify(envoi)).not.toMatch(/azerty|Tr0ub4dor|exemple\.org/);
     expect(await exposes([vus], async () => '')).toEqual(new Set());
+    expect((await lignes([{ nom: 'x'.repeat(150), site: 'long.example', mot: 'Tr0ub4dor&3-cheval-agrafe' }], async () => ''))[0]!.n).toHaveLength(60);
   });
 });
 
