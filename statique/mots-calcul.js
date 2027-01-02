@@ -100,5 +100,5 @@ export async function lignes(comptes, chercher) {
     if (faible(c.mot)) m.push('faible');
     drapeaux.set(c, m);
   });
-  return comptes.map((c) => ({ n: c.nom || c.site, s: c.site, m: drapeaux.get(c) ?? [] }));
+  return comptes.map((c) => ({ n: (c.nom || c.site).slice(0, 60), s: c.site, m: drapeaux.get(c) ?? [] }));
 }
