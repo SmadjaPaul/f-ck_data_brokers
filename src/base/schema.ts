@@ -90,6 +90,9 @@ export interface TableFils {
   sites: Generated<string>;
   sorte: Generated<SorteFil>;
   etat: Generated<'relie' | 'pret' | 'coupe'>;
+  /** Ce qu'un contrôle des mots de passe a trouvé, séparé par des espaces : expose, reutilise, faible. Jamais un mot de passe. */
+  mots: Generated<string>;
+  mots_le: number | null;
   cree: number;
 }
 export interface TableJetons {

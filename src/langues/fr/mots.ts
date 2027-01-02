@@ -67,6 +67,7 @@ export const mots = {
     'adresse retirée': 'adresse retirée',
     'recherche faite': 'recherche faite',
     'compte déclaré': 'compte déclaré',
+    'mots de passe contrôlés': 'mots de passe contrôlés',
     'fil prêt à couper': 'fil prêt à couper',
     'fil coupé': 'fil coupé',
     'fil remis': 'fil remis',

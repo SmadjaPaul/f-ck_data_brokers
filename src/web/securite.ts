@@ -8,8 +8,9 @@ export const ENTETES: Record<string, string> = {
   // no-transform : sans lui, Cloudflare remplace chaque adresse par « [email protected] », jusque dans la lettre à confirmer.
   'cache-control': 'no-store, no-transform',
 };
-export const csp = (script: boolean): string =>
-  `default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'${script ? "; script-src 'self'; connect-src 'self'" : ''}`;
+/** `mots` : la page qui contrôle les mots de passe. Elle seule peut joindre le service des fuites publiques, qui ne reçoit que 5 caractères d'une empreinte. */
+export const csp = (script: boolean | 'mots'): string =>
+  `default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'${script ? `; script-src 'self'; connect-src 'self'${script === 'mots' ? ' https://api.pwnedpasswords.com' : ''}` : ''}`;
 
 const jetons = new WeakMap<Visite, string>();
 export const jetonCsrf = (cle: string, sessionId: string): string => createHmac('sha256', cle).update(sessionId).digest('base64url');
